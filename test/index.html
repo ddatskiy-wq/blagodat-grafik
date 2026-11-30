@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ТЕСТ · Благодать — графік</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1f3d63; --navy-2: #2b5583; --navy-3: #163050;
+    --gold: #e2b54d; --gold-bg: #fbf1d6; --gold-ink: #7a5a12;
+    --bg: #f1f4f8; --card: #ffffff; --ink: #1b2a3d; --muted: #4a5a6e; --line: #c9d4e2;
+    --ok: #2e7d32; --bad: #c62828;
+    /* Кольори типів зібрань: шапка — варіант 1, типи — варіант 3 (рішення Давида 30.11.2026).
+       Золотий — лише «моє». */
+    --c-pray: #1d5fd1; --c-pray-bg: #e3ecff;   /* молитовне — синій */
+    --c-svc: #6b3fc9;  --c-svc-bg: #eee7fd;    /* служіння, хори, поїздки — фіолетовий */
+    --c-word: #0a716c; --c-word-bg: #daf2f0;   /* розбір Слова — бірюзовий */
+    --c-ev: #b83d0b;   --c-ev-bg: #fde9df;     /* заходи — помаранчевий */
+    --day-bg: #e4e9f0;     /* підкладка дня на Головній */
+    --gold-fill: #f7e3a8;  /* заливка мого рядка */
+    color-scheme: light;   /* сторінка завжди світла: поля дати й часу не темніють у темній темі Telegram */
+    /* Telegram: висота й нижній відступ (на Android env() часто 0, тому беремо більше з двох) */
+    --vh: var(--tg-viewport-stable-height, 100dvh);
+    --safe-b: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  }
+  html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  button, a, [role="tab"] { touch-action: manipulation; }
+  button, .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Відгук на натискання — одразу під пальцем */
+  button, .btn { transition: transform .12s ease-out, background-color .12s ease-out; }
+  button:active:not(:disabled), .btn:active { transform: scale(.97); }
+  .btn.full:active, .cand:active, .vid-btn:active, .adm:active { transform: scale(.98); }
+  .topic > button:active { transform: none; background: var(--bg); }
+  .bnav button:not(.on):active { background: var(--bg); }
+  .chip:not(.on):active { background: var(--bg); }
+  .nav:active:not(:disabled), .h-back:active { background: var(--navy-3); }
+  .swap:active { background: var(--navy-3); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%;
+    font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  a { color: var(--navy); }
+  .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--vh); }
+
+  /* Шапка */
+  .top { position: sticky; top: 0; z-index: 5; background: var(--navy); padding: 12px 16px 14px;
+    display: flex; flex-direction: column; gap: 12px; }
+  .month { display: flex; align-items: center; justify-content: space-between; }
+  .month h1 { margin: 0; text-wrap: balance; font-size: 22px; font-weight: 800; color: #fff; text-align: center; flex: 1; }
+  .nav { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--navy-2);
+    display: flex; align-items: center; justify-content: center; }
+  .nav:disabled { opacity: .35; cursor: default; }
+
+  /* Вміст */
+  .body { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .mine-card { background: var(--gold-bg); border: 2px solid var(--gold); border-radius: 16px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .mine-card .cap { font-size: 15px; font-weight: 800; color: var(--gold-ink); }
+  .mine-item { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .mine-item .sub { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .mine-item.past { color: var(--muted); font-weight: 500; }
+  .mine-none { font-size: 14px; color: var(--gold-ink); }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 20px; font-size: 14px; font-weight: 600;
+    border: 2px solid var(--line); background: #fff; color: var(--ink); }
+  .chip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+  .card { --acc: var(--navy); --acc-bg: var(--bg); background: var(--card); border-radius: 16px; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .card.my { box-shadow: 0 0 0 2px var(--gold); }
+  .t-pray { --acc: var(--c-pray); --acc-bg: var(--c-pray-bg); }
+  .t-svc { --acc: var(--c-svc); --acc-bg: var(--c-svc-bg); }
+  .t-word { --acc: var(--c-word); --acc-bg: var(--c-word-bg); }
+  .t-ev { --acc: var(--c-ev); --acc-bg: var(--c-ev-bg); }
+  /* Шапка картки — смуга кольору типу зібрання */
+  .card[class*=" t-"] > .card-h { margin: -12px -12px 6px; padding: 10px 14px; border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--acc-bg); align-items: center; }
+  .card[class*=" t-"] > .card-h b { color: var(--acc); }
+  .card[class*=" t-"] > .card-h > span { background: var(--card); }
+  .card.g[class*=" t-"] > .card-h b { color: var(--ink); }
+  .card.ev[class*=" t-"] > .card-h { margin: -12px -14px 6px; }
+  .card.past { opacity: .85; }
+  .card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--bg); }
+  .card-h b { font-size: 17px; font-weight: 800; color: var(--navy); text-wrap: balance; }
+  .card-h > span { flex-shrink: 0; font-size: 15px; font-weight: 700; color: var(--acc); background: var(--acc-bg); padding: 2px 8px; border-radius: 8px; }
+  .card.soon .card-h { border-bottom: 0; margin-bottom: 0; }
+  .badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: var(--navy);
+    color: #fff; font-size: 11px; font-weight: 700; vertical-align: 2px; }
+  /* Нижня панель вкладок */
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto;
+    background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + var(--safe-b)); }
+  .bnav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; border: 0; border-radius: 12px;
+    background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .bnav button.on { color: var(--navy); background: var(--gold-bg); font-weight: 800; }
+  .bnav button.on svg { stroke: var(--navy); }
+  .body.withnav { padding-bottom: calc(96px + var(--safe-b)); }
+  .card.ev { padding: 12px 14px 14px; gap: 6px; }
+  .badge.gold { background: var(--gold); color: var(--ink); }
+  .card.ev.next { box-shadow: 0 0 0 2px var(--acc); }
+  .card.ev.next .badge.gold { background: var(--acc); color: #fff; }
+  .ev-t { text-wrap: balance; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+  .ev-l { display: flex; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .ev-l span { width: 76px; flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--acc, var(--navy)); }
+  .ev-n { text-wrap: pretty; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .card.soon { background: transparent; border: 2px dashed var(--line); padding: 12px 12px 12px; }
+  .card.soon .card-h b { color: var(--muted); }
+  .soon-t { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); padding: 2px 2px 0; }
+  .done { font-size: 13px; color: var(--muted); padding: 0 8px 4px; }
+
+  .row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 8px; border-radius: 10px; }
+  .row.me { background: var(--gold-fill); }
+  .num { width: 24px; height: 24px; border-radius: 12px; background: var(--acc, var(--navy)); color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .name { flex: 1; font-size: 15px; font-weight: 500; min-width: 0; }
+  .name.empty { color: var(--muted); }
+  .village { width: 84px; flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--acc, var(--navy)); }
+  .swap { background: var(--navy); color: #fff; border: 0; font-size: 13px; font-weight: 700; padding: 0 10px;
+    min-height: 44px; border-radius: 10px; flex-shrink: 0; }
+
+  /* Головна: «Сьогодні» + «Далі цього тижня» */
+  .today-box { border: 2px solid var(--navy); border-radius: 18px; padding: 10px 10px 2px; display: flex; flex-direction: column; gap: 8px; }
+  .today-box .cap { font-size: 15px; font-weight: 800; color: var(--navy); padding: 2px 4px 0; }
+  .home-sec { font-size: 20px; font-weight: 800; color: var(--ink); padding: 14px 4px 0; text-wrap: balance; }
+  .day-box { background: var(--day-bg); border-radius: 20px; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .day-h { display: flex; align-items: baseline; gap: 8px; padding: 8px 6px 0; }
+  .day-h b { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .day-h span { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .card.g { gap: 2px; }
+  .card.g .card-h { align-items: center; }
+  .card.g > .card-h:last-child { border-bottom: 0; margin-bottom: -8px; border-radius: 16px; }
+  .card.g .card-h b { color: var(--ink); }
+  .card.g .card-h b em { font-style: normal; color: var(--acc); margin-right: 8px; }
+  .card.g .ico { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card.g .row .name b { font-weight: 800; }
+  .tag { flex-shrink: 0; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+  .tag { background: var(--acc-bg); color: var(--acc); }
+  .card.g .ev-l { padding: 4px 2px; }
+  .note { text-wrap: pretty; font-size: 13px; color: var(--muted); padding: 0 4px; line-height: 1.4; }
+  .empty-box .help-link { display: block; padding: 10px 0 0; min-height: 0; }
+  .empty-box { text-wrap: pretty; background: #fff; border-radius: 16px; padding: 18px 16px; font-size: 15px; color: var(--muted); line-height: 1.45; }
+  .foot { font-size: 13px; color: var(--muted); text-align: center; padding-top: 6px; }
+
+  /* Екрани стану */
+  .state { min-height: var(--tg-viewport-stable-height, 100dvh); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 32px 24px; text-align: center; }
+  .state h2 { margin: 0; text-wrap: balance; font-size: 20px; font-weight: 800; }
+  .state p { margin: 0; text-wrap: pretty; font-size: 15px; color: var(--muted); line-height: 1.5; max-width: 360px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px;
+    border-radius: 14px; border: 0; background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 800; text-decoration: none; }
+  .spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--navy);
+    animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .spin.small { width: 22px; height: 22px; border-width: 3px; flex-shrink: 0; }
+  .empty-box.loading { display: flex; align-items: center; gap: 12px; }
+
+  /* Нижня шторка «Помінятись» */
+  .shade { position: fixed; inset: 0; touch-action: none; background: rgba(12, 22, 38, .55); z-index: 20; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 560px; margin: 0 auto; background: #fff;
+    border-radius: 24px 24px 0 0; padding: 10px 18px calc(24px + var(--safe-b)); display: none;
+    flex-direction: column; gap: 12px; }
+  .open .shade { display: block; } .open .sheet { display: flex; }
+  .grip { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+  .sheet h3 { margin: 0; text-wrap: balance; font-size: 20px; font-weight: 800; }
+  .sheet .give { font-size: 15px; color: var(--muted); }
+  .steps { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+  .cancel { align-self: center; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--navy); padding: 10px; min-height: 44px; }
+  .sheet { max-height: 88vh; max-height: calc(var(--vh) * .88); overflow-y: auto; overscroll-behavior: contain; }
+  .sw-cap { font-size: 15px; font-weight: 800; color: var(--muted); }
+  .sw-list { display: flex; flex-direction: column; gap: 8px; }
+  .cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 14px;
+    border-radius: 14px; border: 2px solid var(--line); background: #fff; text-align: left; width: 100%; }
+  .cand.on { border-color: var(--navy); background: #eef3fa; }
+  .cand b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .cand span { display: block; font-size: 13px; color: var(--muted); }
+  .cand i { width: 22px; height: 22px; border-radius: 11px; border: 2px solid var(--line); flex-shrink: 0; }
+  .cand.on i { border: 7px solid var(--navy); }
+  /* Адмін: форма заходу і завантаження графіка хорів */
+  .adm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; border-radius: 14px;
+    border: 2px dashed var(--navy); background: #fff; color: var(--navy); font-size: 16px; font-weight: 700; }
+  .ed-btn { flex-shrink: 0; border: 0; background: var(--bg); color: var(--navy); border-radius: 10px; min-width: 44px; min-height: 36px; font-size: 16px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .fld input, .fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); border: 2px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; min-height: 48px; background: #fff; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: block;
+    -webkit-appearance: none; appearance: none; text-align: left; }
+  .fld input::-webkit-date-and-time-value { text-align: left; }
+  .fld textarea { min-height: 80px; resize: vertical; }
+  .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .seg { display: flex; gap: 4px; background: #fff; border-radius: 14px; padding: 4px; margin: 0 0 12px; }
+  .seg button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.15; padding: 4px 2px; }
+  .seg button.on { background: var(--navy); color: #fff; }
+  .num.res { font-size: 12px; color: var(--muted); }
+  .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
+  .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
+  .sw-msg.warn { background: var(--gold-bg); }
+  .sw-wait { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding: 8px 2px; }
+  .btn.full { width: 100%; }
+  .btn:disabled { opacity: .45; }
+  .btn.ghost { background: #fff; border: 2px solid var(--navy); color: var(--navy); font-weight: 700; }
+  .sw-hint { font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* Кнопка «?» і довідка «Як користуватися» */
+  .help-btn { width: 44px; height: 44px; border-radius: 22px; border: 2px solid var(--gold); background: transparent;
+    color: var(--gold); font-size: 21px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    margin-left: 8px; flex-shrink: 0; padding: 0; }
+  .help-link { background: none; border: 0; color: var(--navy); font-size: 14px; font-weight: 700; padding: 10px; min-height: 44px; text-decoration: underline; }
+  .tip { position: relative; margin: -4px 0 0; background: var(--gold); color: var(--ink); border-radius: 14px; padding: 10px 40px 10px 14px;
+    font-size: 14px; font-weight: 600; line-height: 1.35; animation: tipIn .35s ease-out; }
+  .tip b { font-weight: 800; }
+  .tip button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 18px; color: var(--ink); }
+  @keyframes tipIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  #helpUi { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: none; }
+  #helpUi.open { display: block; animation: helpIn .2s ease-out; }
+  @keyframes helpIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .h-top { position: sticky; top: 0; z-index: 2; background: var(--navy); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+  .h-top h2 { margin: 0; flex: 1; font-size: 20px; font-weight: 800; color: #fff; }
+  .h-back { min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 12px; background: var(--navy-2); color: #fff;
+    font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .h-body { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(28px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px; }
+  .h-lead { text-wrap: pretty; font-size: 15px; color: var(--muted); line-height: 1.45; padding: 0 4px; }
+  .vid { position: relative; border-radius: 16px; overflow: hidden; background: var(--navy-3); }
+  .vid video { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; max-height: calc(var(--vh) * .7); background: #000; object-fit: contain; }
+  .vid-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: #fff; font-size: 15px; font-weight: 700; }
+  .vid-cap span { font-size: 13px; font-weight: 600; color: #b9c8db; }
+  .vid-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; border: 0; border-radius: 14px;
+    background: var(--navy); color: #fff; text-align: left; }
+  .vid-btn img { width: 40px; height: 54px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--navy-3); }
+  .vid-btn b { display: block; font-size: 15px; font-weight: 700; }
+  .vid-btn small { display: block; font-size: 13px; color: #b9c8db; font-weight: 500; }
+  .vid-btn .pl { margin-left: auto; width: 36px; height: 36px; border-radius: 18px; background: var(--gold); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; }
+  .topic { background: #fff; border-radius: 16px; overflow: hidden; scroll-margin-top: 74px; }
+  .topic > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none;
+    text-align: left; color: var(--ink); }
+  .topic .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--bg); display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0; }
+  .topic .tt { flex: 1; min-width: 0; }
+  .topic .tt b { display: block; font-size: 16px; font-weight: 700; }
+  .topic .tt small { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .topic .chev { transition: transform .2s ease-out; flex-shrink: 0; }
+  .topic.on .chev { transform: rotate(90deg); }
+  .ring.off { animation-play-state: paused; }
+  .topic.key { box-shadow: 0 0 0 2px var(--gold); }
+  .t-body { display: none; padding: 2px 14px 14px; flex-direction: column; gap: 10px; }
+  .topic.on .t-body { display: flex; }
+  .st { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; opacity: 0; animation: stIn .4s ease-out forwards; }
+  .st .dot { width: 24px; height: 24px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .st.rule .dot { background: var(--gold); color: var(--ink); }
+  @keyframes stIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  .demo { position: relative; opacity: 0; animation: stIn .4s ease-out forwards; background: var(--bg); border-radius: 14px; padding: 10px; }
+  .demo .row, .demo .mine-card, .demo .chips { pointer-events: none; }
+  .demo .chips { overflow: visible; }
+  .ring-at { position: relative; display: inline-flex; flex-shrink: 0; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 3px solid var(--gold);
+    animation: ring 1.6s ease-out infinite; pointer-events: none; }
+  @keyframes ring { 0% { transform: scale(.5); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+  .h-sub { font-size: 15px; font-weight: 800; color: var(--muted); padding: 6px 4px 0; }
+  @media (prefers-reduced-motion: reduce) { .st, .demo, #helpUi.open, .tip { animation: none; opacity: 1; } .ring { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="state"><div class="spin"></div><p>Завантажую графік…</p></div>
+</div>
+
+<div id="swapUi">
+  <div class="shade" onclick="closeSwap()"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <div class="grip" aria-hidden="true"></div>
+    <h3 id="swapTitle">Помінятись</h3>
+    <div class="give" id="swapGive"></div>
+    <div id="swapBody" style="display: flex; flex-direction: column; gap: 12px"></div>
+  </div>
+</div>
+
+<div id="edUi">
+  <div class="shade" onclick="closeEv()"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <div class="grip" aria-hidden="true"></div>
+    <h3 id="edTitle">Новий захід</h3>
+    <div id="edBody" style="display: flex; flex-direction: column; gap: 12px"></div>
+  </div>
+</div>
+<input type="file" id="choirFile" accept="image/*,.doc,.docx,.pdf" style="display: none" onchange="choirFilePicked(this)">
+
+<div id="helpUi" role="dialog" aria-modal="true" aria-labelledby="helpTitle"></div>
+
+<script src="demo.js"></script>
+<script>
+/* Для попереднього перегляду поза Telegram сюди підставляються дані. У Telegram — null. */
+var MA_DEMO = null;
+var DIAG = null; /* що прийшло від Telegram (без самого підпису) — для журналу помилок */
+
+var DOW = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+var MON_GEN = ['січ.', 'лют.', 'бер.', 'квіт.', 'трав.', 'черв.', 'лип.', 'серп.', 'вер.', 'жовт.', 'лист.', 'груд.'];
+var ORD = ['першим', 'другим', 'третім', 'четвертим'];
+var S = { data: null, m: 0, tab: 'mz', week: 0, uid: '', initData: '', busy: {}, autoLoad: {}, refreshing: false, failed: false };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function key(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[ʼ’'\x60]/g, "'"); }
+function dm(iso) { return iso.slice(8, 10) + '.' + iso.slice(5, 7); }
+function dateOf(iso) { return new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
+function dow(iso) { return DOW[dateOf(iso).getDay()]; }
+function telLink(p) {
+  if (!p) return '';
+  var t = p.replace(/[^\d+]/g, '');
+  if (/^0\d{9}$/.test(t)) t = '+38' + t;
+  return '<a href="tel:' + esc(t) + '">' + esc(p) + '</a>';
+}
+function mondayIso(iso) {
+  var d = dateOf(iso), shift = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - shift);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+/* Адреса Apps Script, що віддає дані з таблиці (той самий веб-застосунок, POST). */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxnUoJ3qTiL1imXOr27nUTY8DEFWyiuOP-sBkphwRT2Gvm4dBDZamYNe-oL59Uc2LyZ/exec';
+var TG = (window.Telegram && window.Telegram.WebApp) || null;
+/* Запасний варіант: сторінка відкрита всередині Google Apps Script (стара адреса кнопки). */
+var GAS = !!(window.google && google.script && google.script.run);
+
+/* ───── Зв'язок із Telegram ───── */
+
+function tgSetup() {
+  if (!TG) return;
+  try { TG.ready(); } catch (e) {}
+  try { TG.expand(); } catch (e) {}
+  try { TG.setHeaderColor('#1f3d63'); } catch (e) {}
+  try { TG.setBackgroundColor('#f1f4f8'); } catch (e) {}
+  try { TG.setBottomBarColor && TG.setBottomBarColor('#ffffff'); } catch (e) {}
+  try { TG.disableVerticalSwipes && TG.disableVerticalSwipes(); } catch (e) {}
+}
+
+/** Шторки «Помінятись» і «Захід»: фон не прокручується, кнопка «Назад» Telegram закриває шторку, а не застосунок. */
+function sheetOn(close) {
+  document.body.style.overflow = 'hidden';
+  if (TG && TG.BackButton) { try { TG.BackButton.onClick(close); TG.BackButton.show(); } catch (e) {} }
+}
+function sheetOff(close) {
+  document.body.style.overflow = '';
+  if (TG && TG.BackButton) { try { TG.BackButton.offClick(close); TG.BackButton.hide(); } catch (e) {} }
+}
+
+/** «Відкрити чат з ботом»: у Telegram просто закриваємо графік (чат уже під ним). */
+function backToChat(ev) {
+  if (TG && TG.initData) { if (ev) ev.preventDefault(); try { TG.close(); } catch (e) {} return false; }
+  return true;
+}
+
+/** Підпис Telegram: зі стандартної бібліотеки або (у Google) з адреси сторінки. */
+function getInitData(cb) {
+  if (TG && TG.initData) return cb(TG.initData);
+  if (window.google && google.script && google.script.url) {
+    return google.script.url.getLocation(function (loc) { cb(readInitData(loc)); });
+  }
+  cb('');
+}
+
+/**
+ * Telegram передає підпис у фрагменті адреси: #tgWebAppData=<initData>&tgWebAppVersion=...
+ * Google може віддати фрагмент уже розкодованим, тому беремо все до наступного «&tgWebApp…=»
+ * і розкодовуємо лише тоді, коли всередині ще закодовано («hash%3D»).
+ */
+function readInitData(loc) {
+  var hash = String((loc && loc.hash) || '').replace(/^#/, '');
+  var m = hash.match(/(?:^|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp[A-Za-z]+=|$)/);
+  var raw = m ? m[1] : String((loc && loc.parameter && loc.parameter.tgWebAppData) || '');
+  var enc = /hash%3D/i.test(raw);
+  DIAG = { hashLen: hash.length, rawLen: raw.length, enc: enc, plain: /(^|&)hash=/.test(raw), fromParam: !m };
+  if (!raw) return '';
+  if (!enc) return raw;
+  try { return decodeURIComponent(raw); } catch (e) { return ''; }
+}
+
+/** Chat ID з підпису — щоб збережений графік на телефоні був саме цієї людини. */
+function userIdFrom(initData) {
+  var m = String(initData).match(/(?:^|&)user=([^&]*)/);
+  if (!m) return '';
+  try { return String(JSON.parse(decodeURIComponent(m[1])).id || ''); } catch (e) { return ''; }
+}
+
+/** Запит до Apps Script. extra.month — потрібний місяць ('YYYY-MM'). */
+function api(extra, cb) {
+  var fail = function () { cb({ ok: false, reason: 'error' }); };
+  if (GAS) {
+    var run = google.script.run.withSuccessHandler(cb).withFailureHandler(fail);
+    if (extra.swap) run.MA_swap(S.initData, DIAG, extra.swap);
+    else if (extra.action === 'event') run.MA_event(S.initData, DIAG, extra.req);
+    else if (extra.action === 'choirFile') run.MA_choirFile(S.initData, DIAG, extra.req);
+    else run.MA_getData(S.initData, DIAG, extra.month || '');
+    return;
+  }
+  var body = extra.swap ? { action: 'swap', initData: S.initData, diag: DIAG, req: extra.swap }
+    : extra.action ? { action: extra.action, initData: S.initData, diag: DIAG, req: extra.req }
+    : { initData: S.initData, diag: DIAG, month: extra.month || '' };
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(cb)
+    .catch(fail);
+}
+
+/* ───── Збережений графік на телефоні: показуємо одразу, свіже — підтягуємо у фоні ───── */
+
+function storeKey() { return 'ma_v2_' + (S.uid || 'x'); }
+function readStore() {
+  try { return JSON.parse(window.localStorage.getItem(storeKey()) || 'null'); } catch (e) { return null; }
+}
+function writeStore() {
+  if (MA_DEMO || !S.data) return;
+  try {
+    var d = S.data;
+    window.localStorage.setItem(storeKey(), JSON.stringify({
+      me: d.me, bot: d.bot,
+      index: d.months.map(function (m) { return { key: m.key, title: m.title }; }),
+      months: d.months.filter(function (m) { return m.loaded; }).map(function (m) { return { key: m.key, title: m.title, mz: m.mz, trips: m.trips, choir: m.choir || [], events: m.events || [], sermons: m.sermons || [] }; })
+    }));
+  } catch (e) { /* сховище недоступне — не страшно */ }
+}
+function localToday() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+/* ───── Старт ───── */
+
+function start() {
+  tgSetup();
+  if (MA_DEMO) return onData(MA_DEMO, { first: true });
+  getInitData(function (initData) {
+    if (!initData) return showState('no_telegram');
+    S.initData = initData;
+    S.uid = userIdFrom(initData);
+    if (!DIAG) DIAG = TG ? { platform: TG.platform, version: TG.version } : {};
+    var saved = readStore();
+    if (saved && saved.index && saved.index.length && saved.me) {
+      onData({ ok: true, me: saved.me, bot: saved.bot, today: localToday(), index: saved.index, months: saved.months,
+        current: localToday().slice(0, 7) }, { first: true, stale: true });
+    }
+    api({}, function (res) { onData(res, { first: !S.data }); });
+  });
+}
+
+/**
+ * Відповідь сервера: { me, today, bot, current, index: [{key,title}], months: [дані одного чи кількох місяців] }.
+ * Зливаємо з тим, що вже є, і перемальовуємо, не збиваючи вибраний місяць, вкладку й тиждень.
+ */
+function onData(res, opts) {
+  opts = opts || {};
+  if (!res || !res.ok) {
+    if (S.data && (!res || res.reason === 'error')) { S.refreshing = false; S.failed = true; render(); return; }
+    return showState(res && res.reason, res && res.bot);
+  }
+  var prevKey = S.data ? S.data.months[S.m].key : '';
+  var have = {};
+  if (S.data) S.data.months.forEach(function (m) { if (m.loaded) have[m.key] = m; });
+  (res.months || []).forEach(function (m) { m.loaded = true; m.stale = !!opts.stale; have[m.key] = m; });
+  var index = res.index || (res.months || []).map(function (m) { return { key: m.key, title: m.title }; });
+  var months = index.map(function (ix) {
+    return have[ix.key] || { key: ix.key, title: ix.title, mz: [], trips: [], loaded: false };
+  });
+  if (!months.length) return showState('empty');
+  S.data = { me: res.me, bot: res.bot, today: res.today || localToday(), months: months,
+    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin) };
+  S.refreshing = !!opts.stale;
+  S.failed = false;
+  if (!opts.stale) writeStore();
+  var want = prevKey || res.current || S.data.today.slice(0, 7), idx = -1;
+  for (var i = 0; i < months.length; i++) if (months[i].key === want) idx = i;
+  if (idx < 0) for (var j = 0; j < months.length; j++) if (months[j].key > want) { idx = j; break; }
+  if (idx < 0) idx = months.length - 1;
+  if (!prevKey) return pickMonth(idx, true);
+  S.m = idx;
+  if (S.fixFor === months[idx].key && months[idx].loaded && !months[idx].stale) { S.fixFor = ''; fitTab(months[idx], false); }
+  render();
+}
+
+/** Підвантажити місяць, якого ще немає (або оновити збережений). */
+function loadMonth(key) {
+  if (MA_DEMO || S.busy[key]) return;
+  S.busy[key] = true;
+  api({ month: key }, function (res) {
+    S.busy[key] = false;
+    if (res && res.ok) onData(res, {});
+    else { S.failed = true; render(); }
+  });
+}
+
+function showState(reason, bot) {
+  bot = bot || 'https://t.me/blagodat_grafik_bot';
+  var t = {
+    no_telegram: ['Відкрийте графік у Telegram', 'Графік відкривається з чату з ботом @blagodat_grafik_bot — кнопкою «Графік» біля поля для повідомлення.', true],
+    not_connected: ['Спершу підключіться до бота', 'Відкрийте чат з ботом, натисніть «Старт» і поділіться номером телефону. Після цього графік відкриється.', true],
+    bad_auth: ['Не вдалося перевірити вхід', 'Закрийте графік і відкрийте його ще раз із чату з ботом.', false],
+    no_token: ['Графік ще не налаштовано', 'Адміністратору: у таблиці вкажіть токен бота (меню «🤖 Бот» → «1. Вказати токен»).', false],
+    error: ['Щось пішло не так', 'Не вдалося завантажити графік. Спробуйте відкрити ще раз за хвилину.', false],
+    empty: ['Графіка ще немає', 'У таблиці поки немає жодного місяця з графіком.', false]
+  }[reason] || ['Щось пішло не так', 'Спробуйте відкрити графік ще раз.', false];
+  document.getElementById('app').innerHTML =
+    '<div class="state"><h2>' + esc(t[0]) + '</h2><p>' + esc(t[1]) + '</p>' +
+    (t[2] ? '<a class="btn" href="' + esc(bot) + '" target="_top" onclick="return backToChat(event)">Відкрити чат з ботом</a>' : '') + '</div>';
+}
+
+/* ───── Перемикачі ───── */
+
+function pickMonth(i, first) {
+  var ms = S.data.months;
+  if (i < 0 || i >= ms.length) return;
+  S.m = i;
+  var mo = ms[i];
+  if (mo.loaded) fitTab(mo, first);
+  else { S.fixFor = mo.key; S.week = 0; }
+  if (!first && (!mo.loaded || mo.stale)) loadMonth(mo.key); /* на старті запит уже йде */
+  render();
+  window.scrollTo(0, 0);
+}
+/** Вкладка й тиждень для місяця: якщо на поточній вкладці порожньо — інша; на старті — де найближча своя дата. */
+function fitTab(mo, first) {
+  if (first) S.tab = 'home'; /* Головна — вкладка за замовчуванням (рішення Давида 30.11.2026) */
+  S.week = defaultWeek(mo);
+}
+/* «Проповідь» внизу — одна кнопка на три гілки: «Неділя і свята», «Години молитви», «Поїздки у села» (рішення Давида 30.11.2026). */
+var PREACH = [['sun', 'Неділя і свята'], ['mz', 'Години молитви'], ['trips', 'Поїздки у села']];
+function isPreach(t) { return t === 'sun' || t === 'mz' || t === 'trips'; }
+/* Гілку не запам'ятовуємо: «Проповідь» завжди відкриває «Неділя і свята»; застосунок відкривається на Головній (рішення Давида 30.11.2026). */
+function pickTab(t) { S.tab = t === 'preach' ? 'sun' : t; render(); }
+function tabLen(mo, t) { if (t === 'home') return 1; return (t === 'mz' ? mo.mz : t === 'trips' ? mo.trips : t === 'sun' ? mo.sermons || [] : t === 'choir' ? mo.choir || [] : mo.events || []).length; }
+function segHtml() {
+  return '<div class="seg" role="tablist">' + PREACH.map(function (p) {
+    return '<button role="tab" class="' + (S.tab === p[0] ? 'on' : '') + '" aria-selected="' + (S.tab === p[0]) + '" onclick="pickTab(\'' + p[0] + '\')">' + p[1] + '</button>';
+  }).join('') + '</div>';
+}
+function pickWeek(w) { S.week = w; render(); }
+
+var MZ_DOW = [1, 2, 4, 5, 6]; /* дні молитовних зібрань: Пн, Вт, Чт, Пт, Сб */
+function isoAdd(iso, n) {
+  var d = dateOf(iso); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function mzDay(iso) {
+  var ms = S.data.months;
+  for (var i = 0; i < ms.length; i++) if (ms[i].loaded) {
+    for (var j = 0; j < ms[i].mz.length; j++) if (ms[i].mz[j].date === iso) return ms[i].mz[j];
+  }
+  return null;
+}
+/**
+ * Тижні місяця — завжди повні, з понеділка до суботи: останній тиждень бере дні наступного місяця,
+ * перший — попереднього. Дні сусіднього місяця, якого ще немає (чи ще не завантажено), — w.gap.
+ */
+function weeksOf(mo) {
+  var out = [], seen = {};
+  mo.mz.forEach(function (d) {
+    var k = mondayIso(d.date);
+    if (!seen[k]) { seen[k] = true; out.push({ mon: k }); }
+  });
+  var have = {};
+  S.data.months.forEach(function (m) { have[m.key] = m; });
+  out.forEach(function (w) {
+    w.days = []; w.gap = []; w.gapKey = '';
+    for (var i = 0; i < 6; i++) {
+      var iso = isoAdd(w.mon, i), d = mzDay(iso), mk = iso.slice(0, 7);
+      if (d) w.days.push(d);
+      else if (mk !== mo.key && MZ_DOW.indexOf(dateOf(iso).getDay()) >= 0) {
+        w.gap.push(iso); w.gapKey = mk;
+        w.gapState = have[mk] && !have[mk].loaded ? 'loading' : 'none';
+      }
+    }
+    var all = w.days.map(function (d) { return d.date; }).concat(w.gap).sort();
+    var a = all[0], b = all[all.length - 1], ma = MON_GEN[+a.slice(5, 7) - 1], mb = MON_GEN[+b.slice(5, 7) - 1];
+    w.first = a; w.last = b;
+    w.label = a === b ? +a.slice(8) + ' ' + ma : ma === mb ? +a.slice(8) + '–' + +b.slice(8) + ' ' + ma : +a.slice(8) + ' ' + ma + ' – ' + +b.slice(8) + ' ' + mb;
+  });
+  return out;
+}
+function defaultWeek(mo) {
+  var ws = weeksOf(mo), today = S.data.today;
+  for (var i = 0; i < ws.length; i++) if (ws[i].last >= today) return i;
+  return 0;
+}
+function isMe(n) { return !!n && key(n) === key(S.data.me); }
+function myMzSoon(mo) { return mo.mz.some(function (d) { return d.date >= S.data.today && d.people.some(isMe); }); }
+function myTripSoon(mo) { return mo.trips.some(function (s) { return s.date >= S.data.today && s.rows.some(function (r) { return r.mine; }); }); }
+
+/* ───── Малювання ───── */
+
+function render() {
+  var d = S.data, ms = d.months, mo = ms[S.m];
+  var h = '';
+  h += '<div class="top"><div class="month">' +
+    '<button class="nav" aria-label="Попередній місяць" onclick="pickMonth(' + (S.m - 1) + ')"' + (S.m === 0 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
+    '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<h1>' + esc(S.tab === 'home' ? homeLabel() : mo.title) + '</h1>' +
+    '<button class="nav" aria-label="Наступний місяць" onclick="pickMonth(' + (S.m + 1) + ')"' + (S.m === ms.length - 1 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
+    '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3 L13 9 L7 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button class="help-btn" aria-label="Як користуватися" onclick="openHelp()">?</button>' +
+    '</div></div>';
+  h += tabsHtml();
+
+  h += '<div class="body withnav">';
+  if (showTip()) h += '<div class="tip">Нове: <b>довідка</b>. Натисніть <b>?</b> угорі, щоб побачити, як користуватися графіком, і подивитися відео.' +
+    '<button aria-label="Закрити підказку" onclick="hideTip()">✕</button></div>';
+  if (S.tab === 'home') {
+    h += homeHtml();
+  } else if (!mo.loaded) {
+    h += '<div class="empty-box loading"><div class="spin small"></div>' + (S.failed ? 'Не вдалося завантажити. Спробуйте ще раз.' : 'Завантажую ' + esc(mo.title.toLowerCase()) + '…') + '</div>';
+  } else {
+    if (isPreach(S.tab)) h += segHtml() + mineCard(mo);
+    h += S.tab === 'mz' ? mzHtml(mo) : S.tab === 'trips' ? tripsHtml(mo) : S.tab === 'sun' ? sermonsHtml(mo) : S.tab === 'choir' ? choirHtml(mo) : eventsHtml(mo);
+  }
+  var foot = S.failed ? 'Не вдалося оновити — показано збережений графік' : (S.refreshing || (mo.loaded && mo.stale) ? 'Оновлюю…' : 'Дані з таблиці «Графік проповідників»');
+  h += '<div class="foot">' + esc(foot) + '</div>' +
+    '<button class="help-link" onclick="openHelp()">Як користуватися графіком</button></div>';
+  document.getElementById('app').innerHTML = h;
+  centerWeek();
+}
+/** Вибраний тиждень — посередині стрічки чипів (і на старті, і після натискання). */
+function centerWeek() {
+  var c = document.querySelector('#app .chips .chip.on');
+  if (!c) return;
+  var p = c.parentNode, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect();
+  p.scrollLeft += (cr.left - pr.left) - (pr.width - cr.width) / 2;
+}
+
+function mineCard(mo) {
+  var d = S.data, items = [];
+  mo.mz.forEach(function (day) {
+    var i = -1;
+    day.people.forEach(function (n, k) { if (isMe(n)) i = k; });
+    if (i >= 0) items.push({ date: day.date, text: day.dow + ' ' + dm(day.date) + ', ' + day.time + ' — молитовне, ' + (ORD[i] || (i + 1) + '-м') });
+  });
+  (mo.sermons || []).forEach(function (d) {
+    d.items.forEach(function (it) {
+      it.people.forEach(function (p) {
+        if (p.mine) items.push({ date: d.date, text: DOW[dateOf(d.date).getDay()] + ' ' + dm(d.date) + ', ' + svcTime(d.date, it) + ' — ' + svcName(it.svc).toLowerCase() +
+          (d.holiday ? ' (' + d.holiday + ')' : '') + ', ' + (p.n === 'Р' ? 'резерв' : 'проповідь ' + (ORD[+p.n - 1] || p.n)) });
+      });
+    });
+  });
+  mo.trips.forEach(function (s) {
+    s.rows.forEach(function (r) {
+      if (r.mine) items.push({ date: s.date,
+        text: 'Нд ' + dm(s.date) + ' — поїздка в с. ' + r.village,
+        sub: r.host ? 'Приймає: ' + esc(r.host) + (r.hostPhone ? ' · ' + telLink(r.hostPhone) : '') : '' });
+      if (r.iHost && r.name) items.push({ date: s.date,
+        text: 'Нд ' + dm(s.date) + ' — до вас приїде ' + r.name,
+        sub: r.phone ? telLink(r.phone) : '' });
+    });
+  });
+  items.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var h = '<div class="mine-card"><span class="cap">Ваші дати · ' + esc(d.me) + '</span>';
+  if (!items.length) h += '<span class="mine-none">Цього місяця у вас немає дат.</span>';
+  items.forEach(function (it) {
+    var past = it.date < d.today;
+    h += '<div class="mine-item' + (past ? ' past' : '') + '">' + (past ? '✓ ' : '') + esc(it.text) +
+      (it.sub ? '<span class="sub">' + it.sub + '</span>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+
+function canSwap(iso) { return iso > S.data.today; }
+
+function mzHtml(mo) {
+  if (!mo.mz.length) return '<div class="empty-box">Графіка молитовних зібрань за цей місяць у таблиці немає.' + toHome() + '</div>';
+  var ws = weeksOf(mo), today = S.data.today, h = '';
+  if (S.week >= ws.length) S.week = 0;
+  h += '<div class="chips">';
+  ws.forEach(function (w, i) {
+    h += '<button class="chip' + (i === S.week ? ' on' : '') + '" onclick="pickWeek(' + i + ')">' + esc(w.label) + '</button>';
+  });
+  h += '</div>';
+  var w = ws[S.week], gapHtml = '';
+  if (w.gap.length) {
+    var g1 = w.gap[0], g2 = w.gap[w.gap.length - 1];
+    var span = dow(g1) + ' ' + dm(g1) + (g1 === g2 ? '' : ' – ' + dow(g2) + ' ' + dm(g2));
+    if (w.gapState === 'loading' && !S.failed) {
+      gapHtml = '<div class="card soon"><div class="card-h"><b>' + esc(span) + '</b></div>' +
+        '<div class="soon-t"><span class="spin small"></span>Завантажую графік на ці дати…</div></div>';
+      if (!S.autoLoad[w.gapKey]) { S.autoLoad[w.gapKey] = true; setTimeout(function () { loadMonth(w.gapKey); }, 0); }
+    } else {
+      gapHtml = '<div class="card soon"><div class="card-h"><b>' + esc(span) + '</b></div>' +
+        '<div class="soon-t">' + (w.gapState === 'loading' ? 'Не вдалося завантажити графік на ці дати.' : 'Графік на ці дати ще не сформований') + '</div></div>';
+    }
+  }
+  if (gapHtml && (!w.days.length || w.gap[0] < w.days[0].date)) { h += gapHtml; gapHtml = ''; }
+  w.days.forEach(function (day) {
+    var my = day.people.some(isMe), past = day.date < today;
+    h += '<div class="card t-pray' + (my ? ' my' : '') + (past ? ' past' : '') + '">' +
+      '<div class="card-h"><b>' + esc(day.dow) + ' ' + dm(day.date) + (day.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b>' +
+      '<span>' + esc(day.time) + '</span></div>';
+    if (!day.people.length) h += '<div class="row"><span class="name empty">Ще нікого не поставлено</span></div>';
+    day.people.forEach(function (n, i) {
+      var me = isMe(n);
+      h += '<div class="row' + (me ? ' me' : '') + '"><span class="num">' + (i + 1) + '</span>' +
+        '<span class="name">' + esc(n) + '</span>' +
+        (me && canSwap(day.date) ? '<button class="swap" onclick="openSwap(\'' + day.date + '\',\'mz\',' + i + ')">Помінятись</button>' : '') +
+        '</div>';
+    });
+    if (day.done) h += '<div class="done">Відбулося: ' + esc(day.done) + '</div>';
+    h += '</div>';
+  });
+  return h + gapHtml;
+}
+
+var TABS = [['home', 'Головна', 'Головна'], ['preach', 'Проповідь', 'Проповідь'], ['choir', 'Хори', 'Хори'], ['events', 'Заходи', 'Заходи']];
+var ICON = {
+  preach: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/>',
+  home: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  mz: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>',
+  trips: '<path d="M3 16V10l2-5h14l2 5v6M3 16h18M3 16v2M21 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+  choir: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  events: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+};
+/** Нижня панель вкладок (рішення Давида 30.11.2026, варіант 2). */
+/* Усі вкладки видно завжди; порожні «Хори» / «Заходи» — «Очікуйте графік…» (рішення Давида 30.11.2026). */
+function visibleTabs() { return TABS; }
+function tabsHtml() {
+  var ts = visibleTabs();
+  return '<div class="bnav" role="tablist" style="grid-template-columns: repeat(' + ts.length + ', 1fr)">' + ts.map(function (t) {
+    var on = S.tab === t[0] || (t[0] === 'preach' && isPreach(S.tab));
+    return '<button role="tab" class="' + (on ? 'on' : '') + '" aria-selected="' + on + '" onclick="pickTab(\'' + t[0] + '\')">' +
+      ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[t[0]] + '</svg>') +
+      '<span>' + t[2] + '</span></button>';
+  }).join('') + '</div>';
+}
+var DOW_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця', 'Субота'];
+/* ───── Неділя і свята: хто проповідує (аркуш «Проповіді <Місяць>», рішення Давида 30.11.2026) ───── */
+var SVC_TIME = { 'ранок': '10:00', 'день': '13:30', 'вечір': '18:00', 'середа': '19:00' };
+var SVC_NAME = { 'ранок': 'Ранкове', 'день': 'Денне', 'вечір': 'Вечірнє', 'середа': 'Розбір Слова' };
+function svcTime(iso, it) { return it.time || SVC_TIME[key(it.svc)] || ''; }
+function svcName(svc) { return SVC_NAME[key(svc)] || svc; }
+function isZap(iso, svc) { var d = dateOf(iso); return d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|день)/i.test(svc); }
+function sermonsHtml(mo) {
+  var days = (mo.sermons || []).filter(function (d) { return d.holiday || dateOf(d.date).getDay() === 0; });
+  var adm = S.data.admin ? uploadAdminHtml('sermon') : '';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік проповідей.' + toHome() + '</div>';
+  var today = S.data.today, h = adm;
+  days.forEach(function (d) {
+    var my = d.items.some(function (it) { return it.people.some(function (p) { return p.mine; }); }), past = d.date < today;
+    var head = d.holiday ? esc(d.holiday) + ' · ' + DOW[dateOf(d.date).getDay()] + ' ' + dm(d.date) : DOW_FULL[dateOf(d.date).getDay()] + ' ' + dm(d.date);
+    h += '<div class="card t-svc' + (my ? ' my' : '') + (past ? ' past' : '') + '"><div class="card-h"><b>' + head +
+      (d.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b></div>';
+    d.items.forEach(function (it) {
+      var zap = isZap(d.date, it.svc);
+      h += '<div class="row" style="min-height: 32px"><span class="name" style="font-weight: 800">' + esc(svcTime(d.date, it)) + ' ' +
+        (zap ? '<span class="tag svc" style="margin: 0 4px">Заповідь</span>' : '· ') + esc(svcName(it.svc).toLowerCase()) + '</span></div>';
+      it.people.forEach(function (p) {
+        var res = p.n === 'Р';
+        h += '<div class="row' + (p.mine ? ' me' : '') + '"><span class="num' + (res ? ' res' : '') + '">' + esc(p.n) + '</span>' +
+          '<span class="name' + (res ? ' empty' : '') + '">' + esc(p.name) + (res ? ' (резерв)' : '') + '</span></div>';
+      });
+    });
+    h += '</div>';
+  });
+  return h + '<div class="note">Цифра — черговість проповіді, «Р» — резерв. Ваші дати підсвічено золотим.</div>';
+}
+
+/** Графік хорів: який хор співає на якому служінні. Дані — аркуш «Хор <Місяць>» (готовий графік від Давида). */
+function choirHtml(mo) {
+  var days = mo.choir || [], adm = S.data.admin ? uploadAdminHtml('choir') : '';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
+  var today = S.data.today, h = adm, mine = {}, next = null;
+  days.forEach(function (d) { d.items.forEach(function (it) {
+    if (it.mine) { mine[it.choir] = true; if (!next && d.date >= today) next = { d: d, it: it }; }
+  }); });
+  var names = Object.keys(mine);
+  if (names.length) h += '<div class="mine-card"><span class="cap">Ваш хор · ' + esc(names.join(', ')) + '</span>' +
+    (next ? '<div class="mine-item">Наступного разу: ' + DOW[dateOf(next.d.date).getDay()] + ' ' + dm(next.d.date) +
+      (next.it.svc === DOW_FULL[dateOf(next.d.date).getDay()] ? '' : ', ' + esc(next.it.svc.toLowerCase())) + '</div>'
+      : '<span class="mine-none">Цього місяця ваш хор більше не співає.</span>') + '</div>';
+  days.forEach(function (d) {
+    var my = d.items.some(function (it) { return it.mine; }), past = d.date < today;
+    h += '<div class="card t-svc' + (my ? ' my' : '') + (past ? ' past' : '') + '">' +
+      '<div class="card-h"><b>' + DOW_FULL[dateOf(d.date).getDay()] + ' ' + dm(d.date) + (d.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b></div>';
+    d.items.forEach(function (it) {
+      var svc = it.svc === DOW_FULL[dateOf(d.date).getDay()] ? 'Служіння' : it.svc;
+      h += '<div class="row' + (it.mine ? ' me' : '') + '"><span class="village">' + esc(svc) + '</span>' +
+        '<span class="name">' + esc(it.choir) + '</span></div>';
+    });
+    h += '</div>';
+  });
+  return h + '<div class="note">Ваш хор підсвічено золотим.</div>';
+}
+
+/** Порожній стан: одна дія — перейти на Головну (там завжди є найближчі зібрання). */
+function toHome() { return '<button class="help-link" onclick="pickTab(\'home\'); window.scrollTo(0, 0)">Відкрити Головну</button>'; }
+
+/* ───── Головна: «Сьогодні» + «Далі цього тижня» (рішення Давида 30.11.2026) ───── */
+
+/** Тиждень від понеділка до неділі, у якому сьогоднішній день. */
+function homeWeek() {
+  var mon = mondayIso(S.data.today), out = [];
+  for (var i = 0; i < 7; i++) out.push(isoAdd(mon, i));
+  return out;
+}
+function homeLabel() {
+  var w = homeWeek(), a = w[0], b = w[6], ma = MON_GEN[+a.slice(5, 7) - 1], mb = MON_GEN[+b.slice(5, 7) - 1];
+  return ma === mb ? +a.slice(8) + '–' + +b.slice(8) + ' ' + ma : +a.slice(8) + ' ' + ma + ' – ' + +b.slice(8) + ' ' + mb;
+}
+function monthOf(iso) {
+  var k = iso.slice(0, 7), ms = S.data.months;
+  for (var i = 0; i < ms.length; i++) if (ms[i].key === k) return ms[i];
+  return null;
+}
+/** Усі зібрання одного дня: молитовне, служіння з хорами, заходи. Сортуємо за часом. */
+function gatheringsOf(iso) {
+  var out = [], mo = monthOf(iso), dn = DOW_FULL[dateOf(iso).getDay()];
+  var mz = mzDay(iso);
+  if (mz) out.push({ kind: 'mz', time: mz.time, title: 'Молитва', day: mz });
+  if (mo && mo.loaded) {
+    (mo.services || []).filter(function (s) { return s.date === iso; }).forEach(function (s) {
+      out.push({ kind: 'svc', time: s.time || '', title: s.svc, people: s.people || [], choirs: [] });
+    });
+    (mo.sermons || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
+      d.items.forEach(function (it) {
+        var title = it.svc === dn ? 'Служіння' : it.svc;
+        out.push({ kind: 'svc', time: svcTime(iso, it), title: title, holiday: d.holiday, choirs: [],
+          people: it.people.filter(function (p) { return p.n !== 'Р'; }).map(function (p) { return p.name; }) });
+      });
+    });
+    (mo.choir || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
+      d.items.forEach(function (it) {
+        var title = it.svc === dn ? 'Служіння' : it.svc, g = null;
+        out.forEach(function (x) { if (x.kind === 'svc' && key(x.title) === key(title)) g = x; });
+        if (!g) { g = { kind: 'svc', time: dn === 'Неділя' ? SVC_TIME[key(title)] || '' : '', title: title, people: [], choirs: [] }; out.push(g); }
+        g.choirs.push(it);
+      });
+    });
+    (mo.events || []).filter(function (e) { return e.date <= iso && iso <= (e.end || e.date); }).forEach(function (e) {
+      out.push({ kind: 'ev', time: e.time || '', title: e.title, ev: e });
+    });
+  }
+  /* Хор «на служінні дня» (без окремої назви й часу) — частина того самого зібрання: додаємо в його плитку
+     (рішення Давида 30.11.2026: одне зібрання = одна плитка). Перевага — розбору Слова / заходу. */
+  var plain = out.filter(function (g) { return g.kind === 'svc' && g.title === 'Служіння' && !g.time && !g.people.length; });
+  plain.forEach(function (g) {
+    var host = out.filter(function (x) { return x !== g && x.time && x.kind === 'ev'; })[0] ||
+      out.filter(function (x) { return x !== g && x.time; })[0];
+    if (!host) return;
+    host.choirs = (host.choirs || []).concat(g.choirs);
+    out.splice(out.indexOf(g), 1);
+  });
+  return out.map(function (g, i) { g.i = i; return g; }).sort(function (a, b) {
+    if (a.time && b.time && a.time !== b.time) return a.time < b.time ? -1 : 1;
+    return a.i - b.i;
+  });
+}
+var G_ICON = { /* значки Tabler (MIT), вибір Давида 30.11.2026 */
+  pr: '<path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12"/><path d="M19 16h-12a2 2 0 0 0 -2 2"/><path d="M12 7v6"/><path d="M10 9h4"/>',
+  ch: '<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M9 17v-13h10v13"/><path d="M9 8h10"/>',
+  gr: '<path d="M5 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 22v-5l-1 -1v-4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4l-1 1v5"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 22v-4h-2l2 -6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1l2 6h-2v4"/>',
+  ld: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
+  pl: '<path d="M3 21l18 0"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M10 5l4 0"/><path d="M12 3l0 5"/><path d="M6 21v-7m-2 2l8 -8l8 8m-2 -2v7"/>',
+  wh: '<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>'
+};
+var G_LABEL = { pr: 'Проповідь', ch: 'Хор', gr: 'Співочі гурти', ld: 'Веде', pl: 'Де', wh: 'Для кого' };
+/** Рядок картки на Головній: значок замість слова «Де», «Слово», «Хор»… */
+function gRow(k, text, me) {
+  return '<div class="row' + (me ? ' me' : '') + '"><svg class="ico" viewBox="0 0 24 24" role="img" aria-label="' + G_LABEL[k] + '">' + G_ICON[k] + '</svg>' +
+    '<span class="name">' + text + '</span></div>';
+}
+function namesHtml(list) {
+  return list.map(function (n) { return isMe(n) ? '<b>' + esc(n) + '</b>' : esc(n); }).join(', ');
+}
+/** Мітка типу зібрання (як в ескізі Давида): Молитовне, Заповідь, Розбір Слова, Захід. */
+function gTag(g, iso) {
+  if (g.kind === 'mz') return { cls: 'pray', tag: 'Молитовне', title: g.title };
+  /* Заповідь — лише перша неділя місяця, ранкове й денне; мітка стоїть перед назвою (рішення Давида 30.11.2026). */
+  if (g.kind === 'svc') {
+    var d = dateOf(iso), zap = d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|ранкове|день|денне)/i.test(g.title);
+    return { cls: 'svc', tag: zap ? 'Заповідь' : g.holiday || 'Служіння', title: g.title, first: zap };
+  }
+  var m = /^([^:]{2,24}):\s*(.+)$/.exec(g.title);
+  if (m) return { cls: /слов/i.test(m[1]) ? 'word' : 'ev', tag: m[1], title: m[2] };
+  return { cls: 'ev', tag: 'Захід', title: g.title };
+}
+function gCard(g, iso) {
+  var my = false, rows = '';
+  if (g.kind === 'mz' || g.kind === 'svc') {
+    var ppl = g.kind === 'mz' ? g.day.people : g.people;
+    var meIn = ppl.some(isMe); if (meIn) my = true;
+    if (ppl.length) rows += gRow('pr', namesHtml(ppl), meIn);
+    else if (g.kind === 'mz') rows += '<div class="row"><span class="name empty">Ще нікого не поставлено</span></div>';
+    (g.choirs || []).forEach(function (it) {
+      if (it.mine) my = true;
+      rows += gRow(/гурт/i.test(it.choir) ? 'gr' : 'ch', esc(it.choir), it.mine);
+    });
+  } else {
+    var e = g.ev, lead = /^веде\s+(.+)$/i.exec(e.note || '');
+    if (lead) rows += gRow('ld', esc(lead[1]), false);
+    (g.choirs || []).forEach(function (it) {
+      if (it.mine) my = true;
+      rows += gRow(/гурт/i.test(it.choir) ? 'gr' : 'ch', esc(it.choir), it.mine);
+    });
+    if (e.place) rows += gRow('pl', esc(e.place), false);
+    if (e.who) rows += gRow('wh', esc(e.who), false);
+    if (e.note && !lead) rows += '<div class="ev-n">' + esc(e.note) + '</div>';
+  }
+  var t = gTag(g, iso);
+  var tagHtml = key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
+  return '<div class="card g t-' + t.cls + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>' : '') +
+    (t.first ? tagHtml : '') + esc(t.title) + '</b>' + (t.first ? '' : tagHtml) + '</div>' + rows + '</div>';
+}
+function homeHtml() {
+  var today = S.data.today, week = homeWeek(), h = '', wait = false;
+  week.forEach(function (iso) {
+    var mo = monthOf(iso);
+    if (mo && !mo.loaded) {
+      wait = true;
+      if (!S.autoLoad[mo.key] && !S.failed) { S.autoLoad[mo.key] = true; setTimeout(function () { loadMonth(mo.key); }, 0); }
+    }
+  });
+  var tg = gatheringsOf(today), d0 = dateOf(today);
+  h += '<div class="today-box"><span class="cap">Сьогодні, ' + DOW_FULL[d0.getDay()].toLowerCase() + ' ' + +today.slice(8) + ' ' + MON_GEN[d0.getMonth()] + '</span>' +
+    (tg.length ? tg.map(function (g) { return gCard(g, today); }).join('') : '') + '</div>';
+  var rest = week.filter(function (iso) { return iso > today; }), body = '';
+  rest.forEach(function (iso) {
+    var gs = gatheringsOf(iso);
+    if (!gs.length) return;
+    var d = dateOf(iso);
+    body += '<div class="day-box"><div class="day-h"><b>' + DOW_FULL[d.getDay()] + '</b><span>' + +iso.slice(8) + ' ' + MON_GEN[d.getMonth()] +
+      (gs.length > 1 ? ' · ' + gs.length + ' зібрання' : '') + '</span></div>' +
+      gs.map(function (g) { return gCard(g, iso); }).join('') + '</div>';
+  });
+  if (body || wait) h += '<div class="home-sec">Далі цього тижня</div>' + body;
+  if (wait) h += '<div class="empty-box loading"><div class="spin small"></div>' + (S.failed ? 'Не вдалося завантажити решту тижня.' : 'Завантажую решту тижня…') + '</div>';
+  return h;
+}
+
+/** Заходи церкви (сестринські, семінари, акції…). Дані — аркуш «Заходи» (від Давида). */
+function eventsHtml(mo) {
+  var ev = mo.events || [], adm = S.data.admin ? '<button class="adm" onclick="openEv(-1)">+ Додати захід</button>' : '';
+  if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
+  var today = S.data.today, h = adm, next = null;
+  ev.forEach(function (e) { if (!next && (e.end || e.date) >= today) next = e; });
+  ev.forEach(function (e, ei) {
+    var past = (e.end || e.date) < today, now = e.date <= today && today <= (e.end || e.date);
+    var when = e.end ? DOW[dateOf(e.date).getDay()] + ' ' + dm(e.date) + ' – ' + DOW[dateOf(e.end).getDay()] + ' ' + dm(e.end) : DOW_FULL[dateOf(e.date).getDay()] + ' ' + dm(e.date);
+    h += '<div class="card ev t-' + (/слов/i.test(e.title) ? 'word' : 'ev') + (e === next ? ' next' : '') + (past ? ' past' : '') + '">' +
+      '<div class="card-h"><b>' + esc(when) + (now ? '<span class="badge">сьогодні</span>' : e === next ? '<span class="badge gold">найближчий</span>' : '') + '</b>' +
+      (e.time ? '<span>' + esc(e.time) + '</span>' : '') +
+      (S.data.admin && e.row ? '<button class="ed-btn" aria-label="Змінити захід" onclick="openEv(' + ei + ')">✏️</button>' : '') + '</div>' +
+      '<div class="ev-t">' + esc(e.title) + '</div>' +
+      (e.place ? '<div class="ev-l"><span>Де</span>' + esc(e.place) + '</div>' : '') +
+      (e.who ? '<div class="ev-l"><span>Для кого</span>' + esc(e.who) + '</div>' : '') +
+      (e.note ? '<div class="ev-n">' + esc(e.note) + '</div>' : '') + '</div>';
+  });
+  return h;
+}
+
+function tripsHtml(mo) {
+  if (!mo.trips.length) return '<div class="empty-box">Поїздок у села за цей місяць у таблиці немає.' + toHome() + '</div>';
+  var today = S.data.today, h = '';
+  mo.trips.forEach(function (s) {
+    var my = s.rows.some(function (r) { return r.mine || r.iHost; }), past = s.date < today;
+    h += '<div class="card t-svc' + (my ? ' my' : '') + (past ? ' past' : '') + '">' +
+      '<div class="card-h"><b>Неділя ' + dm(s.date) + (s.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b></div>';
+    s.rows.forEach(function (r, i) {
+      var me = r.mine || r.iHost;
+      h += '<div class="row' + (me ? ' me' : '') + '"><span class="village">' + esc(r.village) + '</span>' +
+        '<span class="name' + (r.name ? '' : ' empty') + '">' + esc(r.name || '—') + '</span>' +
+        (r.mine && canSwap(s.date) ? '<button class="swap" onclick="openSwap(\'' + s.date + '\',\'trip\',' + i + ')">Помінятись</button>' : '') +
+        '</div>';
+    });
+    h += '</div>';
+  });
+  h += '<div class="note">Приймаючі в селах бачать, хто до них приїде.</div>';
+  return h;
+}
+
+/* ───── Помінятись: той самий обмін, що й у боті (запит другому братові з ✅/❌) ───── */
+
+var SW = { req: null, data: null, pick: -1, busy: false, op: '' };
+
+function openSwap(iso, kind, i) {
+  var mo = S.data.months[S.m], text;
+  if (kind === 'mz') {
+    var day = mzDay(iso); /* день може бути з сусіднього місяця (повний тиждень) */
+    text = day.dow + ' ' + dm(iso) + ' о ' + day.time + ', молитовне зібрання, ' + (ORD[i] || '');
+  } else {
+    var s = mo.trips.filter(function (t) { return t.date === iso; })[0];
+    text = 'Нд ' + dm(iso) + ', поїздка в с. ' + s.rows[i].village;
+  }
+  document.getElementById('swapGive').textContent = 'Віддаєте: ' + text;
+  SW = { req: { kind: kind === 'mz' ? 'P' : 'T', ymd: iso, slot: kind === 'mz' ? i + 1 : i }, data: null, pick: -1, busy: false, op: '' };
+  document.getElementById('swapUi').className = 'open';
+  sheetOn(closeSwap);
+  swapCall({ op: 'open', kind: SW.req.kind, ymd: iso, slot: SW.req.slot });
+}
+function closeSwap() { document.getElementById('swapUi').className = ''; sheetOff(closeSwap); }
+
+function swapCall(req) {
+  if (MA_DEMO) return swapDemo(req);
+  SW.busy = true; SW.op = req.op; SW.last = req;
+  renderSwap();
+  api({ swap: req }, function (res) {
+    SW.busy = false;
+    if (!res || !res.ok) SW.data = { state: 'error', reason: res && res.reason };
+    else { SW.data = res; SW.pick = -1; }
+    renderSwap();
+  });
+}
+
+function swapPickCand(i) {
+  SW.pick = i; renderSwap();
+  var send = document.querySelector('#swapBody .sw-send'); /* кнопка має бути видна одразу після вибору брата */
+  if (send && send.scrollIntoView) send.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderSwap() {
+  var d = SW.data, h = '', admin = (d && d.admin) || 'Давида Дацького';
+  if (d && d.give) document.getElementById('swapGive').textContent = 'Віддаєте: ' + d.give;
+  if (SW.busy) {
+    var what = { open: 'Шукаю, з ким можна помінятися…', pick: 'Надсилаю запит…', resend: 'Скасовую запит…', cancel: 'Скасовую…' }[SW.op] || 'Зачекайте…';
+    h = '<div class="sw-wait"><div class="spin small"></div>' + esc(what) + '</div>';
+  } else if (!d) {
+    h = '';
+  } else if (d.state === 'choose' && d.cands && d.cands.length) {
+    if (d.note) h += '<div class="sw-msg">' + esc(d.note) + '</div>';
+    h += '<span class="sw-cap">З ким можна помінятися</span><div class="sw-list">';
+    d.cands.forEach(function (c) {
+      h += '<button class="cand' + (SW.pick === c.i ? ' on' : '') + '" onclick="swapPickCand(' + c.i + ')">' +
+        '<span style="flex: 1"><b>' + esc(c.name) + '</b><span>' + esc(c.text) + '</span></span><i aria-hidden="true"></i></button>';
+    });
+    h += '</div>';
+    var who = SW.pick >= 0 ? d.cands.filter(function (c) { return c.i === SW.pick; })[0] : null;
+    h += '<button class="btn full sw-send" ' + (who ? '' : 'disabled ') + 'onclick="swapCall({ op: \'pick\', id: ' + d.id + ', i: ' + SW.pick + ' })">' +
+      (who ? 'Надіслати запит: ' + esc(who.name) : 'Оберіть брата') + '</button>';
+    h += '<div class="sw-hint">Показано лише обміни, що не ламають правил графіка. Брат отримає запит у Telegram і відповість ✅ або ❌.</div>';
+    h += '<button class="cancel" onclick="closeSwap()">Закрити</button>';
+  } else if (d.state === 'choose') {
+    h += '<div class="sw-msg warn">' + esc(d.note ? d.note + ' ' : '') + esc(d.text || ('Обміну без порушення графіка немає — я повідомив ' + admin + '.')) + '</div>';
+    h += '<button class="btn full" onclick="closeSwap()">Зрозуміло</button>';
+  } else if (d.state === 'pending') {
+    h += '<div class="sw-msg">⏳ Запит надіслано: <b>' + esc(d.b) + '</b>' + (d.at ? ' (' + esc(d.at) + ')' : '') + '.<br>' +
+      'Ваша нова дата буде: ' + esc(d.to) + '.<br>Відповідь прийде в чат з ботом.</div>';
+    h += '<button class="btn ghost full" onclick="swapCall({ op: \'resend\', id: ' + d.id + ' })">🔁 Надіслати іншому</button>';
+    h += '<button class="btn ghost full" onclick="swapCall({ op: \'cancel\', id: ' + d.id + ' })">✖️ Скасувати запит</button>';
+    h += '<button class="cancel" onclick="closeSwap()">Закрити</button>';
+  } else if (d.state === 'cancelled') {
+    h += '<div class="sw-msg">' + esc(d.text || 'Запит скасовано.') + '</div>';
+    h += '<button class="btn full" onclick="closeSwap()">Готово</button>';
+  } else if (d.state === 'unavailable') {
+    h += '<div class="sw-msg warn">Цю дату не можна поміняти через бота: цей графік розсилали вручну або дата вже минула. Зверніться до ' + esc(admin) + '.</div>';
+    h += '<button class="btn full" onclick="closeSwap()">Зрозуміло</button>';
+  } else if (d.state === 'error') {
+    h += '<div class="sw-msg warn">' + (d.reason === 'busy' ? 'Бот саме робить розсилку. Спробуйте ще раз за хвилину.' : 'Не вдалося. Спробуйте ще раз.') + '</div>';
+    h += '<button class="btn full" onclick="swapCall(SW.last)">Спробувати ще раз</button>';
+    h += '<button class="cancel" onclick="closeSwap()">Закрити</button>';
+  } else {
+    h += '<div class="sw-msg warn">' + esc(d.text || 'Цей запит уже не діє.') + '</div>';
+    h += '<button class="btn full" onclick="closeSwap()">Зрозуміло</button>';
+  }
+  document.getElementById('swapBody').innerHTML = h;
+}
+
+/* Попередній перегляд (без сервера): показуємо, як виглядатиме список. */
+function swapDemo(req) {
+  if (req.op === 'open') SW.data = { state: 'choose', id: 0, cands: [
+    { i: 0, name: 'Романчук Павло', text: 'Вт 17.11 о 18:30, другим' },
+    { i: 1, name: 'Підлісний Валерій', text: 'Пн 23.11 о 18:30, другим' },
+    { i: 2, name: 'Яйченя Петро', text: 'Чт 26.11 о 18:30, другим' }] };
+  else if (req.op === 'pick') SW.data = { state: 'pending', id: 0, b: SW.data.cands[req.i].name, to: SW.data.cands[req.i].text, at: '10:30' };
+  else if (req.op === 'resend') return swapDemo({ op: 'open' });
+  else SW.data = { state: 'cancelled', text: 'Запит скасовано.' };
+  SW.pick = -1;
+  renderSwap();
+}
+
+/* ───── Адмін: заходи (додати / змінити / видалити) і файл графіка хорів (рішення Давида 30.11.2026) ───── */
+
+var ED = { mo: null, ev: null, busy: false, confirmDel: false, msg: '' };
+
+function openEv(i) {
+  var mo = S.data.months[S.m];
+  ED = { mo: mo, ev: i >= 0 ? (mo.events || [])[i] : null, busy: false, confirmDel: false, msg: '' };
+  document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : 'Новий захід';
+  var e = ED.ev || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01' };
+  var tm = String(e.time || '').match(/^(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/) || [];
+  var pad = function (t) { return t && t.length === 4 ? '0' + t : (t || ''); };
+  var f = function (id, label, type, val, extra) {
+    return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
+  };
+  document.getElementById('edBody').innerHTML =
+    '<div class="fld-row">' + f('edDate', 'Дата початку', 'date', e.date) + f('edTime', 'Час початку', 'time', pad(tm[1])) + '</div>' +
+    '<div class="fld-row">' + f('edEnd', 'Дата кінця', 'date', e.end) + f('edTimeEnd', 'Час кінця', 'time', pad(tm[2])) + '</div>' +
+    '<div class="fld-hint">Кінець — необов\'язково. Дату кінця вказуйте, якщо захід триває кілька днів.</div>' +
+    f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання" enterkeyhint="next"') +
+    f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх" enterkeyhint="next"') +
+    f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви" enterkeyhint="next"') +
+    '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
+    '<div id="edAct" style="display: flex; flex-direction: column; gap: 10px"></div>';
+  document.getElementById('edUi').className = 'open';
+  sheetOn(closeEv);
+  renderEvAct();
+}
+function closeEv() { if (!ED.busy) { document.getElementById('edUi').className = ''; sheetOff(closeEv); } }
+
+function renderEvAct() {
+  var h = '';
+  if (ED.msg) h += '<div class="sw-msg warn">' + esc(ED.msg) + '</div>';
+  if (ED.busy) h += '<div class="sw-wait"><div class="spin small"></div>Зберігаю…</div>';
+  else if (ED.confirmDel) {
+    h += '<div class="sw-msg warn">Видалити захід «' + esc(ED.ev.title) + '»? Рядок зникне з таблиці.</div>' +
+      '<button class="btn full" onclick="sendEv(\'del\')">Так, видалити</button>' +
+      '<button class="cancel" onclick="ED.confirmDel = false; renderEvAct()">Ні, залишити</button>';
+  } else {
+    h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>';
+    if (ED.ev) h += '<button class="btn ghost full" onclick="ED.confirmDel = true; renderEvAct()">Видалити</button>';
+    h += '<button class="cancel" onclick="closeEv()">Скасувати</button>';
+  }
+  document.getElementById('edAct').innerHTML = h;
+}
+
+function sendEv(op) {
+  var v = function (id) { return (document.getElementById(id).value || '').trim(); };
+  var t1 = v('edTime'), t2 = v('edTimeEnd');
+  var ev = { date: v('edDate'), end: v('edEnd'), time: t1 + (t1 && t2 ? '–' + t2 : ''), title: v('edTtl'), place: v('edPlace'), who: v('edWho'), note: v('edNote') };
+  if (op !== 'del') {
+    if (t2 && !t1) { ED.msg = 'Вкажіть час початку.'; return renderEvAct(); }
+    if (t1 && t2 && !ev.end && t2 <= t1) { ED.msg = 'Час кінця має бути пізніше за час початку.'; return renderEvAct(); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) { ED.msg = 'Вкажіть дату.'; return renderEvAct(); }
+    if (!ev.title) { ED.msg = 'Вкажіть назву заходу.'; return renderEvAct(); }
+    if (ev.end && ev.end <= ev.date) { ED.msg = 'Дата кінця має бути пізніше за дату початку.'; return renderEvAct(); }
+  }
+  var req = { op: op, ev: ev };
+  if (ED.ev) { req.row = ED.ev.row; req.orig = { date: ED.ev.date, title: ED.ev.title }; }
+  ED.busy = true; ED.msg = ''; renderEvAct();
+  api({ action: 'event', req: req }, function (res) {
+    ED.busy = false;
+    if (!res || !res.ok) {
+      ED.msg = { gone: 'Захід у таблиці вже змінився. Закрийте вікно й відкрийте ще раз.', busy: 'Бот саме робить розсилку. Спробуйте за хвилину.',
+        not_admin: 'Це може робити лише адміністратор.', bad_date: 'Вкажіть дату.', no_title: 'Вкажіть назву заходу.' }[res && res.reason] || 'Не вдалося зберегти. Спробуйте ще раз.';
+      ED.confirmDel = false;
+      return renderEvAct();
+    }
+    document.getElementById('edUi').className = '';
+    var keys = [ED.mo.key]; if (res.month && res.month !== ED.mo.key) keys.push(res.month);
+    keys.forEach(function (k) { S.busy[k] = false; loadMonth(k); });
+  });
+}
+
+/* Графік хорів: фото або Word → папка «Графік хорів» на Google Диску; далі Claude вносить його в таблицю після «ок» Давида. */
+var CF = { state: '', name: '', kind: 'choir' };
+function uploadAdminHtml(kind) {
+  if (CF.kind !== kind) CF = { state: '', name: '', kind: kind };
+  var st = CF.state === 'busy' ? '<div class="sw-wait"><div class="spin small"></div>Надсилаю ' + esc(CF.name) + '…</div>'
+    : CF.state === 'ok' ? '<div class="sw-msg">Файл «' + esc(CF.name) + '» отримано. Графік з\'явиться тут після перевірки.</div>'
+    : CF.state === 'err' ? '<div class="sw-msg warn">' + esc(CF.name) + '</div>' : '';
+  return '<button class="adm" onclick="CF.kind = \'' + kind + '\'; document.getElementById(\'choirFile\').click()">Завантажити графік ' + (kind === 'sermon' ? 'проповідей' : 'хорів') + ' (фото або Word)</button>' +
+    (st ? '<div style="margin: -4px 0 12px">' + st + '</div>' : '');
+}
+function choirFilePicked(inp) {
+  var file = inp.files && inp.files[0];
+  inp.value = '';
+  if (!file) return;
+  var kind = CF.kind;
+  CF = { state: 'busy', name: file.name || 'файл', kind: kind }; render();
+  var done = function (b64, mime, name) {
+    api({ action: 'choirFile', req: { kind: kind, name: name, mime: mime, b64: b64 } }, function (res) {
+      CF = res && res.ok ? { state: 'ok', name: name, kind: kind } : { state: 'err', kind: kind, name: res && res.reason === 'too_big' ? 'Файл завеликий (до 25 МБ).' : 'Не вдалося надіслати файл. Спробуйте ще раз.' };
+      render();
+    });
+  };
+  if (/^image\//.test(file.type) && file.size > 1500000) return shrinkImage(file, done);
+  var rd = new FileReader();
+  rd.onload = function () { done(String(rd.result).split(',')[1] || '', file.type || 'application/octet-stream', file.name || 'графік хорів'); };
+  rd.onerror = function () { CF = { state: 'err', name: 'Не вдалося прочитати файл.', kind: kind }; render(); };
+  rd.readAsDataURL(file);
+}
+/** Велике фото стискаємо до 2400 px по довшій стороні (текст лишається читабельним), JPEG 0,85. */
+function shrinkImage(file, done) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    done(c.toDataURL('image/jpeg', 0.85).split(',')[1], 'image/jpeg', (file.name || 'графік хорів').replace(/\.\w+$/, '') + '.jpg');
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(url);
+    var rd = new FileReader();
+    rd.onload = function () { done(String(rd.result).split(',')[1] || '', file.type, file.name || 'графік хорів'); };
+    rd.readAsDataURL(file);
+  };
+  img.src = url;
+}
+
+/* ───── Довідка «Як користуватися» ───── */
+
+/* Відео (<file>.mp4 і обкладинка <file>.jpg) лежать на GitHub Pages поруч зі сторінкою. null — відео ще немає (рядок не показується). */
+var HELP_BASE = 'https://ddatskiy-wq.github.io/blagodat-grafik/';
+var VIDEOS = {
+  app:   { file: 'grafik', title: 'Новий графік у Телеграмі', len: '0:59' },
+  swap:  null, /* { file: 'swap', title: 'Як помінятись', len: '…' } */
+  mz:    null, /* { file: 'mz', title: 'Молитовні зібрання', len: '…' } */
+  trips: null, /* { file: 'trips', title: 'Поїздки по селах', len: '…' } */
+  elder: null  /* { file: 'elder', title: 'Для старшого пресвітера', len: '…' } */
+};
+var H = { open: -1, playing: '' };
+
+function tipKey() { return 'ma_help_tip'; }
+function showTip() {
+  if (MA_DEMO) return false;
+  try { return !window.localStorage.getItem(tipKey()); } catch (e) { return false; }
+}
+function hideTip() {
+  try { window.localStorage.setItem(tipKey(), '1'); } catch (e) {}
+  render();
+}
+
+function vidButton(v, id) {
+  if (!v) return '';
+  return '<div id="vb_' + id + '"><button class="vid-btn" onclick="playVid(\'' + id + '\')">' +
+    '<img src="' + HELP_BASE + v.file + '.jpg" alt="" loading="lazy">' +
+    '<span><b>' + esc(v.title) + '</b><small>Відео · ' + esc(v.len) + '</small></span>' +
+    '<span class="pl" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M2 1.5 L13 8 L2 14.5 Z" fill="#1b2a3d"/></svg></span></button></div>';
+}
+/** Кнопку відео замінюємо на сам плеєр — завантажується лише тоді, коли його хочуть дивитися. */
+function playVid(id) {
+  var v = VIDEOS[id], box = document.getElementById('vb_' + id);
+  if (!v || !box) return;
+  stopVideos();
+  box.innerHTML = '<div class="vid"><video src="' + HELP_BASE + v.file + '.mp4" poster="' + HELP_BASE + v.file + '.jpg" controls playsinline autoplay preload="auto"></video>' +
+    '<div class="vid-cap">' + esc(v.title) + '<span>' + esc(v.len) + '</span></div></div>';
+  var el = box.querySelector('video');
+  try { var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+}
+function stopVideos() {
+  var vs = document.querySelectorAll('#helpUi video');
+  for (var i = 0; i < vs.length; i++) { try { vs[i].pause(); } catch (e) {} }
+}
+
+/* Мініатюри справжніх елементів екрана — щоб було видно, що саме шукати. */
+function demoSwapRow() {
+  var me = S.data ? S.data.me : 'Ваше ім\'я';
+  return '<div class="demo" style="animation-delay: .05s"><div class="row me"><span class="num">2</span><span class="name">' + esc(me) + '</span>' +
+    '<span class="ring-at"><button class="swap" tabindex="-1">Помінятись</button><span class="ring"></span></span></div></div>';
+}
+function demoMine() {
+  return '<div class="demo" style="animation-delay: .05s"><div class="mine-card"><span class="cap">Ваші дати</span>' +
+    '<div class="mine-item past">✓ Вт 03.11, 18:30 — молитовне, першим</div>' +
+    '<div class="mine-item">Нд 22.11 — поїздка в с. Любахи<span class="sub">Приймає: ім\'я та номер телефону</span></div></div></div>';
+}
+function demoWeeks() {
+  return '<div class="demo" style="animation-delay: .05s"><div class="chips">' +
+    '<button class="chip" tabindex="-1">9–14 лист.</button><span class="ring-at"><button class="chip on" tabindex="-1">16–21 лист.</button><span class="ring"></span></span></div></div>';
+}
+
+function helpTopics() {
+  return [
+    { ic: '📅', t: 'Ваші дати', s: 'Золота картка вгорі', demo: demoMine, steps: [
+      'Угорі — картка «Ваші дати» на вибраний місяць: молитовні зібрання й поїздки.',
+      'Минулі дати — сірим, з позначкою ✓.',
+      'Якщо їдете в село, тут видно, хто вас приймає. Натисніть на номер — і телефон набере його.',
+      'Якщо приймаєте у своєму селі — видно, хто до вас приїде, і його номер.'] },
+    { ic: '🙏', t: 'Молитовні зібрання', s: 'Графік по тижнях', demo: demoWeeks, video: 'mz', steps: [
+      'Унизу екрана натисніть «Проповідь», а вгорі — «Години молитви».',
+      'Графік розбитий по тижнях — перемикайте їх кнопками з датами. Спершу відкривається поточний тиждень.',
+      'Цифра біля імені — черговість: 1 — проповідує першим, 2 — другим.',
+      'Ваш рядок підсвічений золотим, сьогоднішній день позначений «сьогодні».'] },
+    { ic: '🚐', t: 'Поїздки в села', s: 'Хто в яку неділю куди їде', video: 'trips', steps: [
+      'Унизу екрана натисніть «Проповідь», а вгорі — «Поїздки у села».',
+      'Для кожної неділі — 6 сіл і брат, який туди їде.'] },
+    { ic: '🗓', t: 'Інші місяці', s: 'Стрілки біля назви місяця', steps: [
+      'Стрілки ‹ і › біля назви місяця відкривають попередній і наступний місяць.',
+      'Графік зберігається на телефоні, тож відкривається одразу. Поки внизу написано «Оновлюю…», підтягуються свіжі зміни з таблиці.'] },
+    { ic: '🔄', t: 'Як помінятися', s: 'Якщо не можете у свою дату', key: true, demo: demoSwapRow, video: 'swap', steps: [
+      'Біля своєї дати натисніть «Помінятись».',
+      'Застосунок покаже лише тих братів, з ким обмін не порушує графік.',
+      'Виберіть брата й натисніть «Надіслати запит».',
+      'Брат отримає повідомлення від бота і відповість ✅ або ❌. Коли погодиться, графік зміниться сам, а вам прийде підтвердження.',
+      'Поки чекаєте відповіді, можна «Надіслати іншому» або «Скасувати запит» — відкрийте «Помінятись» біля цієї ж дати ще раз.'],
+      rules: [
+        'Помінятися можна не пізніше ніж за добу до служіння.',
+        'Не більше одного обміну на тиждень.',
+        'Якщо обміну без порушення графіка немає, бот сам повідомить адміністратора.'] },
+    { ic: '🤖', t: 'Чат з ботом', s: 'Нагадування, «Мої дати», обмін', video: 'elder', steps: [
+      'Усе, що було в чаті з ботом, лишається: нагадування, кнопка «📅 Мої дати» і обмін.',
+      'Новий графік — додаткова зручність, щоб бачити весь місяць наочно.',
+      'Кнопка «Графік» — біля поля для повідомлення в чаті з ботом.'] }
+  ];
+}
+
+function openHelp() {
+  try { window.localStorage.setItem(tipKey(), '1'); } catch (e) {}
+  H.open = -1;
+  renderHelp();
+  var ui = document.getElementById('helpUi');
+  ui.className = 'open'; ui.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  if (TG && TG.BackButton) { try { TG.BackButton.onClick(closeHelp); TG.BackButton.show(); } catch (e) {} }
+  if (S.data) render(); /* прибрати підказку «Нове: довідка» */
+}
+function closeHelp() {
+  stopVideos();
+  document.getElementById('helpUi').className = '';
+  document.body.style.overflow = '';
+  if (TG && TG.BackButton) { try { TG.BackButton.offClick(closeHelp); TG.BackButton.hide(); } catch (e) {} }
+}
+/** Пульсуючі кільця в довідці зупиняються, коли їх не видно на екрані. */
+var RING_IO = null;
+function watchRings() {
+  if (!window.IntersectionObserver) return;
+  if (RING_IO) RING_IO.disconnect();
+  RING_IO = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('off', !e.isIntersecting); });
+  });
+  document.querySelectorAll('#helpUi .ring').forEach(function (r) { RING_IO.observe(r); });
+}
+function toggleTopic(i) {
+  stopVideos();
+  H.open = H.open === i ? -1 : i;
+  renderHelp();
+  if (H.open >= 0) {
+    var el = document.getElementById('tp_' + i);
+    if (el && el.scrollIntoView) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  }
+}
+
+function renderHelp() {
+  var ts = helpTopics(), h = '';
+  h += '<div class="h-top"><button class="h-back" onclick="closeHelp()"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Графік</button>' +
+    '<h2 id="helpTitle">Як користуватися</h2></div><div class="h-body">';
+  h += '<div class="h-lead">Подивіться коротке відео або відкрийте потрібну тему.</div>';
+  h += vidButton(VIDEOS.app, 'app');
+  h += '<div class="h-sub">Теми</div>';
+  ts.forEach(function (t, i) {
+    var on = H.open === i, k = 0;
+    h += '<div class="topic' + (on ? ' on' : '') + (t.key ? ' key' : '') + '" id="tp_' + i + '">' +
+      '<button aria-expanded="' + on + '" onclick="toggleTopic(' + i + ')"><span class="ic" aria-hidden="true">' + t.ic + '</span>' +
+      '<span class="tt"><b>' + esc(t.t) + '</b><small>' + esc(t.s) + '</small></span>' +
+      '<svg class="chev" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3 L13 9 L7 15" stroke="#4a5a6e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    if (on) {
+      h += '<div class="t-body">';
+      if (t.demo) h += t.demo();
+      t.steps.forEach(function (x, j) {
+        h += '<div class="st" style="animation-delay: ' + (0.15 + 0.22 * k++).toFixed(2) + 's"><span class="dot">' + (j + 1) + '</span><span>' + esc(x) + '</span></div>';
+      });
+      (t.rules || []).forEach(function (x) {
+        h += '<div class="st rule" style="animation-delay: ' + (0.15 + 0.22 * k++).toFixed(2) + 's"><span class="dot">!</span><span>' + esc(x) + '</span></div>';
+      });
+      if (t.video && VIDEOS[t.video]) h += '<div class="st" style="display: block; animation-delay: ' + (0.15 + 0.22 * k++).toFixed(2) + 's">' + vidButton(VIDEOS[t.video], t.video) + '</div>';
+      h += '</div>';
+    }
+    h += '</div>';
+  });
+  var bot = (S.data && S.data.bot) || 'https://t.me/blagodat_grafik_bot';
+  h += '<div class="h-lead" style="text-align: center; padding-top: 6px">Щось не так із графіком? Зверніться до Давида Дацького.</div>';
+  h += '<a class="btn full" href="' + esc(bot) + '" target="_top" onclick="return backToChat(event)">Відкрити чат з ботом</a>';
+  h += '</div>';
+  document.getElementById('helpUi').innerHTML = h;
+  watchRings();
+}
+
+demoStart();
+</script>
+</body>
+</html>
