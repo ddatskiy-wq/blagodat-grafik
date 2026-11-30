@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Благодать — графік</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,14 +21,30 @@
     --c-ev: #b83d0b;   --c-ev-bg: #fde9df;     /* заходи — помаранчевий */
     --day-bg: #e4e9f0;     /* підкладка дня на Головній */
     --gold-fill: #f7e3a8;  /* заливка мого рядка */
+    color-scheme: light;   /* сторінка завжди світла: поля дати й часу не темніють у темній темі Telegram */
+    /* Telegram: висота й нижній відступ (на Android env() часто 0, тому беремо більше з двох) */
+    --vh: var(--tg-viewport-stable-height, 100dvh);
+    --safe-b: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
   }
+  html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  button, a, [role="tab"] { touch-action: manipulation; }
+  button, .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Відгук на натискання — одразу під пальцем */
+  button, .btn { transition: transform .12s ease-out, background-color .12s ease-out; }
+  button:active:not(:disabled), .btn:active { transform: scale(.97); }
+  .btn.full:active, .cand:active, .vid-btn:active, .adm:active { transform: scale(.98); }
+  .topic > button:active { transform: none; background: var(--bg); }
+  .bnav button:not(.on):active { background: var(--bg); }
+  .chip:not(.on):active { background: var(--bg); }
+  .nav:active:not(:disabled), .h-back:active { background: var(--navy-3); }
+  .swap:active { background: var(--navy-3); }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink);
     font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%;
     font-variant-numeric: tabular-nums; }
   button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   a { color: var(--navy); }
-  .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+  .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--vh); }
 
   /* Шапка */
   .top { position: sticky; top: 0; z-index: 5; background: var(--navy); padding: 12px 16px 14px;
@@ -49,7 +65,7 @@
   .mine-item.past { color: var(--muted); font-weight: 500; }
   .mine-none { font-size: 14px; color: var(--gold-ink); }
 
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 20px; font-size: 14px; font-weight: 600;
     border: 2px solid var(--line); background: #fff; color: var(--ink); }
@@ -76,12 +92,12 @@
     color: #fff; font-size: 11px; font-weight: 700; vertical-align: 2px; }
   /* Нижня панель вкладок */
   .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto;
-    background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + var(--safe-b)); }
   .bnav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; border: 0; border-radius: 12px;
     background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
   .bnav button.on { color: var(--navy); background: var(--gold-bg); font-weight: 800; }
   .bnav button.on svg { stroke: var(--navy); }
-  .body.withnav { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .body.withnav { padding-bottom: calc(96px + var(--safe-b)); }
   .card.ev { padding: 12px 14px 14px; gap: 6px; }
   .badge.gold { background: var(--gold); color: var(--ink); }
   .card.ev.next { box-shadow: 0 0 0 2px var(--acc); }
@@ -142,9 +158,9 @@
   .empty-box.loading { display: flex; align-items: center; gap: 12px; }
 
   /* Нижня шторка «Помінятись» */
-  .shade { position: fixed; inset: 0; background: rgba(12, 22, 38, .55); z-index: 20; display: none; }
+  .shade { position: fixed; inset: 0; touch-action: none; background: rgba(12, 22, 38, .55); z-index: 20; display: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 560px; margin: 0 auto; background: #fff;
-    border-radius: 24px 24px 0 0; padding: 10px 18px calc(24px + env(safe-area-inset-bottom)); display: none;
+    border-radius: 24px 24px 0 0; padding: 10px 18px calc(24px + var(--safe-b)); display: none;
     flex-direction: column; gap: 12px; }
   .open .shade { display: block; } .open .sheet { display: flex; }
   .grip { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
@@ -152,7 +168,7 @@
   .sheet .give { font-size: 15px; color: var(--muted); }
   .steps { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
   .cancel { align-self: center; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--navy); padding: 10px; min-height: 44px; }
-  .sheet { max-height: 88vh; overflow-y: auto; }
+  .sheet { max-height: 88vh; max-height: calc(var(--vh) * .88); overflow-y: auto; overscroll-behavior: contain; }
   .sw-cap { font-size: 15px; font-weight: 800; color: var(--muted); }
   .sw-list { display: flex; flex-direction: column; gap: 8px; }
   .cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 14px;
@@ -197,17 +213,17 @@
   .tip button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 18px; color: var(--ink); }
   @keyframes tipIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-  #helpUi { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; }
+  #helpUi { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: none; }
   #helpUi.open { display: block; animation: helpIn .2s ease-out; }
   @keyframes helpIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   .h-top { position: sticky; top: 0; z-index: 2; background: var(--navy); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
   .h-top h2 { margin: 0; flex: 1; font-size: 20px; font-weight: 800; color: #fff; }
   .h-back { min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 12px; background: var(--navy-2); color: #fff;
     font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
-  .h-body { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  .h-body { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(28px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px; }
   .h-lead { text-wrap: pretty; font-size: 15px; color: var(--muted); line-height: 1.45; padding: 0 4px; }
   .vid { position: relative; border-radius: 16px; overflow: hidden; background: var(--navy-3); }
-  .vid video { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; background: #000; object-fit: contain; }
+  .vid video { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; max-height: calc(var(--vh) * .7); background: #000; object-fit: contain; }
   .vid-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: #fff; font-size: 15px; font-weight: 700; }
   .vid-cap span { font-size: 13px; font-weight: 600; color: #b9c8db; }
   .vid-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; border: 0; border-radius: 14px;
@@ -318,9 +334,19 @@ function tgSetup() {
   try { TG.ready(); } catch (e) {}
   try { TG.expand(); } catch (e) {}
   try { TG.setHeaderColor('#1f3d63'); } catch (e) {}
-  try { TG.setBackgroundColor('#eef2f7'); } catch (e) {}
-  try { TG.setBottomBarColor && TG.setBottomBarColor('#eef2f7'); } catch (e) {}
+  try { TG.setBackgroundColor('#f1f4f8'); } catch (e) {}
+  try { TG.setBottomBarColor && TG.setBottomBarColor('#ffffff'); } catch (e) {}
   try { TG.disableVerticalSwipes && TG.disableVerticalSwipes(); } catch (e) {}
+}
+
+/** Шторки «Помінятись» і «Захід»: фон не прокручується, кнопка «Назад» Telegram закриває шторку, а не застосунок. */
+function sheetOn(close) {
+  document.body.style.overflow = 'hidden';
+  if (TG && TG.BackButton) { try { TG.BackButton.onClick(close); TG.BackButton.show(); } catch (e) {} }
+}
+function sheetOff(close) {
+  document.body.style.overflow = '';
+  if (TG && TG.BackButton) { try { TG.BackButton.offClick(close); TG.BackButton.hide(); } catch (e) {} }
 }
 
 /** «Відкрити чат з ботом»: у Telegram просто закриваємо графік (чат уже під ним). */
@@ -965,9 +991,10 @@ function openSwap(iso, kind, i) {
   document.getElementById('swapGive').textContent = 'Віддаєте: ' + text;
   SW = { req: { kind: kind === 'mz' ? 'P' : 'T', ymd: iso, slot: kind === 'mz' ? i + 1 : i }, data: null, pick: -1, busy: false, op: '' };
   document.getElementById('swapUi').className = 'open';
+  sheetOn(closeSwap);
   swapCall({ op: 'open', kind: SW.req.kind, ymd: iso, slot: SW.req.slot });
 }
-function closeSwap() { document.getElementById('swapUi').className = ''; }
+function closeSwap() { document.getElementById('swapUi').className = ''; sheetOff(closeSwap); }
 
 function swapCall(req) {
   if (MA_DEMO) return swapDemo(req);
@@ -1065,15 +1092,16 @@ function openEv(i) {
     '<div class="fld-row">' + f('edDate', 'Дата початку', 'date', e.date) + f('edTime', 'Час початку', 'time', pad(tm[1])) + '</div>' +
     '<div class="fld-row">' + f('edEnd', 'Дата кінця', 'date', e.end) + f('edTimeEnd', 'Час кінця', 'time', pad(tm[2])) + '</div>' +
     '<div class="fld-hint">Кінець — необов\'язково. Дату кінця вказуйте, якщо захід триває кілька днів.</div>' +
-    f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання"') +
-    f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх"') +
-    f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви"') +
+    f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання" enterkeyhint="next"') +
+    f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх" enterkeyhint="next"') +
+    f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви" enterkeyhint="next"') +
     '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
     '<div id="edAct" style="display: flex; flex-direction: column; gap: 10px"></div>';
   document.getElementById('edUi').className = 'open';
+  sheetOn(closeEv);
   renderEvAct();
 }
-function closeEv() { if (!ED.busy) document.getElementById('edUi').className = ''; }
+function closeEv() { if (!ED.busy) { document.getElementById('edUi').className = ''; sheetOff(closeEv); } }
 
 function renderEvAct() {
   var h = '';
