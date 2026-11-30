@@ -173,6 +173,8 @@
   .steps { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
   .cancel { align-self: center; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--navy); padding: 10px; min-height: 44px; }
   .sheet { max-height: 88vh; max-height: calc(var(--vh) * .88); overflow-y: auto; overscroll-behavior: contain; }
+  /* Форма заходу: коли відкрита клавіатура, шторка стоїть над нею і не вища за видиму частину (mobile-native, пункт 5) */
+  #edUi .sheet { bottom: var(--kb, 0px); max-height: calc(var(--vvh, var(--vh)) * .92); }
   .sw-cap { font-size: 15px; font-weight: 700; color: var(--muted); }
   .sw-list { display: flex; flex-direction: column; gap: 8px; }
   .cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 14px;
@@ -481,9 +483,10 @@ function tgSetup() {
   if (!TG) return;
   try { TG.ready(); } catch (e) {}
   try { TG.expand(); } catch (e) {}
-  try { TG.setHeaderColor('#1f3d63'); } catch (e) {}
-  try { TG.setBackgroundColor('#f1f4f8'); } catch (e) {}
-  try { TG.setBottomBarColor && TG.setBottomBarColor('#ffffff'); } catch (e) {}
+  /* Кольори Telegram під світлу гаму (mobile-native, пункти 1–3) */
+  try { TG.setHeaderColor('#f2f3f7'); } catch (e) {}
+  try { TG.setBackgroundColor('#f2f3f7'); } catch (e) {}
+  try { TG.setBottomBarColor && TG.setBottomBarColor('#f2f3f7'); } catch (e) {}
   try { TG.disableVerticalSwipes && TG.disableVerticalSwipes(); } catch (e) {}
 }
 
@@ -529,6 +532,28 @@ function gripSetup(id, close) {
   };
   g.addEventListener('pointerup', end);
   g.addEventListener('pointercancel', end);
+}
+
+/**
+ * Клавіатура (mobile-native, пункт 5). На iPhone клавіатура накриває сторінку, а не стискає її:
+ * міряємо видиму частину (visualViewport) і піднімаємо шторку форми над клавіатурою.
+ * Поле, на яке натиснули, прокручуємо в середину шторки.
+ */
+function kbSetup() {
+  var vv = window.visualViewport, r = document.documentElement.style;
+  if (vv) {
+    var fit = function () {
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      r.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); /* дрібні зміни (панель браузера) — не клавіатура */
+      r.setProperty('--vvh', Math.round(vv.height) + 'px');
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+  }
+  document.getElementById('edBody').addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 300);
+  });
 }
 
 /** Шторки «Помінятись» і «Захід»: фон не прокручується, кнопка «Назад» Telegram закриває шторку, а не застосунок. */
@@ -625,7 +650,7 @@ function localToday() {
 
 function start() {
   tgSetup();
-  gripSetup('swapUi', closeSwap); gripSetup('edUi', closeEv);
+  gripSetup('swapUi', closeSwap); gripSetup('edUi', closeEv); kbSetup();
   if (MA_DEMO) return onData(MA_DEMO, { first: true });
   getInitData(function (initData) {
     if (!initData) return showState('no_telegram');
