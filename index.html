@@ -166,11 +166,14 @@
   .adm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; border-radius: 14px;
     border: 2px dashed var(--navy); background: #fff; color: var(--navy); font-size: 16px; font-weight: 700; }
   .ed-btn { flex-shrink: 0; border: 0; background: var(--bg); color: var(--navy); border-radius: 10px; min-width: 44px; min-height: 36px; font-size: 16px; }
-  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
   .fld input, .fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); border: 2px solid var(--line); border-radius: 12px;
-    padding: 10px 12px; min-height: 46px; background: #fff; width: 100%; box-sizing: border-box; }
+    padding: 10px 12px; min-height: 48px; background: #fff; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: block;
+    -webkit-appearance: none; appearance: none; text-align: left; }
+  .fld input::-webkit-date-and-time-value { text-align: left; }
   .fld textarea { min-height: 80px; resize: vertical; }
-  .fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
   .sw-msg.warn { background: var(--gold-bg); }
   .sw-wait { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding: 8px 2px; }
@@ -994,12 +997,15 @@ function openEv(i) {
   ED = { mo: mo, ev: i >= 0 ? (mo.events || [])[i] : null, busy: false, confirmDel: false, msg: '' };
   document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : 'Новий захід';
   var e = ED.ev || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01' };
+  var tm = String(e.time || '').match(/^(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/) || [];
+  var pad = function (t) { return t && t.length === 4 ? '0' + t : (t || ''); };
   var f = function (id, label, type, val, extra) {
     return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
   };
   document.getElementById('edBody').innerHTML =
-    '<div class="fld-row">' + f('edDate', 'Дата', 'date', e.date) + f('edTime', 'Час', 'time', e.time) + '</div>' +
-    f('edEnd', 'Дата кінця (якщо кілька днів)', 'date', e.end) +
+    '<div class="fld-row">' + f('edDate', 'Дата початку', 'date', e.date) + f('edTime', 'Час початку', 'time', pad(tm[1])) + '</div>' +
+    '<div class="fld-row">' + f('edEnd', 'Дата кінця', 'date', e.end) + f('edTimeEnd', 'Час кінця', 'time', pad(tm[2])) + '</div>' +
+    '<div class="fld-hint">Кінець — необов\'язково. Дату кінця вказуйте, якщо захід триває кілька днів.</div>' +
     f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання"') +
     f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх"') +
     f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви"') +
@@ -1028,8 +1034,11 @@ function renderEvAct() {
 
 function sendEv(op) {
   var v = function (id) { return (document.getElementById(id).value || '').trim(); };
-  var ev = { date: v('edDate'), end: v('edEnd'), time: v('edTime'), title: v('edTtl'), place: v('edPlace'), who: v('edWho'), note: v('edNote') };
+  var t1 = v('edTime'), t2 = v('edTimeEnd');
+  var ev = { date: v('edDate'), end: v('edEnd'), time: t1 + (t1 && t2 ? '–' + t2 : ''), title: v('edTtl'), place: v('edPlace'), who: v('edWho'), note: v('edNote') };
   if (op !== 'del') {
+    if (t2 && !t1) { ED.msg = 'Вкажіть час початку.'; return renderEvAct(); }
+    if (t1 && t2 && !ev.end && t2 <= t1) { ED.msg = 'Час кінця має бути пізніше за час початку.'; return renderEvAct(); }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) { ED.msg = 'Вкажіть дату.'; return renderEvAct(); }
     if (!ev.title) { ED.msg = 'Вкажіть назву заходу.'; return renderEvAct(); }
     if (ev.end && ev.end <= ev.date) { ED.msg = 'Дата кінця має бути пізніше за дату початку.'; return renderEvAct(); }
