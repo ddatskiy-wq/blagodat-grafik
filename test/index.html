@@ -314,6 +314,100 @@
     #helpUi.open.closing { animation: shFadeOut .18s ease-in forwards; }
   }
   @media (prefers-reduced-motion: reduce) { .st, .demo, .tip { animation: none; opacity: 1; } .ring { display: none; } }
+
+  /* ───── Мінімалістична гама в стилі Apple (рішення Давида 30.11.2026): лише кольори й плитки, структура та сама ───── */
+  /* Мінімалістична гама в стилі Apple: лише кольори й плитки, структура та сама */
+  :root {
+    --blue: #3a5bd9; --blue-soft: #e9eefc;
+    --navy: #3a5bd9; --navy-2: #ffffff; --navy-3: #e9eefc;
+    --bg: #f2f3f7; --card: #ffffff; --ink: #1c2230; --muted: #687082; --line: #e3e6ec; --hair: #eceef3;
+    --gold: #e0b443; --gold-bg: #fff; --gold-ink: #7a5a12; --gold-fill: #f8ecc6;
+    --c-pray: #1c2230; --c-pray-bg: #fff; --c-svc: #1c2230; --c-svc-bg: #fff;
+    --c-word: #1c2230; --c-word-bg: #fff; --c-ev: #1c2230; --c-ev-bg: #fff;
+    --day-bg: transparent; --wkd: #1c2230; --sun: #c22745;
+  }
+  html, body { background: var(--bg); }
+  /* шапка — світла */
+  .top { background: rgba(242, 243, 247, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .month h1 { color: var(--ink); }
+  .month h1 .h1-sub { color: var(--muted); }
+  .nav { background: #fff; border-radius: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .nav svg path { stroke: var(--blue); }
+  .nav:disabled { opacity: .4; }
+  .nav:active:not(:disabled) { background: var(--blue-soft); }
+  .help-btn { background: #fff; border: 0; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  /* плитки */
+  .card { border-radius: 20px; padding: 12px 14px 8px; box-shadow: none; }
+  .card[class*=" t-"] > .card-h { background: transparent; margin: -12px -14px 4px; padding: 14px 16px 10px; border-bottom: 1px solid var(--hair); }
+  .card.g[class*=" t-"] > .card-h { border-bottom: 1px solid var(--hair); }
+  .card.g > .card-h:last-child { border-bottom: 0; }
+  .card-h > span, .card[class*=" t-"] > .card-h > span { background: #f0f1f5; color: var(--muted); font-weight: 600; }
+  .tag { background: #f0f1f5; color: var(--muted); font-weight: 600; }
+  .card.g .card-h b em { color: var(--ink); }
+  .card.g .ico { stroke: #8a92a3; }
+  .row { border-radius: 12px; }
+  .card .row + .row { box-shadow: 0 -1px 0 var(--hair); }
+  .row.me { background: var(--gold-fill); box-shadow: none !important; }
+  .row.me + .row { box-shadow: none; }
+  .num { background: #eef0f4; color: var(--ink); }
+  .num.res { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1.5px #c5cad4; }
+  .village { color: var(--muted); font-weight: 600; }
+  .ev-l span { color: var(--muted); }
+  .card.my { box-shadow: 0 0 0 2px var(--gold); }
+  .card.past { opacity: .75; }
+  /* Головна */
+  .today-box { border: 0; padding: 0; gap: 8px; }
+  .today-box .cap { color: var(--blue); padding: 4px 6px 0; }
+  .day-box { padding: 0; gap: 8px; }
+  .day-h { padding: 10px 6px 0; }
+  .day-h b { color: var(--ink); }
+  /* «Ваші дати» */
+  .mine-card { background: #fff; border: 0; border-left: 4px solid var(--gold); border-radius: 20px; }
+  .mine-card .cap { color: var(--muted); }
+  /* тижні */
+  .chip { border: 0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); color: var(--ink); }
+  .chip.on { background: var(--blue); color: #fff; }
+  .chip .now { background: var(--blue); } .chip.on .now { background: #fff; }
+  /* перемикач гілок */
+  .seg { background: #e4e6ec; box-shadow: 0 0 0 6px var(--bg); }
+  .seg button { color: #3b4252; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  /* нижня панель — плаваюча */
+  .bnav { left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); border-radius: 28px; border: 0; padding: 6px;
+    background: rgba(255,255,255,.92); box-shadow: 0 4px 18px rgba(0,0,0,.08); max-width: 536px; }
+  .bnav button { color: var(--ink); border-radius: 22px; }
+  .bnav button.on { background: var(--blue-soft); color: var(--blue); }
+  .bnav button.on svg { stroke: var(--blue); }
+  /* кнопки */
+  .badge { background: var(--blue); }
+  .badge.gold { background: var(--blue); color: #fff; }
+  .swap { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .swap:active { background: var(--blue-soft); }
+  .btn { background: var(--blue); color: #fff; }
+  .btn.ghost { background: #fff; border: 1.5px solid var(--blue); color: var(--blue); }
+  .cand { border: 1.5px solid var(--line); }
+  .cand.on { border-color: var(--blue); background: var(--blue-soft); }
+  .cand.on i { border-color: var(--blue); }
+  .sw-msg.warn { background: #fdf6e3; }
+  .adm { border: 1.5px dashed var(--blue); color: var(--blue); }
+  .empty-box { border-radius: 20px; }
+  .help-link { color: var(--blue); }
+
+  .card.ev.next { box-shadow: 0 0 0 2px var(--blue); }
+  .card.ev.next .badge.gold { background: var(--blue); }
+  /* довідка — така сама світла шапка */
+  .h-top { background: rgba(242, 243, 247, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .h-top h2 { color: var(--ink); }
+  .h-back { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .h-back svg path, .h-back svg polyline { stroke: var(--blue); }
+  @media (prefers-contrast: more) {
+    .bnav, .top, .h-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .bnav { outline: 1.5px solid #6f8096; }
+    .tag, .card-h > span { box-shadow: inset 0 0 0 1px #6f8096; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .bnav, .top, .h-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 </style>
 </head>
 <body>
