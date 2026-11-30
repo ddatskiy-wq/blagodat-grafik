@@ -646,15 +646,8 @@ var ICON = {
   events: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
 };
 /** Нижня панель вкладок (рішення Давида 30.11.2026, варіант 2). */
-/** Вкладки «Хори» і «Заходи» з'являються, щойно в таблиці є їхні дані. */
-function visibleTabs() {
-  var has = {};
-  S.data.months.forEach(function (m) {
-    if ((m.choir || []).length) has.choir = true;
-    if ((m.events || []).length) has.events = true;
-  });
-  return TABS.filter(function (t) { return t[0] === 'home' || t[0] === 'mz' || t[0] === 'trips' || has[t[0]]; });
-}
+/* Усі вкладки видно завжди; порожні «Хори» / «Заходи» — «Очікуйте графік…» (рішення Давида 30.11.2026). */
+function visibleTabs() { return TABS; }
 function tabsHtml() {
   var ts = visibleTabs();
   return '<div class="bnav" role="tablist" style="grid-template-columns: repeat(' + ts.length + ', 1fr)">' + ts.map(function (t) {
@@ -667,7 +660,7 @@ var DOW_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Се�
 /** Графік хорів: який хор співає на якому служінні. Дані — аркуш «Хор <Місяць>» (готовий графік від Давида). */
 function choirHtml(mo) {
   var days = mo.choir || [];
-  if (!days.length) return '<div class="empty-box">Графіка хорів за цей місяць у таблиці немає.' + toHome() + '</div>';
+  if (!days.length) return '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
   var today = S.data.today, h = '', mine = {}, next = null;
   days.forEach(function (d) { d.items.forEach(function (it) {
     if (it.mine) { mine[it.choir] = true; if (!next && d.date >= today) next = { d: d, it: it }; }
@@ -832,7 +825,7 @@ function homeHtml() {
 /** Заходи церкви (сестринські, семінари, акції…). Дані — аркуш «Заходи» (від Давида). */
 function eventsHtml(mo) {
   var ev = mo.events || [];
-  if (!ev.length) return '<div class="empty-box">Заходів на цей місяць у таблиці немає.' + toHome() + '</div>';
+  if (!ev.length) return '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
   var today = S.data.today, h = '', next = null;
   ev.forEach(function (e) { if (!next && (e.end || e.date) >= today) next = e; });
   ev.forEach(function (e) {
