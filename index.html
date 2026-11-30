@@ -173,6 +173,10 @@
   .fld input::-webkit-date-and-time-value { text-align: left; }
   .fld textarea { min-height: 80px; resize: vertical; }
   .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .seg { display: flex; gap: 4px; background: #fff; border-radius: 14px; padding: 4px; margin: 0 0 12px; }
+  .seg button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.15; padding: 4px 2px; }
+  .seg button.on { background: var(--navy); color: #fff; }
+  .num.res { font-size: 12px; color: var(--muted); }
   .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
   .sw-msg.warn { background: var(--gold-bg); }
@@ -390,7 +394,7 @@ function writeStore() {
     window.localStorage.setItem(storeKey(), JSON.stringify({
       me: d.me, bot: d.bot,
       index: d.months.map(function (m) { return { key: m.key, title: m.title }; }),
-      months: d.months.filter(function (m) { return m.loaded; }).map(function (m) { return { key: m.key, title: m.title, mz: m.mz, trips: m.trips, choir: m.choir || [], events: m.events || [] }; })
+      months: d.months.filter(function (m) { return m.loaded; }).map(function (m) { return { key: m.key, title: m.title, mz: m.mz, trips: m.trips, choir: m.choir || [], events: m.events || [], sermons: m.sermons || [] }; })
     }));
   } catch (e) { /* сховище недоступне — не страшно */ }
 }
@@ -493,13 +497,20 @@ function pickMonth(i, first) {
 }
 /** Вкладка й тиждень для місяця: якщо на поточній вкладці порожньо — інша; на старті — де найближча своя дата. */
 function fitTab(mo, first) {
-  if (first || !tabLen(mo, S.tab) || !visibleTabs().some(function (t) { return t[0] === S.tab; })) S.tab = mo.mz.length ? 'mz' : mo.trips.length ? 'trips' : (mo.choir || []).length ? 'choir' : 'mz';
-  if (first && mo.mz.length && myTripSoon(mo) && !myMzSoon(mo)) S.tab = 'trips';
   if (first) S.tab = 'home'; /* Головна — вкладка за замовчуванням (рішення Давида 30.11.2026) */
   S.week = defaultWeek(mo);
 }
-function pickTab(t) { S.tab = t; render(); }
-function tabLen(mo, t) { if (t === 'home') return 1; return (t === 'mz' ? mo.mz : t === 'trips' ? mo.trips : t === 'choir' ? mo.choir || [] : mo.events || []).length; }
+/* «Проповідь» внизу — одна кнопка на три гілки: «Неділя і свята», «Години молитви», «Поїздки у села» (рішення Давида 30.11.2026). */
+var PREACH = [['sun', 'Неділя і свята'], ['mz', 'Години молитви'], ['trips', 'Поїздки у села']];
+function isPreach(t) { return t === 'sun' || t === 'mz' || t === 'trips'; }
+/* Гілку не запам'ятовуємо: «Проповідь» завжди відкриває «Неділя і свята»; застосунок відкривається на Головній (рішення Давида 30.11.2026). */
+function pickTab(t) { S.tab = t === 'preach' ? 'sun' : t; render(); }
+function tabLen(mo, t) { if (t === 'home') return 1; return (t === 'mz' ? mo.mz : t === 'trips' ? mo.trips : t === 'sun' ? mo.sermons || [] : t === 'choir' ? mo.choir || [] : mo.events || []).length; }
+function segHtml() {
+  return '<div class="seg" role="tablist">' + PREACH.map(function (p) {
+    return '<button role="tab" class="' + (S.tab === p[0] ? 'on' : '') + '" aria-selected="' + (S.tab === p[0]) + '" onclick="pickTab(\'' + p[0] + '\')">' + p[1] + '</button>';
+  }).join('') + '</div>';
+}
 function pickWeek(w) { S.week = w; render(); }
 
 var MZ_DOW = [1, 2, 4, 5, 6]; /* дні молитовних зібрань: Пн, Вт, Чт, Пт, Сб */
@@ -575,8 +586,8 @@ function render() {
   } else if (!mo.loaded) {
     h += '<div class="empty-box loading"><div class="spin small"></div>' + (S.failed ? 'Не вдалося завантажити. Спробуйте ще раз.' : 'Завантажую ' + esc(mo.title.toLowerCase()) + '…') + '</div>';
   } else {
-    if (S.tab === 'mz' || S.tab === 'trips') h += mineCard(mo);
-    h += S.tab === 'mz' ? mzHtml(mo) : S.tab === 'trips' ? tripsHtml(mo) : S.tab === 'choir' ? choirHtml(mo) : eventsHtml(mo);
+    if (isPreach(S.tab)) h += segHtml() + mineCard(mo);
+    h += S.tab === 'mz' ? mzHtml(mo) : S.tab === 'trips' ? tripsHtml(mo) : S.tab === 'sun' ? sermonsHtml(mo) : S.tab === 'choir' ? choirHtml(mo) : eventsHtml(mo);
   }
   var foot = S.failed ? 'Не вдалося оновити — показано збережений графік' : (S.refreshing || (mo.loaded && mo.stale) ? 'Оновлюю…' : 'Дані з таблиці «Графік проповідників»');
   h += '<div class="foot">' + esc(foot) + '</div>' +
@@ -598,6 +609,14 @@ function mineCard(mo) {
     var i = -1;
     day.people.forEach(function (n, k) { if (isMe(n)) i = k; });
     if (i >= 0) items.push({ date: day.date, text: day.dow + ' ' + dm(day.date) + ', ' + day.time + ' — молитовне, ' + (ORD[i] || (i + 1) + '-м') });
+  });
+  (mo.sermons || []).forEach(function (d) {
+    d.items.forEach(function (it) {
+      it.people.forEach(function (p) {
+        if (p.mine) items.push({ date: d.date, text: DOW[dateOf(d.date).getDay()] + ' ' + dm(d.date) + ', ' + svcTime(d.date, it) + ' — ' + svcName(it.svc).toLowerCase() +
+          (d.holiday ? ' (' + d.holiday + ')' : '') + ', ' + (p.n === 'Р' ? 'резерв' : 'проповідь ' + (ORD[+p.n - 1] || p.n)) });
+      });
+    });
   });
   mo.trips.forEach(function (s) {
     s.rows.forEach(function (r) {
@@ -664,8 +683,9 @@ function mzHtml(mo) {
   return h + gapHtml;
 }
 
-var TABS = [['home', 'Головна', 'Головна'], ['mz', 'Молитовні зібрання', 'Молитовні'], ['trips', 'Поїздки в села', 'Поїздки'], ['choir', 'Хори', 'Хори'], ['events', 'Заходи', 'Заходи']];
+var TABS = [['home', 'Головна', 'Головна'], ['preach', 'Проповідь', 'Проповідь'], ['choir', 'Хори', 'Хори'], ['events', 'Заходи', 'Заходи']];
 var ICON = {
+  preach: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13M12 6v13M21 6v13"/>',
   home: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   mz: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>',
   trips: '<path d="M3 16V10l2-5h14l2 5v6M3 16h18M3 16v2M21 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
@@ -678,15 +698,47 @@ function visibleTabs() { return TABS; }
 function tabsHtml() {
   var ts = visibleTabs();
   return '<div class="bnav" role="tablist" style="grid-template-columns: repeat(' + ts.length + ', 1fr)">' + ts.map(function (t) {
-    return '<button role="tab" class="' + (S.tab === t[0] ? 'on' : '') + '" aria-selected="' + (S.tab === t[0]) + '" onclick="pickTab(\'' + t[0] + '\')">' +
+    var on = S.tab === t[0] || (t[0] === 'preach' && isPreach(S.tab));
+    return '<button role="tab" class="' + (on ? 'on' : '') + '" aria-selected="' + on + '" onclick="pickTab(\'' + t[0] + '\')">' +
       ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[t[0]] + '</svg>') +
       '<span>' + t[2] + '</span></button>';
   }).join('') + '</div>';
 }
 var DOW_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця', 'Субота'];
+/* ───── Неділя і свята: хто проповідує (аркуш «Проповіді <Місяць>», рішення Давида 30.11.2026) ───── */
+var SVC_TIME = { 'ранок': '10:00', 'день': '13:30', 'вечір': '18:00', 'середа': '19:00' };
+var SVC_NAME = { 'ранок': 'Ранкове', 'день': 'Денне', 'вечір': 'Вечірнє', 'середа': 'Розбір Слова' };
+function svcTime(iso, it) { return it.time || SVC_TIME[key(it.svc)] || ''; }
+function svcName(svc) { return SVC_NAME[key(svc)] || svc; }
+function isZap(iso, svc) { var d = dateOf(iso); return d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|день)/i.test(svc); }
+function sermonsHtml(mo) {
+  var days = (mo.sermons || []).filter(function (d) { return d.holiday || dateOf(d.date).getDay() === 0; });
+  var adm = S.data.admin ? uploadAdminHtml('sermon') : '';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік проповідей.' + toHome() + '</div>';
+  var today = S.data.today, h = adm;
+  days.forEach(function (d) {
+    var my = d.items.some(function (it) { return it.people.some(function (p) { return p.mine; }); }), past = d.date < today;
+    var head = d.holiday ? esc(d.holiday) + ' · ' + DOW[dateOf(d.date).getDay()] + ' ' + dm(d.date) : DOW_FULL[dateOf(d.date).getDay()] + ' ' + dm(d.date);
+    h += '<div class="card t-svc' + (my ? ' my' : '') + (past ? ' past' : '') + '"><div class="card-h"><b>' + head +
+      (d.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b></div>';
+    d.items.forEach(function (it) {
+      var zap = isZap(d.date, it.svc);
+      h += '<div class="row" style="min-height: 32px"><span class="name" style="font-weight: 800">' + esc(svcTime(d.date, it)) + ' ' +
+        (zap ? '<span class="tag svc" style="margin: 0 4px">Заповідь</span>' : '· ') + esc(svcName(it.svc).toLowerCase()) + '</span></div>';
+      it.people.forEach(function (p) {
+        var res = p.n === 'Р';
+        h += '<div class="row' + (p.mine ? ' me' : '') + '"><span class="num' + (res ? ' res' : '') + '">' + esc(p.n) + '</span>' +
+          '<span class="name' + (res ? ' empty' : '') + '">' + esc(p.name) + (res ? ' (резерв)' : '') + '</span></div>';
+      });
+    });
+    h += '</div>';
+  });
+  return h + '<div class="note">Цифра — черговість проповіді, «Р» — резерв. Ваші дати підсвічено золотим.</div>';
+}
+
 /** Графік хорів: який хор співає на якому служінні. Дані — аркуш «Хор <Місяць>» (готовий графік від Давида). */
 function choirHtml(mo) {
-  var days = mo.choir || [], adm = S.data.admin ? choirAdminHtml() : '';
+  var days = mo.choir || [], adm = S.data.admin ? uploadAdminHtml('choir') : '';
   if (!days.length) return adm + '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
   var today = S.data.today, h = adm, mine = {}, next = null;
   days.forEach(function (d) { d.items.forEach(function (it) {
@@ -740,11 +792,18 @@ function gatheringsOf(iso) {
     (mo.services || []).filter(function (s) { return s.date === iso; }).forEach(function (s) {
       out.push({ kind: 'svc', time: s.time || '', title: s.svc, people: s.people || [], choirs: [] });
     });
+    (mo.sermons || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
+      d.items.forEach(function (it) {
+        var title = it.svc === dn ? 'Служіння' : it.svc;
+        out.push({ kind: 'svc', time: svcTime(iso, it), title: title, holiday: d.holiday, choirs: [],
+          people: it.people.filter(function (p) { return p.n !== 'Р'; }).map(function (p) { return p.name; }) });
+      });
+    });
     (mo.choir || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
       d.items.forEach(function (it) {
         var title = it.svc === dn ? 'Служіння' : it.svc, g = null;
         out.forEach(function (x) { if (x.kind === 'svc' && key(x.title) === key(title)) g = x; });
-        if (!g) { g = { kind: 'svc', time: '', title: title, people: [], choirs: [] }; out.push(g); }
+        if (!g) { g = { kind: 'svc', time: dn === 'Неділя' ? SVC_TIME[key(title)] || '' : '', title: title, people: [], choirs: [] }; out.push(g); }
         g.choirs.push(it);
       });
     });
@@ -790,7 +849,7 @@ function gTag(g, iso) {
   /* Заповідь — лише перша неділя місяця, ранкове й денне; мітка стоїть перед назвою (рішення Давида 30.11.2026). */
   if (g.kind === 'svc') {
     var d = dateOf(iso), zap = d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|ранкове|день|денне)/i.test(g.title);
-    return { cls: 'svc', tag: zap ? 'Заповідь' : 'Служіння', title: g.title, first: zap };
+    return { cls: 'svc', tag: zap ? 'Заповідь' : g.holiday || 'Служіння', title: g.title, first: zap };
   }
   var m = /^([^:]{2,24}):\s*(.+)$/.exec(g.title);
   if (m) return { cls: /слов/i.test(m[1]) ? 'word' : 'ev', tag: m[1], title: m[2] };
@@ -1061,29 +1120,31 @@ function sendEv(op) {
 }
 
 /* Графік хорів: фото або Word → папка «Графік хорів» на Google Диску; далі Claude вносить його в таблицю після «ок» Давида. */
-var CF = { state: '', name: '' };
-function choirAdminHtml() {
+var CF = { state: '', name: '', kind: 'choir' };
+function uploadAdminHtml(kind) {
+  if (CF.kind !== kind) CF = { state: '', name: '', kind: kind };
   var st = CF.state === 'busy' ? '<div class="sw-wait"><div class="spin small"></div>Надсилаю ' + esc(CF.name) + '…</div>'
     : CF.state === 'ok' ? '<div class="sw-msg">Файл «' + esc(CF.name) + '» отримано. Графік з\'явиться тут після перевірки.</div>'
     : CF.state === 'err' ? '<div class="sw-msg warn">' + esc(CF.name) + '</div>' : '';
-  return '<button class="adm" onclick="document.getElementById(\'choirFile\').click()">Завантажити графік хорів (фото або Word)</button>' +
+  return '<button class="adm" onclick="CF.kind = \'' + kind + '\'; document.getElementById(\'choirFile\').click()">Завантажити графік ' + (kind === 'sermon' ? 'проповідей' : 'хорів') + ' (фото або Word)</button>' +
     (st ? '<div style="margin: -4px 0 12px">' + st + '</div>' : '');
 }
 function choirFilePicked(inp) {
   var file = inp.files && inp.files[0];
   inp.value = '';
   if (!file) return;
-  CF = { state: 'busy', name: file.name || 'файл' }; render();
+  var kind = CF.kind;
+  CF = { state: 'busy', name: file.name || 'файл', kind: kind }; render();
   var done = function (b64, mime, name) {
-    api({ action: 'choirFile', req: { name: name, mime: mime, b64: b64 } }, function (res) {
-      CF = res && res.ok ? { state: 'ok', name: name } : { state: 'err', name: res && res.reason === 'too_big' ? 'Файл завеликий (до 25 МБ).' : 'Не вдалося надіслати файл. Спробуйте ще раз.' };
+    api({ action: 'choirFile', req: { kind: kind, name: name, mime: mime, b64: b64 } }, function (res) {
+      CF = res && res.ok ? { state: 'ok', name: name, kind: kind } : { state: 'err', kind: kind, name: res && res.reason === 'too_big' ? 'Файл завеликий (до 25 МБ).' : 'Не вдалося надіслати файл. Спробуйте ще раз.' };
       render();
     });
   };
   if (/^image\//.test(file.type) && file.size > 1500000) return shrinkImage(file, done);
   var rd = new FileReader();
   rd.onload = function () { done(String(rd.result).split(',')[1] || '', file.type || 'application/octet-stream', file.name || 'графік хорів'); };
-  rd.onerror = function () { CF = { state: 'err', name: 'Не вдалося прочитати файл.' }; render(); };
+  rd.onerror = function () { CF = { state: 'err', name: 'Не вдалося прочитати файл.', kind: kind }; render(); };
   rd.readAsDataURL(file);
 }
 /** Велике фото стискаємо до 2400 px по довшій стороні (текст лишається читабельним), JPEG 0,85. */
@@ -1174,12 +1235,12 @@ function helpTopics() {
       'Якщо їдете в село, тут видно, хто вас приймає. Натисніть на номер — і телефон набере його.',
       'Якщо приймаєте у своєму селі — видно, хто до вас приїде, і його номер.'] },
     { ic: '🙏', t: 'Молитовні зібрання', s: 'Графік по тижнях', demo: demoWeeks, video: 'mz', steps: [
-      'Унизу екрана натисніть «Молитовні».',
+      'Унизу екрана натисніть «Проповідь», а вгорі — «Години молитви».',
       'Графік розбитий по тижнях — перемикайте їх кнопками з датами. Спершу відкривається поточний тиждень.',
       'Цифра біля імені — черговість: 1 — проповідує першим, 2 — другим.',
       'Ваш рядок підсвічений золотим, сьогоднішній день позначений «сьогодні».'] },
     { ic: '🚐', t: 'Поїздки в села', s: 'Хто в яку неділю куди їде', video: 'trips', steps: [
-      'Унизу екрана натисніть «Поїздки».',
+      'Унизу екрана натисніть «Проповідь», а вгорі — «Поїздки у села».',
       'Для кожної неділі — 6 сіл і брат, який туди їде.'] },
     { ic: '🗓', t: 'Інші місяці', s: 'Стрілки біля назви місяця', steps: [
       'Стрілки ‹ і › біля назви місяця відкривають попередній і наступний місяць.',
