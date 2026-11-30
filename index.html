@@ -767,7 +767,11 @@ function namesHtml(list) {
 /** Мітка типу зібрання (як в ескізі Давида): Молитовне, Заповідь, Розбір Слова, Захід. */
 function gTag(g, iso) {
   if (g.kind === 'mz') return { cls: 'pray', tag: 'Молитовне', title: g.title };
-  if (g.kind === 'svc') return { cls: 'svc', tag: dateOf(iso).getDay() === 0 ? 'Заповідь' : 'Служіння', title: g.title };
+  /* Заповідь — лише перша неділя місяця, ранкове й денне; мітка стоїть перед назвою (рішення Давида 30.11.2026). */
+  if (g.kind === 'svc') {
+    var d = dateOf(iso), zap = d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|ранкове|день|денне)/i.test(g.title);
+    return { cls: 'svc', tag: zap ? 'Заповідь' : 'Служіння', title: g.title, first: zap };
+  }
   var m = /^([^:]{2,24}):\s*(.+)$/.exec(g.title);
   if (m) return { cls: /слов/i.test(m[1]) ? 'word' : 'ev', tag: m[1], title: m[2] };
   return { cls: 'ev', tag: 'Захід', title: g.title };
@@ -795,8 +799,9 @@ function gCard(g, iso) {
     if (e.note && !lead) rows += '<div class="ev-n">' + esc(e.note) + '</div>';
   }
   var t = gTag(g, iso);
-  return '<div class="card g t-' + t.cls + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>' : '') + esc(t.title) + '</b>' +
-    (key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '">' + esc(t.tag) + '</span>' : '') + '</div>' + rows + '</div>';
+  var tagHtml = key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
+  return '<div class="card g t-' + t.cls + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>' : '') +
+    (t.first ? tagHtml : '') + esc(t.title) + '</b>' + (t.first ? '' : tagHtml) + '</div>' + rows + '</div>';
 }
 function homeHtml() {
   var today = S.data.today, week = homeWeek(), h = '', wait = false;
