@@ -36,7 +36,9 @@ var DEMO_OPTS = {
     ['not_connected', 'Не підключений до бота'],
     ['bad_auth', 'Не вдалося перевірити вхід'],
     ['no_token', 'Бот не налаштований'],
-    ['error', 'Помилка сервера']
+    ['error', 'Помилка сервера'],
+    ['month_fail', 'Інший місяць не завантажився (сервер упав після старту)'],
+    ['hang', 'Сервер не відповідає взагалі (зависає)']
   ],
   sw: [
     ['choose', 'Є з ким помінятися'],
@@ -50,7 +52,9 @@ var DEMO_OPTS = {
   ],
   data: [
     ['normal', 'Звичайні'],
-    ['long', 'Складні: довгі імена, порожні місця, 4 + резерв']
+    ['long', 'Складні: довгі імена, порожні місця, 4 + резерв'],
+    ['worst', 'Найгірший випадок: довгі імена й села, по батькові, багато подій в один день'],
+    ['sparse', 'Майже порожньо: порожні тижні, вкладки без даних, один захід']
   ]
 };
 var DEMO = (function () {
@@ -181,6 +185,7 @@ function genMonth(cfg) {
 var ME = DM.me;
 function buildDb() {
   var db = {};
+  if (DEMO.data === 'worst') worstPeople();
   db['2026-11'] = genMonth({ y: 2026, m: 11, seed: 3, trips: ['2026-11-22', '2026-11-29'],
     put: { '2026-11-10': [[0, ME.brother]], '2026-11-17': [[1, ME.deacon]], '2026-11-20': [[0, ME.admin]] },
     tripPut: { '2026-11-22': [[1, ME.brother]] },
@@ -217,6 +222,8 @@ function buildDb() {
     put: { '2027-01-02': [[0, ME.deacon]], '2027-01-05': [[1, ME.brother]] },
     events: [{ date: '2027-01-07', time: '10:00', title: 'Різдвяне служіння', place: 'Молитовний дім', who: 'Уся церква' }] });
   if (DEMO.data === 'long') makeHard(db['2026-12']);
+  if (DEMO.data === 'worst') makeWorst(db['2026-12']);
+  if (DEMO.data === 'sparse') makeSparse(db['2026-12']);
   if (DEMO.state === 'empty_tabs') db['2026-12'] = { key: '2026-12', title: 'Грудень 2026', mz: [], trips: [], sermons: [], choir: [], events: [] };
   return db;
 }
@@ -240,6 +247,74 @@ function makeHard(mo) {
     if (i === 1) e.title = 'Розбір Слова: Послання апостола Павла до филип\'ян, розділи 1–4, з обговоренням у групах';
     if (i === 3) e.note = 'Програма: спів, свідчення, гра, чай. Кожен може запросити друга. Збір о 16:30 біля входу в ДЦ; хто приїде пізніше — підходьте одразу на другий поверх. Тривалість — до 19:30, але може затягнутися.';
   });
+}
+
+/*
+ * Найгірший реалістичний випадок (break-ui, 01.12.2026). Обмежень довжини в таблиці й Apps Script немає,
+ * тому значення — правдоподібні, а не «аааа…»: подвійні прізвища, по батькові, апостроф, зайві пробіли з таблиці,
+ * довгі назви сіл, хорів і заходів, багато зібрань в один день (Нд 20.12), захід через межу місяців, приймаючий без телефону.
+ */
+var WORST = ['Костянтинопольський Олександр', 'Шевчук-Іваненко Святослав Петрович', 'Кухарець Олександр Володимирович',
+  'Мар\'янчук Мар\'ян', 'Ус Ян', '  Вікулов   Андрій ', 'Вишневецький-Корибут Максиміліан'];
+function worstPeople() {
+  ME.brother = 'Дзюбенко-Здоровецький Вʼячеслав Олександрович'; /* «я» — найдовше ім'я, з кнопкою «Помінятись» */
+  DM.villages = [
+    ['Велике Вербче', 'Матвієнко-Остапчук Олександр', '067 000 01 01'], ['Заболоття', 'Матвієнко Олег', '067 000 01 02'],
+    ['Любахи', 'Ткачук Олег', '067 000 01 03'], ['Лозки', 'Пилипчук Микола', '067 000 01 04'],
+    ['Суховоля', 'Довгалюк Іван', ''], /* приймаючий без телефону */
+    ['Нова Рафалівка', 'Семенюк Петро', '067 000 01 06']
+  ];
+}
+function isDemoMe(n) { return Object.keys(ME).some(function (k) { return ME[k] === n; }); }
+function makeWorst(mo) {
+  var W = WORST;
+  mo.mz.forEach(function (d, i) {
+    d.people = d.people.map(function (p, k) { return isDemoMe(p) ? p : W[(i * 2 + k) % W.length]; });
+    if (d.date === '2026-12-12') d.people = [];
+    if (d.date === '2026-12-22') d.people = [W[6]];
+  });
+  var P = function (n, name) { return { n: n, name: name }; };
+  mo.sermons.forEach(function (d) {
+    if (d.date === '2026-12-13' || d.date === '2026-12-20') d.items = [
+      { svc: 'Ранок', people: [P('1', W[1]), P('2', W[0]), P('3', ME.brother), P('4', W[2]), P('Р', W[6])] },
+      { svc: 'День', people: [P('1', W[5]), P('2', W[3]), P('3', W[4]), P('4', ME.admin), P('Р', W[1])] },
+      { svc: 'Вечір', people: [P('1', ME.presbyter), P('2', W[2]), P('Р', W[0])] }
+    ];
+    if (d.date === '2026-12-16') d.items[0].people = [P('1', W[2]), P('Р', W[1])];
+  });
+  mo.sermons.push({ date: '2026-12-31', holiday: 'Новорічне служіння подяки', items: [{ svc: 'Вечір', time: '22:00', people: [P('1', W[1]), P('2', ME.brother), P('Р', W[3])] }] });
+  mo.trips.forEach(function (s) {
+    s.rows[0].name = W[0]; s.rows[2].name = W[1]; s.rows[3].name = '';
+    if (s.date === '2026-12-27') { s.rows[1].name = W[3]; s.rows[5].name = ME.brother; }
+  });
+  mo.choir.forEach(function (c) {
+    if (c.date === '2026-12-20') c.items = [
+      { svc: 'Ранок', choir: 'Об\'єднаний хор молодіжного, сестринського та дитячого служіння' },
+      { svc: 'День', choir: 'Співочий гурт «Світанок» і гості з Рівного' },
+      { svc: 'Вечір', choir: DM.myChoir },
+      { svc: 'Різдвяна програма для дітей і батьків', choir: 'Дитячий хор недільної школи' }
+    ];
+  });
+  mo.events = [
+    { date: '2026-12-05', time: '16:00–18:00', title: 'Сестринське зібрання', place: 'ДЦ, 2 поверх', who: 'Сестри церкви' },
+    { date: '2026-12-14', end: '2026-12-20', title: 'Акція «Різдвяний кошик»', place: 'Фойє молитовного дому', who: 'Усі охочі',
+      note: 'Приносьте продукти й речі для самотніх людей. Пакування — у суботу 19.12 о 10:00.' },
+    { date: '2026-12-20', time: '9:00', title: 'Молитовний сніданок для братів', place: 'Їдальня молитовного дому', who: 'Брати церкви' },
+    { date: '2026-12-20', time: '15:00–17:30', title: 'Хрещення: підготовча бесіда для тих, хто бажає прийняти водне хрещення навесні',
+      place: 'ДЦ, 2 поверх, мала зала (вхід з боку парковки)', who: 'Усі, хто подав заяву на хрещення, і їхні наставники' },
+    { date: '2026-12-20', time: '16:00–18:00', title: 'Семінар для вчителів недільної школи та помічників «Як говорити з дітьми про Різдво»',
+      place: 'Молитовний дім', who: 'Вчителі недільної школи, помічники та всі, хто хоче долучитися', note: 'Веде ' + W[1] },
+    { date: '2026-12-28', end: '2027-01-03', title: 'Різдвяний табір для підлітків «Світло у темряві»', place: 'Табір «Сосновий бір», с. Нова Рафалівка',
+      who: 'Підлітки 12–17 років' },
+    { date: '2026-12-31', time: '22:00–00:30', title: 'Новорічне зібрання', place: 'Молитовний дім', who: 'Уся церква' }
+  ].map(function (e, i) { e.row = i + 2; return e; });
+}
+
+/** Майже порожньо: два тижні без молитовних, без проповідей, хорів і поїздок, лише один захід за місяць. */
+function makeSparse(mo) {
+  mo.mz = mo.mz.filter(function (d) { return d.date < '2026-12-06' || d.date >= '2026-12-21'; });
+  mo.sermons = []; mo.choir = []; mo.trips = [];
+  mo.events = [{ date: '2026-12-19', time: '17:00–19:30', title: 'Вечір молоді', place: 'ДЦ, 2 поверх', who: 'Молодь', row: 2 }];
 }
 
 /** Персоналізація, як на сервері: свої дати (mine), приймаючому — хто приїде і його телефон. */
@@ -272,9 +347,12 @@ function demoReply(month) {
 function later(ms, f) { setTimeout(f, ms); }
 
 function demoApi(extra, cb) {
+  cb = apiGuard(cb, null, apiWait(extra)); /* та сама межа очікування, що й у справжньому api() */
   if (extra.swap) return demoSwap(extra.swap, cb);
   if (extra.action === 'event') return later(900, function () { cb(demoEvent(extra.req)); });
   if (extra.action === 'choirFile') return later(1500, function () { cb({ ok: true }); });
+  if (DEMO.state === 'hang') return; /* Apps Script так і не відповів */
+  if (DEMO.state === 'month_fail' && extra.month) return later(1200, function () { cb({ ok: false, reason: 'error' }); });
   var fail = { not_connected: 1, bad_auth: 1, no_token: 1, error: 1 };
   if (fail[DEMO.state]) return later(600, function () { cb({ ok: false, reason: DEMO.state }); });
   if (DEMO.state === 'stale_fail') return later(2000, function () { cb({ ok: false, reason: 'error' }); });
@@ -376,6 +454,7 @@ function demoPanel() {
   b.id = 'dmBtn'; b.textContent = '🧪'; b.setAttribute('aria-label', 'Сценарії тестової копії');
   b.onclick = function () { document.getElementById('dmUi').className = 'open'; };
   document.body.appendChild(b);
+  demoDataBar();
   var LBL = { who: 'Хто я', day: 'Сьогодні', state: 'Стан', sw: 'Кнопка «Помінятись»', data: 'Дані' };
   var h = '<div class="sh" onclick="document.getElementById(\'dmUi\').className=\'\'"></div><div class="pn" role="dialog" aria-label="Сценарії">' +
     '<h3>Тестова копія</h3><p class="hint">Дані й імена вигадані, сервер не викликається. Зміни заходів живуть до перезавантаження.</p>';
@@ -388,6 +467,32 @@ function demoPanel() {
   var ui = document.createElement('div');
   ui.id = 'dmUi'; ui.innerHTML = h;
   document.body.appendChild(ui);
+}
+/**
+ * Перемикач «Демо / Найгірший / Порожньо» (break-ui). Лише в тестовій копії: живе в demo.js,
+ * який test/promote.sh прибирає, тож у робочий застосунок не потрапить. Вибір — у адресі (?data=…), тому переживає перезавантаження.
+ */
+var DATA_BAR = [['normal', 'Демо'], ['worst', 'Найгірший'], ['sparse', 'Порожньо']];
+function demoDataBar() {
+  var css = document.createElement('style');
+  css.textContent =
+    '#dmBar { position: fixed; left: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: 2px; padding: 3px;' +
+    ' border-radius: 10px; background: #d9dce3; font: 600 12px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.15); }' +
+    '#dmBar button { border: 0; border-radius: 7px; padding: 6px 9px; background: none; color: #3b4252; font: inherit; }' +
+    '#dmBar button.on { background: #fff; color: #1c2230; box-shadow: 0 1px 2px rgba(0,0,0,.15); }' +
+    'body:has(#swapUi.open) #dmBar, body:has(#edUi.open) #dmBar, body:has(#helpUi.open) #dmBar, body:has(#dmUi.open) #dmBar { display: none; }';
+  document.head.appendChild(css);
+  var bar = document.createElement('div');
+  bar.id = 'dmBar'; bar.setAttribute('role', 'radiogroup'); bar.setAttribute('aria-label', 'Дані тестової копії');
+  bar.innerHTML = DATA_BAR.map(function (o) {
+    var on = DEMO.data === o[0];
+    return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" onclick="demoData(\'' + o[0] + '\')">' + o[1] + '</button>';
+  }).join('');
+  document.body.appendChild(bar);
+}
+function demoData(v) {
+  if (v === DEMO.data) return;
+  location.href = location.pathname + '?' + Object.keys(DEMO_OPTS).map(function (k) { return k + '=' + (k === 'data' ? v : DEMO[k]); }).join('&');
 }
 function demoGo(reset) {
   var q = reset ? '' : '?' + Object.keys(DEMO_OPTS).map(function (k) { return k + '=' + document.getElementById('dm_' + k).value; }).join('&');
