@@ -162,6 +162,15 @@
   .cand span { display: block; font-size: 13px; color: var(--muted); }
   .cand i { width: 22px; height: 22px; border-radius: 11px; border: 2px solid var(--line); flex-shrink: 0; }
   .cand.on i { border: 7px solid var(--navy); }
+  /* Адмін: форма заходу і завантаження графіка хорів */
+  .adm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; border-radius: 14px;
+    border: 2px dashed var(--navy); background: #fff; color: var(--navy); font-size: 16px; font-weight: 700; }
+  .ed-btn { flex-shrink: 0; border: 0; background: var(--bg); color: var(--navy); border-radius: 10px; min-width: 44px; min-height: 36px; font-size: 16px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .fld input, .fld textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); border: 2px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; min-height: 46px; background: #fff; width: 100%; box-sizing: border-box; }
+  .fld textarea { min-height: 80px; resize: vertical; }
+  .fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
   .sw-msg.warn { background: var(--gold-bg); }
   .sw-wait { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding: 8px 2px; }
@@ -245,6 +254,16 @@
     <div id="swapBody" style="display: flex; flex-direction: column; gap: 12px"></div>
   </div>
 </div>
+
+<div id="edUi">
+  <div class="shade" onclick="closeEv()"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <div class="grip" aria-hidden="true"></div>
+    <h3 id="edTitle">Новий захід</h3>
+    <div id="edBody" style="display: flex; flex-direction: column; gap: 12px"></div>
+  </div>
+</div>
+<input type="file" id="choirFile" accept="image/*,.doc,.docx,.pdf" style="display: none" onchange="choirFilePicked(this)">
 
 <div id="helpUi" role="dialog" aria-modal="true" aria-labelledby="helpTitle"></div>
 
@@ -340,10 +359,14 @@ function api(extra, cb) {
   var fail = function () { cb({ ok: false, reason: 'error' }); };
   if (GAS) {
     var run = google.script.run.withSuccessHandler(cb).withFailureHandler(fail);
-    if (extra.swap) run.MA_swap(S.initData, DIAG, extra.swap); else run.MA_getData(S.initData, DIAG, extra.month || '');
+    if (extra.swap) run.MA_swap(S.initData, DIAG, extra.swap);
+    else if (extra.action === 'event') run.MA_event(S.initData, DIAG, extra.req);
+    else if (extra.action === 'choirFile') run.MA_choirFile(S.initData, DIAG, extra.req);
+    else run.MA_getData(S.initData, DIAG, extra.month || '');
     return;
   }
   var body = extra.swap ? { action: 'swap', initData: S.initData, diag: DIAG, req: extra.swap }
+    : extra.action ? { action: extra.action, initData: S.initData, diag: DIAG, req: extra.req }
     : { initData: S.initData, diag: DIAG, month: extra.month || '' };
   fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function (r) { return r.json(); })
@@ -411,7 +434,8 @@ function onData(res, opts) {
     return have[ix.key] || { key: ix.key, title: ix.title, mz: [], trips: [], loaded: false };
   });
   if (!months.length) return showState('empty');
-  S.data = { me: res.me, bot: res.bot, today: res.today || localToday(), months: months };
+  S.data = { me: res.me, bot: res.bot, today: res.today || localToday(), months: months,
+    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin) };
   S.refreshing = !!opts.stale;
   S.failed = false;
   if (!opts.stale) writeStore();
@@ -659,9 +683,9 @@ function tabsHtml() {
 var DOW_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця', 'Субота'];
 /** Графік хорів: який хор співає на якому служінні. Дані — аркуш «Хор <Місяць>» (готовий графік від Давида). */
 function choirHtml(mo) {
-  var days = mo.choir || [];
-  if (!days.length) return '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
-  var today = S.data.today, h = '', mine = {}, next = null;
+  var days = mo.choir || [], adm = S.data.admin ? choirAdminHtml() : '';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
+  var today = S.data.today, h = adm, mine = {}, next = null;
   days.forEach(function (d) { d.items.forEach(function (it) {
     if (it.mine) { mine[it.choir] = true; if (!next && d.date >= today) next = { d: d, it: it }; }
   }); });
@@ -824,16 +848,17 @@ function homeHtml() {
 
 /** Заходи церкви (сестринські, семінари, акції…). Дані — аркуш «Заходи» (від Давида). */
 function eventsHtml(mo) {
-  var ev = mo.events || [];
-  if (!ev.length) return '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
-  var today = S.data.today, h = '', next = null;
+  var ev = mo.events || [], adm = S.data.admin ? '<button class="adm" onclick="openEv(-1)">+ Додати захід</button>' : '';
+  if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
+  var today = S.data.today, h = adm, next = null;
   ev.forEach(function (e) { if (!next && (e.end || e.date) >= today) next = e; });
-  ev.forEach(function (e) {
+  ev.forEach(function (e, ei) {
     var past = (e.end || e.date) < today, now = e.date <= today && today <= (e.end || e.date);
     var when = e.end ? DOW[dateOf(e.date).getDay()] + ' ' + dm(e.date) + ' – ' + DOW[dateOf(e.end).getDay()] + ' ' + dm(e.end) : DOW_FULL[dateOf(e.date).getDay()] + ' ' + dm(e.date);
     h += '<div class="card ev t-' + (/слов/i.test(e.title) ? 'word' : 'ev') + (e === next ? ' next' : '') + (past ? ' past' : '') + '">' +
       '<div class="card-h"><b>' + esc(when) + (now ? '<span class="badge">сьогодні</span>' : e === next ? '<span class="badge gold">найближчий</span>' : '') + '</b>' +
-      (e.time ? '<span>' + esc(e.time) + '</span>' : '') + '</div>' +
+      (e.time ? '<span>' + esc(e.time) + '</span>' : '') +
+      (S.data.admin && e.row ? '<button class="ed-btn" aria-label="Змінити захід" onclick="openEv(' + ei + ')">✏️</button>' : '') + '</div>' +
       '<div class="ev-t">' + esc(e.title) + '</div>' +
       (e.place ? '<div class="ev-l"><span>Де</span>' + esc(e.place) + '</div>' : '') +
       (e.who ? '<div class="ev-l"><span>Для кого</span>' + esc(e.who) + '</div>' : '') +
@@ -958,6 +983,117 @@ function swapDemo(req) {
   else SW.data = { state: 'cancelled', text: 'Запит скасовано.' };
   SW.pick = -1;
   renderSwap();
+}
+
+/* ───── Адмін: заходи (додати / змінити / видалити) і файл графіка хорів (рішення Давида 30.11.2026) ───── */
+
+var ED = { mo: null, ev: null, busy: false, confirmDel: false, msg: '' };
+
+function openEv(i) {
+  var mo = S.data.months[S.m];
+  ED = { mo: mo, ev: i >= 0 ? (mo.events || [])[i] : null, busy: false, confirmDel: false, msg: '' };
+  document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : 'Новий захід';
+  var e = ED.ev || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01' };
+  var f = function (id, label, type, val, extra) {
+    return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
+  };
+  document.getElementById('edBody').innerHTML =
+    '<div class="fld-row">' + f('edDate', 'Дата', 'date', e.date) + f('edTime', 'Час', 'time', e.time) + '</div>' +
+    f('edEnd', 'Дата кінця (якщо кілька днів)', 'date', e.end) +
+    f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання"') +
+    f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх"') +
+    f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви"') +
+    '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
+    '<div id="edAct" style="display: flex; flex-direction: column; gap: 10px"></div>';
+  document.getElementById('edUi').className = 'open';
+  renderEvAct();
+}
+function closeEv() { if (!ED.busy) document.getElementById('edUi').className = ''; }
+
+function renderEvAct() {
+  var h = '';
+  if (ED.msg) h += '<div class="sw-msg warn">' + esc(ED.msg) + '</div>';
+  if (ED.busy) h += '<div class="sw-wait"><div class="spin small"></div>Зберігаю…</div>';
+  else if (ED.confirmDel) {
+    h += '<div class="sw-msg warn">Видалити захід «' + esc(ED.ev.title) + '»? Рядок зникне з таблиці.</div>' +
+      '<button class="btn full" onclick="sendEv(\'del\')">Так, видалити</button>' +
+      '<button class="cancel" onclick="ED.confirmDel = false; renderEvAct()">Ні, залишити</button>';
+  } else {
+    h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>';
+    if (ED.ev) h += '<button class="btn ghost full" onclick="ED.confirmDel = true; renderEvAct()">Видалити</button>';
+    h += '<button class="cancel" onclick="closeEv()">Скасувати</button>';
+  }
+  document.getElementById('edAct').innerHTML = h;
+}
+
+function sendEv(op) {
+  var v = function (id) { return (document.getElementById(id).value || '').trim(); };
+  var ev = { date: v('edDate'), end: v('edEnd'), time: v('edTime'), title: v('edTtl'), place: v('edPlace'), who: v('edWho'), note: v('edNote') };
+  if (op !== 'del') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) { ED.msg = 'Вкажіть дату.'; return renderEvAct(); }
+    if (!ev.title) { ED.msg = 'Вкажіть назву заходу.'; return renderEvAct(); }
+    if (ev.end && ev.end <= ev.date) { ED.msg = 'Дата кінця має бути пізніше за дату початку.'; return renderEvAct(); }
+  }
+  var req = { op: op, ev: ev };
+  if (ED.ev) { req.row = ED.ev.row; req.orig = { date: ED.ev.date, title: ED.ev.title }; }
+  ED.busy = true; ED.msg = ''; renderEvAct();
+  api({ action: 'event', req: req }, function (res) {
+    ED.busy = false;
+    if (!res || !res.ok) {
+      ED.msg = { gone: 'Захід у таблиці вже змінився. Закрийте вікно й відкрийте ще раз.', busy: 'Бот саме робить розсилку. Спробуйте за хвилину.',
+        not_admin: 'Це може робити лише адміністратор.', bad_date: 'Вкажіть дату.', no_title: 'Вкажіть назву заходу.' }[res && res.reason] || 'Не вдалося зберегти. Спробуйте ще раз.';
+      ED.confirmDel = false;
+      return renderEvAct();
+    }
+    document.getElementById('edUi').className = '';
+    var keys = [ED.mo.key]; if (res.month && res.month !== ED.mo.key) keys.push(res.month);
+    keys.forEach(function (k) { S.busy[k] = false; loadMonth(k); });
+  });
+}
+
+/* Графік хорів: фото або Word → папка «Графік хорів» на Google Диску; далі Claude вносить його в таблицю після «ок» Давида. */
+var CF = { state: '', name: '' };
+function choirAdminHtml() {
+  var st = CF.state === 'busy' ? '<div class="sw-wait"><div class="spin small"></div>Надсилаю ' + esc(CF.name) + '…</div>'
+    : CF.state === 'ok' ? '<div class="sw-msg">Файл «' + esc(CF.name) + '» отримано. Графік з\'явиться тут після перевірки.</div>'
+    : CF.state === 'err' ? '<div class="sw-msg warn">' + esc(CF.name) + '</div>' : '';
+  return '<button class="adm" onclick="document.getElementById(\'choirFile\').click()">Завантажити графік хорів (фото або Word)</button>' +
+    (st ? '<div style="margin: -4px 0 12px">' + st + '</div>' : '');
+}
+function choirFilePicked(inp) {
+  var file = inp.files && inp.files[0];
+  inp.value = '';
+  if (!file) return;
+  CF = { state: 'busy', name: file.name || 'файл' }; render();
+  var done = function (b64, mime, name) {
+    api({ action: 'choirFile', req: { name: name, mime: mime, b64: b64 } }, function (res) {
+      CF = res && res.ok ? { state: 'ok', name: name } : { state: 'err', name: res && res.reason === 'too_big' ? 'Файл завеликий (до 25 МБ).' : 'Не вдалося надіслати файл. Спробуйте ще раз.' };
+      render();
+    });
+  };
+  if (/^image\//.test(file.type) && file.size > 1500000) return shrinkImage(file, done);
+  var rd = new FileReader();
+  rd.onload = function () { done(String(rd.result).split(',')[1] || '', file.type || 'application/octet-stream', file.name || 'графік хорів'); };
+  rd.onerror = function () { CF = { state: 'err', name: 'Не вдалося прочитати файл.' }; render(); };
+  rd.readAsDataURL(file);
+}
+/** Велике фото стискаємо до 2400 px по довшій стороні (текст лишається читабельним), JPEG 0,85. */
+function shrinkImage(file, done) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    done(c.toDataURL('image/jpeg', 0.85).split(',')[1], 'image/jpeg', (file.name || 'графік хорів').replace(/\.\w+$/, '') + '.jpg');
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(url);
+    var rd = new FileReader();
+    rd.onload = function () { done(String(rd.result).split(',')[1] || '', file.type, file.name || 'графік хорів'); };
+    rd.readAsDataURL(file);
+  };
+  img.src = url;
 }
 
 /* ───── Довідка «Як користуватися» ───── */
