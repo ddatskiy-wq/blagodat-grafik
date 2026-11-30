@@ -7,6 +7,12 @@
 # Запуск: sh test/make.sh (з кореня репозиторію).
 set -e
 cd "$(dirname "$0")/.."
+# Захист: якщо в тестовій копії є правки, яких ще немає в index.html, не затирати їх (FORCE=1 — затерти).
+if [ -f test/index.html ] && [ -z "$FORCE" ]; then
+  sed -e 's#<title>ТЕСТ · Благодать — графік</title>#<title>Благодать — графік</title>\n<script src="https://telegram.org/js/telegram-web-app.js"></script>#' \
+      -e '\#^<script src="demo.js"></script>$#d' -e 's#^demoStart();$#start();#' test/index.html | cmp -s - index.html || {
+    echo "У test/index.html є правки, яких немає в index.html. Спершу test/promote.sh (після «ок») або FORCE=1."; exit 1; }
+fi
 sed \
   -e 's#<title>Благодать — графік</title>#<title>ТЕСТ · Благодать — графік</title>#' \
   -e '\#<script src="https://telegram.org/js/telegram-web-app.js"></script>#d' \
