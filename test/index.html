@@ -322,7 +322,7 @@
   :root {
     --blue: #3a5bd9; --blue-soft: #e9eefc;
     --navy: #3a5bd9; --navy-2: #ffffff; --navy-3: #e9eefc;
-    --bg: #f2f3f7; --card: #ffffff; --ink: #1c2230; --muted: #687082; --line: #e3e6ec; --hair: #eceef3;
+    --bg: #f2f3f7; --card: #ffffff; --ink: #1c2230; --muted: #59616f; /* темніший сірий (Apple-аудит 2, №4) */ --line: #e3e6ec; --hair: #eceef3;
     --gold: #e0b443; --gold-bg: #fff; --gold-ink: #7a5a12; --gold-fill: #f8ecc6;
     --c-pray: #1c2230; --c-pray-bg: #fff; --c-svc: #1c2230; --c-svc-bg: #fff;
     --c-word: #1c2230; --c-word-bg: #fff; --c-ev: #1c2230; --c-ev-bg: #fff;
@@ -410,6 +410,36 @@
   @media (prefers-reduced-transparency: reduce) {
     .bnav, .top, .h-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
+
+  /* ───── Apple-аудит, другий прохід (30.11.2026) ───── */
+  /* №1: сьогоднішні плитки — тонка синя рамка; «моє» лишається золотим */
+  .today-box .cap { font-size: 17px; }
+  .today-box .card:not(.my) { box-shadow: 0 0 0 2px var(--blue); }
+  /* №5: кнопка «Подзвонити» */
+  .call { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 14px; border-radius: 12px;
+    background: var(--blue-soft); color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: none; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; transition: transform .12s ease-out; }
+  .call:active { transform: scale(.97); }
+  .call svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mine-item .sub .call { display: flex; width: fit-content; }
+  /* №6: великий текст */
+  html.big #app, html.big .sheet, html.big .h-body { zoom: 1.15; }
+  .seg.tsz { position: static; margin: 0; box-shadow: none; }
+  .seg.tsz button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  /* №7: підпис наступного тижня */
+  .home-sub { display: block; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+  /* №8: у заході головне — назва; дата над нею дрібніша */
+  .card.ev .card-h b { font-size: 15px; font-weight: 600; }
+  /* №9: рівні тонкі лінії між рядками, без ліній усередині плитки на Головній */
+  .card .row + .row { box-shadow: none; border-top: 1px solid var(--hair); border-radius: 0; }
+  .card .row.me, .card .row.me + .row { border-top-color: transparent; border-radius: 12px; }
+  .card .row.me + .row { border-radius: 0; }
+  .card.g .row + .row { border-top: 0; }
+  /* №10: значки тем довідки — сірі */
+  .topic .ic { color: var(--muted); background: #f0f1f5; }
+  /* №12: рамка фокусу — лише при керуванні клавіатурою */
+  :focus { outline: none; }
+  :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -464,6 +494,13 @@ function telLink(p) {
   var t = p.replace(/[^\d+]/g, '');
   if (/^0\d{9}$/.test(t)) t = '+38' + t;
   return '<a href="tel:' + esc(t) + '">' + esc(p) + '</a>';
+}
+/** Кнопка «Подзвонити» — 44 px, щоб легко влучити пальцем (Apple-аудит 2, №5). */
+function callBtn(p) {
+  if (!p) return '';
+  var t = p.replace(/[^\d+]/g, '');
+  if (/^0\d{9}$/.test(t)) t = '+38' + t;
+  return '<a class="call" href="tel:' + esc(t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Подзвонити · ' + esc(p) + '</a>';
 }
 function mondayIso(iso) {
   var d = dateOf(iso), shift = (d.getDay() + 6) % 7;
@@ -650,7 +687,7 @@ function localToday() {
 
 function start() {
   tgSetup();
-  gripSetup('swapUi', closeSwap); gripSetup('edUi', closeEv); kbSetup();
+  applyBig(); gripSetup('swapUi', closeSwap); gripSetup('edUi', closeEv); kbSetup();
   if (MA_DEMO) return onData(MA_DEMO, { first: true });
   getInitData(function (initData) {
     if (!initData) return showState('no_telegram');
@@ -879,10 +916,10 @@ function mineCard(mo) {
     s.rows.forEach(function (r) {
       if (r.mine) items.push({ date: s.date,
         text: 'Нд ' + dm(s.date) + ' — поїздка в с. ' + r.village,
-        sub: r.host ? 'Приймає: ' + esc(r.host) + (r.hostPhone ? ' · ' + telLink(r.hostPhone) : '') : '' });
+        sub: r.host ? 'Приймає: ' + esc(r.host) + callBtn(r.hostPhone) : '' });
       if (r.iHost && r.name) items.push({ date: s.date,
         text: 'Нд ' + dm(s.date) + ' — до вас приїде ' + r.name,
-        sub: r.phone ? telLink(r.phone) : '' });
+        sub: callBtn(r.phone) });
     });
   });
   items.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
@@ -966,7 +1003,10 @@ function tabsHtml() {
 var DOW_FULL = ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П\'ятниця', 'Субота'];
 /* ───── Неділя і свята: хто проповідує (аркуш «Проповіді <Місяць>», рішення Давида 30.11.2026) ───── */
 var SVC_TIME = { 'ранок': '10:00', 'день': '13:30', 'вечір': '18:00', 'середа': '19:00' };
-var SVC_NAME = { 'ранок': 'Ранкове', 'день': 'Денне', 'вечір': 'Вечірнє', 'середа': 'Розбір Слова' };
+var SVC_NAME = { 'ранок': 'Ранкове служіння', 'день': 'Денне служіння', 'вечір': 'Вечірнє служіння', 'середа': 'Розбір Слова' }; /* однаково скрізь (Apple-аудит 2, №2) */
+var SVC_SHORT = { 'ранок': 'Ранкове', 'день': 'Денне', 'вечір': 'Вечірнє', 'середа': 'Розбір Слова' };
+/** Назва служіння на Головній: «Служіння» — коли хор співає на служінні дня без окремої назви. */
+function svcTitle(svc, dn) { return SVC_NAME[key(svc)] || (svc === dn ? 'Служіння' : svc); }
 function svcTime(iso, it) { return it.time || SVC_TIME[key(it.svc)] || ''; }
 function svcName(svc) { return SVC_NAME[key(svc)] || svc; }
 function isZap(iso, svc) { var d = dateOf(iso); return d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|день)/i.test(svc); }
@@ -983,7 +1023,7 @@ function sermonsHtml(mo) {
     d.items.forEach(function (it) {
       var zap = isZap(d.date, it.svc);
       h += '<div class="row" style="min-height: 32px"><span class="name" style="font-weight: 800">' + esc(svcTime(d.date, it)) + ' ' +
-        (zap ? '<span class="tag svc" style="margin: 0 4px">Заповідь</span>' : '· ') + esc(svcName(it.svc).toLowerCase()) + '</span></div>';
+        (zap ? '<span class="tag svc" style="margin: 0 4px">Заповідь</span>' : '· ') + esc(svcName(it.svc)) + '</span></div>';
       it.people.forEach(function (p) {
         var res = p.n === 'Р';
         h += '<div class="row' + (p.mine ? ' me' : '') + '"><span class="num' + (res ? ' res' : '') + '">' + esc(p.n) + '</span>' +
@@ -1013,7 +1053,7 @@ function choirHtml(mo) {
     h += '<div class="card t-svc' + (my ? ' my' : '') + (past ? ' past' : '') + '">' +
       '<div class="card-h">' + dayB(d.date) + DOW_FULL[dateOf(d.date).getDay()] + ' ' + dm(d.date) + (d.date === today ? '<span class="badge">сьогодні</span>' : '') + '</b></div>';
     d.items.forEach(function (it) {
-      var svc = it.svc === DOW_FULL[dateOf(d.date).getDay()] ? 'Служіння' : it.svc;
+      var svc = it.svc === DOW_FULL[dateOf(d.date).getDay()] ? 'Служіння' : SVC_SHORT[key(it.svc)] || it.svc;
       h += '<div class="row' + (it.mine ? ' me' : '') + '"><span class="village">' + esc(svc) + '</span>' +
         '<span class="name">' + esc(it.choir) + '</span></div>';
     });
@@ -1046,21 +1086,21 @@ function monthOf(iso) {
 function gatheringsOf(iso) {
   var out = [], mo = monthOf(iso), dn = DOW_FULL[dateOf(iso).getDay()];
   var mz = mzDay(iso);
-  if (mz) out.push({ kind: 'mz', time: mz.time, title: 'Молитва', day: mz });
+  if (mz) out.push({ kind: 'mz', time: mz.time, title: 'Молитовне зібрання', day: mz });
   if (mo && mo.loaded) {
     (mo.services || []).filter(function (s) { return s.date === iso; }).forEach(function (s) {
       out.push({ kind: 'svc', time: s.time || '', title: s.svc, people: s.people || [], choirs: [] });
     });
     (mo.sermons || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
       d.items.forEach(function (it) {
-        var title = it.svc === dn ? 'Служіння' : it.svc;
+        var title = svcTitle(it.svc, dn);
         out.push({ kind: 'svc', time: svcTime(iso, it), title: title, holiday: d.holiday, choirs: [],
           people: it.people.filter(function (p) { return p.n !== 'Р'; }).map(function (p) { return p.name; }) });
       });
     });
     (mo.choir || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
       d.items.forEach(function (it) {
-        var title = it.svc === dn ? 'Служіння' : it.svc, g = null;
+        var title = svcTitle(it.svc, dn), g = null;
         out.forEach(function (x) { if (x.kind === 'svc' && key(x.title) === key(title)) g = x; });
         if (!g) { g = { kind: 'svc', time: dn === 'Неділя' ? SVC_TIME[key(title)] || '' : '', title: title, people: [], choirs: [] }; out.push(g); }
         g.choirs.push(it);
@@ -1105,11 +1145,11 @@ function namesHtml(list) {
 }
 /** Мітка типу зібрання (як в ескізі Давида): Молитовне, Заповідь, Розбір Слова, Захід. */
 function gTag(g, iso) {
-  if (g.kind === 'mz') return { cls: 'pray', tag: 'Молитовне', title: g.title };
+  if (g.kind === 'mz') return { cls: 'pray', tag: '', title: g.title }; /* назва вже каже «Молитовне зібрання» (Apple-аудит 2, №3) */
   /* Заповідь — лише перша неділя місяця, ранкове й денне; мітка стоїть перед назвою (рішення Давида 30.11.2026). */
   if (g.kind === 'svc') {
     var d = dateOf(iso), zap = d.getDay() === 0 && d.getDate() <= 7 && /^(ранок|ранкове|день|денне)/i.test(g.title);
-    return { cls: 'svc', tag: zap ? 'Заповідь' : g.holiday || 'Служіння', title: g.title, first: zap };
+    return { cls: 'svc', tag: zap ? 'Заповідь' : g.holiday || '', title: g.title, first: zap };
   }
   var m = /^([^:]{2,24}):\s*(.+)$/.exec(g.title);
   if (m) return { cls: /слов/i.test(m[1]) ? 'word' : 'ev', tag: m[1], title: m[2] };
@@ -1138,13 +1178,14 @@ function gCard(g, iso) {
     if (e.note && !lead) rows += '<div class="ev-n">' + esc(e.note) + '</div>';
   }
   var t = gTag(g, iso);
-  var tagHtml = key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
+  var tagHtml = t.tag && key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
   return '<div class="card g t-' + t.cls + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>' : '') +
     (t.first ? tagHtml : '') + esc(t.title) + '</b>' + (t.first ? '' : tagHtml) + '</div>' + rows + '</div>';
 }
 function homeHtml() {
   var today = S.data.today, week = homeWeek(), h = '', wait = false;
-  week.forEach(function (iso) {
+  var next = week.map(function (iso) { return isoAdd(iso, 7); });
+  week.concat(next).forEach(function (iso) {
     var mo = monthOf(iso);
     if (mo && !mo.loaded) {
       wait = true;
@@ -1155,15 +1196,22 @@ function homeHtml() {
   h += '<div class="today-box"><span class="cap' + (red(today) ? ' red' : '') + '">Сьогодні, ' + DOW_FULL[d0.getDay()].toLowerCase() + ' ' + +today.slice(8) + ' ' + MON_GEN[d0.getMonth()] + '</span>' +
     (tg.length ? tg.map(function (g) { return gCard(g, today); }).join('') : '') + '</div>';
   var rest = week.filter(function (iso) { return iso > today; }), body = '';
-  rest.forEach(function (iso) {
+  var dayBox = function (iso) {
     var gs = gatheringsOf(iso);
-    if (!gs.length) return;
+    if (!gs.length) return '';
     var d = dateOf(iso);
-    body += '<div class="day-box"><div class="day-h">' + dayB(iso) + DOW_FULL[d.getDay()] + '</b><span>' + +iso.slice(8) + ' ' + MON_GEN[d.getMonth()] +
+    return '<div class="day-box"><div class="day-h">' + dayB(iso) + DOW_FULL[d.getDay()] + '</b><span>' + +iso.slice(8) + ' ' + MON_GEN[d.getMonth()] +
       (gs.length > 1 ? ' · ' + gs.length + ' зібрання' : '') + '</span></div>' +
       gs.map(function (g) { return gCard(g, iso); }).join('') + '</div>';
-  });
+  };
+  rest.forEach(function (iso) { body += dayBox(iso); });
   if (body || wait) h += '<div class="home-sec">Далі цього тижня</div>' + body;
+  /* Цей тиждень уже минув (наприклад, неділя ввечері) — показуємо наступний (Apple-аудит 2, №7). */
+  if (!body && !wait) {
+    var nb = ''; next.forEach(function (iso) { nb += dayBox(iso); });
+    var a = next[0], z = next[6];
+    if (nb) h += '<div class="home-sec">Наступний тиждень<span class="home-sub">' + +a.slice(8) + ' ' + MON_GEN[+a.slice(5, 7) - 1] + ' – ' + +z.slice(8) + ' ' + MON_GEN[+z.slice(5, 7) - 1] + '</span></div>' + nb;
+  }
   if (wait) h += '<div class="empty-box loading"><div class="spin small"></div>' + (S.failed ? 'Не вдалося завантажити решту тижня.' : 'Завантажую решту тижня…') + '</div>';
   return h;
 }
@@ -1441,6 +1489,13 @@ var VIDEOS = {
 };
 var H = { open: -1, playing: '' };
 
+/** Великий текст (Apple-аудит 2, №6): Telegram не передає налаштування шрифту iPhone, тому — власний перемикач, запам'ятовується на телефоні. */
+function bigText() { try { return window.localStorage.getItem('ma_big') === '1'; } catch (e) { return false; } }
+function applyBig() { document.documentElement.classList.toggle('big', bigText()); }
+function setBig(on) {
+  try { window.localStorage.setItem('ma_big', on ? '1' : '0'); } catch (e) {}
+  applyBig(); renderHelp(); if (S.data) render();
+}
 function tipKey() { return 'ma_help_tip'; }
 function showTip() {
   if (MA_DEMO) return false;
@@ -1489,25 +1544,35 @@ function demoWeeks() {
     '<button class="chip" tabindex="-1">9–14 лист.</button><span class="ring-at"><button class="chip on" tabindex="-1">16–21 лист.</button><span class="ring"></span></span></div></div>';
 }
 
+/** Контурні значки тем довідки — замість кольорових емодзі (Apple-аудит 2, №10). */
+var H_ICO = {
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pray: '<path d="M4 20V10l8-6 8 6v10M9 20v-5h6v5"/>',
+  car: '<path d="M3 16V10l2-5h14l2 5v6M3 16h18M3 16v2M21 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+  months: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 13.5l-2 2 2 2M14 13.5l2 2-2 2"/>',
+  swap: '<path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'
+};
+function hIco(k) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + H_ICO[k] + '</svg>'; }
 function helpTopics() {
   return [
-    { ic: '📅', t: 'Ваші дати', s: 'Золота картка вгорі', demo: demoMine, steps: [
+    { ic: hIco('cal'), t: 'Ваші дати', s: 'Золота картка вгорі', demo: demoMine, steps: [
       'Угорі — картка «Ваші дати» на вибраний місяць: молитовні зібрання й поїздки.',
       'Минулі дати — сірим, з позначкою ✓.',
       'Якщо їдете в село, тут видно, хто вас приймає. Натисніть на номер — і телефон набере його.',
       'Якщо приймаєте у своєму селі — видно, хто до вас приїде, і його номер.'] },
-    { ic: '🙏', t: 'Молитовні зібрання', s: 'Графік по тижнях', demo: demoWeeks, video: 'mz', steps: [
+    { ic: hIco('pray'), t: 'Молитовні зібрання', s: 'Графік по тижнях', demo: demoWeeks, video: 'mz', steps: [
       'Унизу екрана натисніть «Проповідь», а вгорі — «Години молитви».',
       'Графік розбитий по тижнях — перемикайте їх кнопками з датами. Спершу відкривається поточний тиждень.',
       'Цифра біля імені — черговість: 1 — проповідує першим, 2 — другим.',
       'Ваш рядок підсвічений золотим, сьогоднішній день позначений «сьогодні».'] },
-    { ic: '🚐', t: 'Поїздки в села', s: 'Хто в яку неділю куди їде', video: 'trips', steps: [
+    { ic: hIco('car'), t: 'Поїздки в села', s: 'Хто в яку неділю куди їде', video: 'trips', steps: [
       'Унизу екрана натисніть «Проповідь», а вгорі — «Поїздки у села».',
       'Для кожної неділі — 6 сіл і брат, який туди їде.'] },
-    { ic: '🗓', t: 'Інші місяці', s: 'Стрілки біля назви місяця', steps: [
+    { ic: hIco('months'), t: 'Інші місяці', s: 'Стрілки біля назви місяця', steps: [
       'Стрілки ‹ і › біля назви місяця відкривають попередній і наступний місяць.',
       'Графік зберігається на телефоні, тож відкривається одразу. Поки внизу написано «Оновлюю…», підтягуються свіжі зміни з таблиці.'] },
-    { ic: '🔄', t: 'Як помінятися', s: 'Якщо не можете у свою дату', key: true, demo: demoSwapRow, video: 'swap', steps: [
+    { ic: hIco('swap'), t: 'Як помінятися', s: 'Якщо не можете у свою дату', key: true, demo: demoSwapRow, video: 'swap', steps: [
       'Біля своєї дати натисніть «Помінятись».',
       'Застосунок покаже лише тих братів, з ким обмін не порушує графік.',
       'Виберіть брата й натисніть «Надіслати запит».',
@@ -1517,7 +1582,7 @@ function helpTopics() {
         'Помінятися можна не пізніше ніж за добу до служіння.',
         'Не більше одного обміну на тиждень.',
         'Якщо обміну без порушення графіка немає, бот сам повідомить адміністратора.'] },
-    { ic: '🤖', t: 'Чат з ботом', s: 'Нагадування, «Мої дати», обмін', video: 'elder', steps: [
+    { ic: hIco('chat'), t: 'Чат з ботом', s: 'Нагадування, «Мої дати», обмін', video: 'elder', steps: [
       'Усе, що було в чаті з ботом, лишається: нагадування, кнопка «📅 Мої дати» і обмін.',
       'Новий графік — додаткова зручність, щоб бачити весь місяць наочно.',
       'Кнопка «Графік» — біля поля для повідомлення в чаті з ботом.'] }
@@ -1569,6 +1634,9 @@ function renderHelp() {
     '<h2 id="helpTitle">Як користуватися</h2></div><div class="h-body">';
   h += '<div class="h-lead">Подивіться коротке відео або відкрийте потрібну тему.</div>';
   h += vidButton(VIDEOS.app, 'app');
+  h += '<div class="h-sub">Розмір тексту</div><div class="seg tsz" role="radiogroup" aria-label="Розмір тексту">' +
+    '<button role="radio" aria-checked="' + !bigText() + '" class="' + (bigText() ? '' : 'on') + '" onclick="setBig(false)"><span style="font-size: 15px">Аа</span> Звичайний</button>' +
+    '<button role="radio" aria-checked="' + bigText() + '" class="' + (bigText() ? 'on' : '') + '" onclick="setBig(true)"><span style="font-size: 19px">Аа</span> Великий</button></div>';
   h += '<div class="h-sub">Теми</div>';
   ts.forEach(function (t, i) {
     var on = H.open === i, k = 0;
