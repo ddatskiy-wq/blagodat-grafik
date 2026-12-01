@@ -244,13 +244,20 @@
   .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .seg {
     display: flex; gap: 4px; border-radius: 14px; padding: 4px; margin: 0 0 12px; position: sticky; top: calc(var(--top-h, 70px) + 6px); z-index: 4;
-    background: #e4e6ec; box-shadow: 0 0 0 6px var(--bg);
+    background: #fff; box-shadow: 0 0 0 6px var(--bg), 0 1px 3px rgba(0,0,0,.06);
   }
   .seg button {
-    flex: 1; min-height: 52px; border: 0; border-radius: 10px; background: none; font-size: 15px; font-weight: 700; line-height: 1.15;
-    padding: 4px 4px; color: #3b4252;
+    position: relative; z-index: 1; flex: 1; min-height: 52px; border: 0; border-radius: 10px; background: none; font-size: 15px; font-weight: 700;
+    line-height: 1.15; padding: 4px 4px; color: #3b4252; transition: color .2s ease-out, transform .12s ease-out;
   }
-  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .seg button.on { color: #fff; }
+  /* Повзунок (Давид 01.12.2026, варіант А): темно-синя плашка під вибраною кнопкою плавно переїжджає до натиснутої.
+     --n — кількість кнопок, --i — номер вибраної; зсув — лише transform. */
+  .seg .pill {
+    position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));
+    border-radius: 10px; background: var(--hdr); box-shadow: 0 2px 6px rgba(31, 61, 99, .35); pointer-events: none;
+    transform: translateX(calc(var(--i) * (100% + 4px))); transition: transform .32s cubic-bezier(.3, .8, .25, 1);
+  }
   .num.res { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1.5px #c5cad4; }
   .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
@@ -362,6 +369,7 @@
   .foot .ok { color: var(--ok); font-weight: 700; }
   @media (prefers-reduced-motion: reduce) {
     .body.a-next, .body.a-prev { animation: aFade .16s ease-out; }
+    .seg .pill { transition: none; }
     .open .sheet, .open.closing .sheet { animation: shFade .2s ease-out; }
     .open.closing .sheet { animation: shFadeOut .18s ease-in forwards; }
     #helpUi.open { animation: shFade .2s ease-out; }
@@ -395,7 +403,7 @@
   .call svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .mine-item .sub .call { display: flex; width: fit-content; }
   html.big #app, html.big .sheet, html.big .h-body { zoom: 1.15; }
-  .seg.tsz { position: static; margin: 0; box-shadow: none; }
+  .seg.tsz { position: relative; margin: 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
   .seg.tsz button { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .home-sub { display: block; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
   .card.ev .card-h b { font-size: 15px; font-weight: 600; }
@@ -797,10 +805,20 @@ function fitTab(mo, first) {
 var PREACH = [['sun', 'Неділя і свята'], ['mz', 'Години молитви'], ['trips', 'Поїздки у села']];
 function isPreach(t) { return t === 'sun' || t === 'mz' || t === 'trips'; }
 /* Гілку не запам'ятовуємо: «Проповідь» завжди відкриває «Неділя і свята»; застосунок відкривається на Головній (рішення Давида 30.11.2026). */
-function pickTab(t) { var was = S.tab; S.tab = t === 'preach' ? 'sun' : t; if (was !== S.tab) S.anim = 'a-fade'; render(); if (was !== S.tab) window.scrollTo(0, 0); } /* нова вкладка — з початку (Apple-аудит №1) */
+function pickTab(t) { var was = S.tab; S.tab = t === 'preach' ? 'sun' : t; S.segFrom = isPreach(was) && isPreach(S.tab) ? preachIdx(was) : null; if (was !== S.tab) S.anim = 'a-fade'; render(); if (was !== S.tab) window.scrollTo(0, 0); } /* нова вкладка — з початку (Apple-аудит №1) */
 function tabLen(mo, t) { if (t === 'home') return 1; return (t === 'mz' ? mo.mz : t === 'trips' ? mo.trips : t === 'sun' ? mo.sermons || [] : t === 'choir' ? mo.choir || [] : mo.events || []).length; }
+/** Плашка-повзунок перемикача: малюється на місці from, slidePill переводить її на to (плавно). */
+function segPill(n, i) { return '<span class="pill" aria-hidden="true" style="--n: ' + n + '; --i: ' + i + '"></span>'; }
+function slidePill(seg, to) {
+  var p = seg && seg.querySelector('.pill');
+  if (!p) return;
+  void p.offsetWidth; /* зафіксувати старе місце, щоб перехід спрацював */
+  p.style.setProperty('--i', to);
+}
+function preachIdx(t) { for (var i = 0; i < PREACH.length; i++) if (PREACH[i][0] === t) return i; return -1; }
 function segHtml() {
-  return '<div class="seg" role="tablist">' + PREACH.map(function (p) {
+  var cur = preachIdx(S.tab), from = S.segFrom != null && S.segFrom >= 0 ? S.segFrom : cur;
+  return '<div class="seg" role="tablist">' + segPill(PREACH.length, from) + PREACH.map(function (p) {
     return '<button role="tab" class="' + (S.tab === p[0] ? 'on' : '') + '" aria-selected="' + (S.tab === p[0]) + '" onclick="pickTab(\'' + p[0] + '\')">' + p[1] + '</button>';
   }).join('') + '</div>';
 }
@@ -905,6 +923,7 @@ function render() {
   document.getElementById('app').innerHTML = h;
   var top = document.querySelector('#app .top');
   if (top) document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px');
+  if (S.segFrom != null) { slidePill(document.querySelector('#app .seg'), preachIdx(S.tab)); S.segFrom = null; }
   centerWeek();
 }
 /** Вибраний тиждень — посередині стрічки чипів (і на старті, і після натискання). */
@@ -1541,8 +1560,9 @@ var H = { open: -1, playing: '' };
 function bigText() { try { return window.localStorage.getItem('ma_big') === '1'; } catch (e) { return false; } }
 function applyBig() { document.documentElement.classList.toggle('big', bigText()); }
 function setBig(on) {
+  H.tszFrom = bigText() ? 1 : 0;
   try { window.localStorage.setItem('ma_big', on ? '1' : '0'); } catch (e) {}
-  applyBig(); renderHelp(); if (S.data) render();
+  applyBig(); renderHelp(); H.tszFrom = null; slidePill(document.querySelector('#helpUi .seg.tsz'), on ? 1 : 0); if (S.data) render();
 }
 function tipKey() { return 'ma_help_tip'; }
 function showTip() {
@@ -1682,7 +1702,7 @@ function renderHelp() {
     '<h2 id="helpTitle">Як користуватися</h2></div><div class="h-body">';
   h += '<div class="h-lead">Подивіться коротке відео або відкрийте потрібну тему.</div>';
   h += vidButton(VIDEOS.app, 'app');
-  h += '<div class="h-sub">Розмір тексту</div><div class="seg tsz" role="radiogroup" aria-label="Розмір тексту">' +
+  h += '<div class="h-sub">Розмір тексту</div><div class="seg tsz" role="radiogroup" aria-label="Розмір тексту">' + segPill(2, H.tszFrom != null ? H.tszFrom : (bigText() ? 1 : 0)) +
     '<button role="radio" aria-checked="' + !bigText() + '" class="' + (bigText() ? '' : 'on') + '" onclick="setBig(false)"><span style="font-size: 15px">Аа</span> Звичайний</button>' +
     '<button role="radio" aria-checked="' + bigText() + '" class="' + (bigText() ? 'on' : '') + '" onclick="setBig(true)"><span style="font-size: 19px">Аа</span> Великий</button></div>';
   h += '<div class="h-sub">Теми</div>';
