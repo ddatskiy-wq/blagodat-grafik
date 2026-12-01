@@ -624,7 +624,8 @@
   <div class="shade" onclick="closeMine()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
     <div class="grip" aria-hidden="true"></div>
-    <h3 id="mineTitle">Мої дати</h3>
+    <div class="sh-head"><h3 id="mineTitle">Мої дати</h3>
+      <button class="sh-x" aria-label="Закрити" onclick="closeMine()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="mlist" id="mineBody"></div>
     <button class="cancel" onclick="closeMine()">Закрити</button>
   </div>
@@ -634,7 +635,8 @@
   <div class="shade" onclick="closeSwap()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
     <div class="grip" aria-hidden="true"></div>
-    <h3 id="swapTitle">Помінятись</h3>
+    <div class="sh-head"><h3 id="swapTitle">Помінятись</h3>
+      <button class="sh-x" aria-label="Закрити" onclick="closeSwap()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="give" id="swapGive"></div>
     <div id="swapBody" style="display: flex; flex-direction: column; gap: 12px"></div>
   </div>
