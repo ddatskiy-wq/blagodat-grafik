@@ -196,8 +196,11 @@
   .day-box.red > .dmain { border-left-color: var(--sun); }
   .day-box.today > .dmain { border-left-width: 3px; }
   .card.g.evt { background: #e7edf7; }
-  .card.g.evt:not(.my) { box-shadow: inset 0 0 0 1.5px rgba(31, 61, 99, .45); }
   .card.g.evt > .card-h { border-bottom-color: rgba(31, 61, 99, .15); }
+  /* Давид 01.12.2026: плитки Головної прямокутні — рівно з лінією дня; темна рамка — лише в сьогоднішнього дня */
+  .day-box .card.g { border-radius: 6px; }
+  .day-box .card.g > .card-h { border-radius: 6px 6px 0 0; }
+  .day-box .card.g > .card-h:last-child { border-radius: 6px; }
   .card.cal .card-h .red { color: var(--sun); }
   /* Вкладки: число всередині картки, ліворуч */
   .card.cal { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0; padding: 0; }
