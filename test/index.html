@@ -1630,7 +1630,7 @@ function swapDemo(req) {
 var ED = { mo: null, ev: null, busy: false, confirmDel: false, msg: '' };
 /* Місця, де бувають заходи (Давид 01.12.2026). Накладка — той самий час у тому самому місці (будівля й поверх). */
 var PLACES = ['ДЦ, 1 поверх', 'ДЦ, 2 поверх', 'Простір тінейджерів'];
-var MZ_PLACE = 'ДЦ, 2 поверх', MZ_LEN = 90, EV_LEN = 120; /* хвилин: молитовне зібрання; захід без часу кінця — 2 год */
+var MZ_PLACE = 'ДЦ, 2 поверх', MZ_LEN = 90, EV_LEN = 120; /* усі зібрання — у ДЦ, 2 поверх; хвилин: зібрання; захід без часу кінця — 2 год (Давид 01.12.2026) */
 var MON_NOM = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 
 function placeKey(p) { return key(p).replace(/[^a-zа-яіїєґ0-9']/g, ''); }
@@ -1656,12 +1656,26 @@ function clashesOf(c) {
     if (o[0] < sp[1] && sp[0] < o[1]) out.ev.push(e);
   });
   if (pk === placeKey(MZ_PLACE)) for (var iso = c.date, n = 0; dayNo(iso) * 1440 < sp[1] && n < 62; iso = isoAdd(iso, 1), n++) {
-    var z = mzDay(iso), st = z && tmin(z.time);
-    if (st == null) continue;
-    st += dayNo(iso) * 1440;
-    if (st < sp[1] && sp[0] < st + MZ_LEN) out.mz.push({ date: iso, time: z.time, title: mzTitle(iso) });
+    gathersAt(iso).forEach(function (g) {
+      var st = dayNo(iso) * 1440 + tmin(g.time);
+      if (st < sp[1] && sp[0] < st + g.len) out.mz.push({ date: iso, time: g.time, title: g.title });
+    });
   }
   return out;
+}
+/**
+ * Зібрання в ДЦ, 2 поверх цього дня (Давид 01.12.2026): години молитви й молитовне зібрання, недільні служіння, середа і свята.
+ * Служіння — з графіка проповідей; якщо його ще немає, то звичайний час (Нд 10:00, 13:30, 18:00; Ср 19:00). Тривалість: служіння в неділю 2 год, решта 1,5 год.
+ */
+function gathersAt(iso) {
+  var out = [], seen = {}, dw = dateOf(iso).getDay(), dn = DOW_FULL[dw], mo = monthOf(iso), z = mzDay(iso);
+  var add = function (time, title, len) { if (tmin(time) != null && !seen[time]) { seen[time] = true; out.push({ time: time, title: title, len: len }); } };
+  if (z && z.time) add(z.time, mzTitle(iso), MZ_LEN);
+  var day = mo && mo.loaded && (mo.sermons || []).filter(function (d) { return d.date === iso; })[0];
+  if (day) day.items.forEach(function (it) { add(svcTime(iso, it), svcTitle(it.svc, dn), dw === 0 ? 120 : MZ_LEN); });
+  else if (dw === 0) ['ранок', 'день', 'вечір'].forEach(function (k) { add(SVC_TIME[k], SVC_NAME[k], 120); });
+  else if (dw === 3) add(SVC_TIME['середа'], SVC_NAME['середа'], MZ_LEN);
+  return out.sort(function (a, b) { return tmin(a.time) - tmin(b.time); });
 }
 function evWhen(e) { return (e.end ? dm(e.date) + '–' + dm(e.end) : '') + (e.time ? (e.end ? ', ' : '') + e.time : e.end ? '' : 'увесь день'); }
 
@@ -1753,8 +1767,7 @@ function renderBusy() {
     var items = allEvents().filter(function (e) {
       return placeKey(e.place) === pk && e.date <= iso && iso <= (e.end || e.date) && !(ED.ev && e.row === ED.ev.row);
     }).map(function (e) { return '<div class="it">' + esc(evWhen(e)) + ' · ' + esc(e.title) + '</div>'; });
-    var z = pk === placeKey(MZ_PLACE) && mzDay(iso);
-    if (z && z.time) items.push('<div class="it mz">' + esc(z.time) + ' · ' + esc(mzTitle(iso)) + '</div>');
+    if (pk === placeKey(MZ_PLACE)) gathersAt(iso).forEach(function (g) { items.push('<div class="it mz">' + esc(g.time) + ' · ' + esc(g.title) + '</div>'); });
     h = '<span class="busy-h">' + DOW_FULL[dateOf(iso).getDay()] + ' ' + dm(iso) + ', ' + esc(edPlace()) + '</span>' +
       (items.length ? items.join('') : '<span class="free">Цього дня тут вільно.</span>');
   }
@@ -1774,7 +1787,7 @@ function renderClash() {
     if (x.ev.length) h += '<div class="clash red" role="alert">На цей час тут уже ' + x.ev.map(function (e) { return '«' + esc(e.title) + '» (' + esc(evWhen(e)) + ')'; }).join(', ') +
       '. Змініть час або місце.</div>';
     if (x.mz.length) h += '<div class="clash yel">У цей час ' + esc(x.mz[0].title) + ' (' + (x.mz.length > 1 || c.end ? dm(x.mz[0].date) + ', ' : '') + esc(x.mz[0].time) + ')' +
-      (x.mz.length > 1 ? ' і ще ' + (x.mz.length - 1) : '') + '. Уточніть, чи ' + (x.mz.length > 1 ? 'їх' : 'її') + ' скасовують.</div>';
+      (x.mz.length > 1 ? ' і ще ' + (x.mz.length - 1) : '') + '. Уточніть, чи ' + (x.mz.length > 1 ? 'ці зібрання' : 'це зібрання') + ' скасовують.</div>';
   }
   el.innerHTML = h;
 }
