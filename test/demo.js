@@ -462,7 +462,7 @@ function demoStart() {
 function demoPanel() {
   var css = document.createElement('style');
   css.textContent =
-    '#dmBtn { position: fixed; right: 8px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 40; border: 2px solid #fff; border-radius: 50%;' +
+    '#dmBtn { position: fixed; right: 8px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 40; border: 2px solid #fff; border-radius: 50%;' +
     ' width: 44px; height: 44px; padding: 0; font-size: 20px; line-height: 1; background: #b4235a; opacity: .9; box-shadow: 0 3px 10px rgba(0,0,0,.25); }' +
     'body:has(#swapUi.open) #dmBtn, body:has(#edUi.open) #dmBtn, body:has(#helpUi.open) #dmBtn { display: none; }' +
     '#dmUi { position: fixed; inset: 0; z-index: 50; display: none; }' +
