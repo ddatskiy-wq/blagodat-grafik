@@ -211,11 +211,14 @@ function buildDb() {
     tripPut: { '2026-12-20': [[5, ME.admin]], '2026-12-27': [[1, ME.brother]] },
     choirPut: { '2026-12-19': [{ svc: 'Субота', choir: DM.choirs[3] }], '2026-12-31': [{ svc: 'Четвер', choir: DM.myChoir }] },
     events: [
-      { date: '2026-12-05', time: '16:00–18:00', title: 'Сестринське зібрання', place: 'ДЦ, 2 поверх', who: 'Сестри церкви' },
+      { date: '2026-12-05', time: '16:00–18:00', title: 'Сестринське зібрання', place: 'ДЦ, 2 поверх', who: 'Сестри церкви', resp: 'Бондар Марія' },
       { date: '2026-12-11', time: '17:00', title: 'Розбір Слова: Послання до филип\'ян', place: 'Молитовний дім', note: 'Веде Мельничук Ігор' },
       { date: '2026-12-14', end: '2026-12-20', title: 'Акція «Різдвяний кошик»', place: 'Фойє молитовного дому', who: 'Усі охочі',
         note: 'Приносьте продукти й речі для самотніх людей. Пакування — у суботу 19.12 о 10:00.' },
-      { date: '2026-12-19', time: '17:00–19:30', title: 'Вечір молоді', place: 'ДЦ, 2 поверх', who: 'Молодь' },
+      { date: '2026-12-18', time: '12:00', title: 'БА «Серце в долонях»', place: 'ДЦ, 2 поверх', who: 'Для людей з особливими потребами',
+        resp: 'Левчук Давид', note: 'Захід у рамках благодійної акції (БА) «Серце в долонях». Спів, гостина і подарунки.' },
+      { date: '2026-12-19', time: '17:00–19:30', title: 'Вечір молоді', place: 'ДЦ, 2 поверх', who: 'Молодь', resp: 'Гордійчук Назар' },
+      { date: '2026-12-20', time: '10:00–12:00', title: 'Різдвяний урок', place: 'ДЦ, 1 поверх', who: 'Діти церкви', resp: 'Шевчук Василь' },
       { date: '2026-12-31', time: '22:00–00:30', title: 'Новорічне зібрання', place: 'Молитовний дім', who: 'Уся церква' }
     ] });
   if (DEMO.day === 'edge') db['2027-01'] = genMonth({ y: 2027, m: 1, seed: 7, noMz: [1],
@@ -301,7 +304,7 @@ function makeWorst(mo) {
       note: 'Приносьте продукти й речі для самотніх людей. Пакування — у суботу 19.12 о 10:00.' },
     { date: '2026-12-20', time: '9:00', title: 'Молитовний сніданок для братів', place: 'Їдальня молитовного дому', who: 'Брати церкви' },
     { date: '2026-12-20', time: '15:00–17:30', title: 'Хрещення: підготовча бесіда для тих, хто бажає прийняти водне хрещення навесні',
-      place: 'ДЦ, 2 поверх, мала зала (вхід з боку парковки)', who: 'Усі, хто подав заяву на хрещення, і їхні наставники' },
+      place: 'ДЦ, 2 поверх, мала зала (вхід з боку парковки)', who: 'Усі, хто подав заяву на хрещення, і їхні наставники', resp: 'Шевчук-Іваненко Святослав Петрович' },
     { date: '2026-12-20', time: '16:00–18:00', title: 'Семінар для вчителів недільної школи та помічників «Як говорити з дітьми про Різдво»',
       place: 'Молитовний дім', who: 'Вчителі недільної школи, помічники та всі, хто хоче долучитися', note: 'Веде ' + W[1] },
     { date: '2026-12-28', end: '2027-01-03', title: 'Різдвяний табір для підлітків «Світло у темряві»', place: 'Табір «Сосновий бір», с. Нова Рафалівка',
@@ -341,8 +344,9 @@ function demoIndex() {
   return Object.keys(DB).sort().map(function (k) { return { key: k, title: DB[k].title }; });
 }
 function demoReply(month) {
-  return { ok: true, me: ME[DEMO.who], admin: DEMO.who === 'admin', today: DM.today, bot: 'https://t.me/blagodat_grafik_bot',
-    current: DM.today.slice(0, 7), index: demoIndex(), months: month && DB[month] ? [personalize(DB[month], DEMO.who)] : [] };
+  return { ok: true, me: ME[DEMO.who], admin: DEMO.who === 'admin', people: DEMO.who === 'admin' ? demoPeople() : undefined,
+    today: DM.today, bot: 'https://t.me/blagodat_grafik_bot',
+    current: DM.today.slice(0, 7), index: demoIndex(), months: month && DB[month] ? [demoLinks(personalize(DB[month], DEMO.who))] : [] };
 }
 function later(ms, f) { setTimeout(f, ms); }
 
@@ -361,9 +365,34 @@ function demoApi(extra, cb) {
   later(wait, function () { cb(demoReply(DEMO.state === 'empty' ? '' : month)); });
 }
 
+/** Контакти для підказок і посилань (у справжньому сервері — «Бот: контакти»). Гордійчука в контактах немає — його ім'я без посилання. */
+function demoPeople() {
+  var all = [].concat(DM.preachers, DM.deacons, DM.presbyters, Object.keys(ME).map(function (k) { return ME[k]; }));
+  return all.filter(function (n, i) { return all.indexOf(n) === i; }).sort(function (a, b) { return a.localeCompare(b, 'uk'); });
+}
+/** Посилання на чат: справжній сервер бере ім'я користувача Telegram, а без нього — телефон. Тут номери вигадані. */
+function demoRespUrl(n) {
+  var i = demoPeople().indexOf(n);
+  return i < 0 ? '' : 'https://t.me/+38067000' + ('000' + (100 + i)).slice(-4);
+}
+function demoLinks(mo) { (mo.events || []).forEach(function (e) { if (e.resp) e.respUrl = demoRespUrl(e.resp); else delete e.respUrl; }); return mo; }
+/** Та сама перевірка накладок, що й на сервері: той самий час у тому самому місці. */
+function demoClash(e, row) {
+  var out = [], pk = placeKey(e.place), sp = evSpan(e.date, e.end, e.time);
+  Object.keys(DB).forEach(function (k) {
+    (DB[k].events || []).forEach(function (x) {
+      if (x.row === row || placeKey(x.place) !== pk) return;
+      var o = evSpan(x.date, x.end, x.time);
+      if (o[0] < sp[1] && sp[0] < o[1]) out.push({ date: x.date, end: x.end || '', time: x.time || '', title: x.title });
+    });
+  });
+  return out;
+}
+
 /** Адмін: додати / змінити / видалити захід (лише в пам'яті сторінки). */
 function demoEvent(req) {
   var e = req.ev, mk = (e.date || '').slice(0, 7), old = null;
+  if (req.op !== 'del' && !req.force) { var cl = demoClash(e, req.row); if (cl.length) return { ok: false, reason: 'clash', clash: cl }; }
   Object.keys(DB).forEach(function (k) { (DB[k].events || []).forEach(function (x) { if (x.row === req.row) old = { k: k, x: x }; }); });
   if (old) DB[old.k].events.splice(DB[old.k].events.indexOf(old.x), 1);
   if (req.op !== 'del') {
