@@ -54,18 +54,22 @@
   a { color: var(--navy); }
   .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--vh); }
   .top {
-    position: sticky; top: 0; z-index: 5; padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 12px; background: var(--hdr);
+    position: sticky; top: 0; z-index: 5; padding: 6px 12px; display: flex; flex-direction: column; gap: 12px; background: var(--hdr); /* нижча шапка (Давид 01.12.2026) */
   }
   .month { display: flex; align-items: center; justify-content: space-between; }
   .month h1 {
-    margin: 0; text-wrap: balance; font-family: var(--serif); font-size: 23px; font-weight: 700; text-align: center; flex: 1; color: #fff;
+    margin: 0; text-wrap: balance; font-family: var(--serif); font-size: 20px; font-weight: 700; text-align: center; flex: 1; color: #fff;
   }
-  .month h1 .h1-sub { display: block; margin-top: 1px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: rgba(255,255,255,.78); }
-  .hb-sp { display: none; width: 52px; flex-shrink: 0; } /* ширина «?» (44) + відступ (8) */
+  .month h1 .h1-sub { display: inline; margin-left: 6px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: rgba(255,255,255,.78); }
+  .month h1 .h1-sub::before { content: '· '; }
+  .hb-sp { display: none; width: 44px; flex-shrink: 0; } /* ширина «?» (36) + відступ (8) */
+  /* Кнопки шапки — 36 px на вигляд, але зона дотику 44 px (псевдоелемент) */
+  .nav, .help-btn { position: relative; }
+  .nav::after, .help-btn::after { content: ''; position: absolute; inset: -4px; }
   .month.home .hb-sp { display: block; } /* Головна: без стрілок, «Цей тиждень» точно по центру (Давид 01.12.2026) */
   .month.home .nav { display: none; }
   .nav {
-    width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--hdr-2); border-radius: var(--r-p);
+    width: 36px; height: 36px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--hdr-2); border-radius: var(--r-p);
   }
   .nav:disabled { cursor: default; opacity: .4; }
   .body { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
@@ -142,16 +146,16 @@
   .bnav {
     position: fixed; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 auto;
     -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(160, 176, 196, .55);
-    left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); border-radius: var(--r-p); border: 0; padding: 6px; background: rgba(255,255,255,.92);
+    left: 12px; right: 12px; bottom: max(6px, calc(var(--safe-b) - 14px)); border-radius: var(--r-p); border: 0; padding: 4px; background: rgba(255,255,255,.92); /* ближче до низу (Давид 01.12.2026) */
     box-shadow: 0 4px 18px rgba(0,0,0,.08); max-width: 536px;
   }
   .bnav button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; border: 0; background: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: none;
     font-size: 13px; font-weight: 600; color: var(--ink); border-radius: var(--r-p);
   }
   .bnav button.on { font-weight: 700; background: var(--blue-soft); color: var(--hdr); } /* Давид 01.12.2026: колір шапки, світла плашка */
   .bnav button.on svg { stroke: var(--hdr); }
-  .body.withnav { padding-bottom: calc(96px + var(--safe-b)); }
+  .body.withnav { padding-bottom: calc(72px + max(6px, calc(var(--safe-b) - 14px))); }
   .card.ev { padding: 12px 14px 14px; gap: 6px; }
   .badge.gold { background: var(--blue); color: #fff; }
   .card.ev.next .badge.gold { color: #fff; background: var(--blue); }
@@ -289,18 +293,18 @@
   .fld textarea { min-height: 80px; resize: vertical; }
   .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .seg {
-    display: flex; gap: 4px; border-radius: var(--r-m); padding: 4px; margin: 0 0 12px; position: sticky; top: calc(var(--top-h, 70px) + 6px); z-index: 4;
+    display: flex; gap: 4px; border-radius: var(--r-m); padding: 3px; margin: 0 0 10px; position: sticky; top: calc(var(--top-h, 48px) + 6px); z-index: 4;
     background: #fff; box-shadow: 0 0 0 6px var(--bg), 0 1px 3px rgba(0,0,0,.06);
   }
   .seg button {
-    position: relative; z-index: 1; flex: 1; min-height: 52px; border: 0; border-radius: 8px; background: none; font-size: 15px; font-weight: 700;
-    line-height: 1.15; padding: 4px 4px; color: var(--ink); transition: color .2s ease-out, transform .12s ease-out;
+    position: relative; z-index: 1; flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: none; font-size: 15px; font-weight: 700;
+    line-height: 1.15; padding: 3px 4px; color: var(--ink); transition: color .2s ease-out, transform .12s ease-out;
   }
   .seg button.on { color: #fff; }
   /* Повзунок (Давид 01.12.2026, варіант А): темно-синя плашка під вибраною кнопкою плавно переїжджає до натиснутої.
      --n — кількість кнопок, --i — номер вибраної; зсув — лише transform. */
   .seg .pill {
-    position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));
+    position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px - (var(--n) - 1) * 4px) / var(--n));
     border-radius: 8px; background: var(--hdr); box-shadow: 0 2px 6px rgba(31, 61, 99, .35); pointer-events: none;
     transform: translateX(calc(var(--i) * (100% + 4px))); transition: transform .32s cubic-bezier(.3, .8, .25, 1);
   }
@@ -414,7 +418,7 @@
   .btn.ghost { font-weight: 700; background: #fff; border: 1.5px solid var(--blue); color: var(--blue); }
   .sw-hint { font-size: 15px; color: var(--muted); text-align: center; }
   .help-btn {
-    width: 44px; height: 44px; border-radius: var(--r-p); font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: var(--r-p); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
     margin-left: 8px; flex-shrink: 0; padding: 0; background: transparent; border: 2px solid var(--gold); color: var(--gold);
   }
   .help-link {
@@ -565,6 +569,9 @@
     .top { padding-left: 12px; padding-right: 12px; }
     .day-box { grid-template-columns: 30px minmax(0, 1fr); gap: 0 6px; }
     html:not(.big) .month h1 { font-size: 19px; white-space: nowrap; }
+    .month.home h1 { white-space: normal; }
+    .month h1 .h1-sub { display: block; margin: 0; font-size: 13px; }
+    .month h1 .h1-sub::before { content: none; }
   }
   /* break-ui №8: великий текст на вузькому екрані — ✏️ лишається справа від дати, час заходу переходить на другий рядок */
   @media (max-width: 400px) {
@@ -1745,7 +1752,7 @@ function openEv(i, src) {
   ED = { mo: (ev0 && monthOf(ev0.date)) || mo, ev: ev0, busy: false, confirmDel: false, confirmClash: false, msg: '',
     date: date, cal: (date || (S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key)).slice(0, 7),
     place: known || '', other: !!(e.place && !known), multi: !!e.end,
-    tCustom: !!(t1 && T_START.indexOf(t1) < 0 || t2 && T_DUR.indexOf(dur) < 0), rOther: !!(e.resp && (S.data.people || []).indexOf(e.resp) < 0) };
+    tCustom: !!(t1 && T_START.indexOf(t1) < 0 || t2 && T_DUR.indexOf(dur) < 0), rOther: false, mAdd: false };
   document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : src ? 'Новий захід (копія)' : 'Новий захід';
   var f = function (id, label, type, val, extra) {
     return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
@@ -1753,9 +1760,8 @@ function openEv(i, src) {
   var live = ' oninput="edTimeChanged()" onchange="edTimeChanged()"';
   document.getElementById('edBody').innerHTML =
     f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання" enterkeyhint="next"') +
-    '<label class="fld">Служіння<select id="edMin"><option value="">Не вказано</option>' + MINS.map(function (m) {
-      return '<option' + (e.min === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
-      (e.min && MINS.indexOf(e.min) < 0 ? '<option selected>' + esc(e.min) + '</option>' : '') + '</select></label>' +
+    '<div class="fld grp"><label for="edMinSel">Служіння</label><select id="edMinSel" onchange="pickMin(this.value)"></select>' +
+      '<input id="edMin" type="text" value="' + esc(e.min || '') + '" placeholder="Назва служіння" aria-label="Нове служіння" style="display: none"></div>' +
     '<div class="fld grp" role="group" aria-label="Де">Де<div class="pl-chips" id="edPl"></div>' +
       '<input id="edPlace" type="text" value="' + esc(ED.other ? e.place : '') + '" placeholder="Назва місця" aria-label="Інше місце" oninput="edLive(); edChanged()"' +
       ' style="margin-top: 4px' + (ED.other ? '' : '; display: none') + '"></div>' +
@@ -1773,14 +1779,39 @@ function openEv(i, src) {
     f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви" enterkeyhint="next"') +
     '<div class="fld grp">Відповідальний<div class="pl-chips" id="edRecent"></div>' +
       '<select id="edRespSel" aria-label="Відповідальний" onchange="pickRespSel(this.value)"></select>' +
-      '<input id="edResp" type="text" value="' + esc(e.resp || '') + '" placeholder="Прізвище та ім\'я" autocomplete="off" aria-label="Інший відповідальний"' +
+      '<input id="edResp" type="text" value="' + esc(e.resp || '') + '" placeholder="Прізвище та ім\'я" autocomplete="off" aria-label="Новий відповідальний"' +
       ' oninput="renderResp()"' + (ED.rOther ? '' : ' style="display: none"') + '></div>' +
     '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
     '<div id="edAct"></div><div id="edAct2" style="display: flex; flex-direction: column; gap: 10px"></div>';
   document.getElementById('edUi').className = 'open';
   document.querySelector('#edUi .sheet').scrollTop = 0;
   sheetOn(closeEv);
-  renderPlaces(); renderTimes(); renderResp(); edLive(); renderEvAct();
+  renderPlaces(); renderTimes(); renderMin(); renderResp(); edLive(); renderEvAct();
+}
+/* Списки доповнюються тим, що вже є в заходах: нове служіння чи людина, додані раз, далі є в списку (Давид 01.12.2026) */
+var ADD = '\u0001';
+function knownMins() {
+  var out = MINS.slice();
+  allEvents().forEach(function (e) { if (e.min && out.indexOf(e.min) < 0) out.push(e.min); });
+  return out;
+}
+function knownPeople() {
+  var out = (S.data.people || []).slice();
+  allEvents().forEach(function (e) { if (e.resp && out.indexOf(e.resp) < 0) out.push(e.resp); });
+  return out.sort(function (a, b) { return a.localeCompare(b, 'uk'); });
+}
+function renderMin() {
+  var cur = clean(document.getElementById('edMin').value), list = knownMins(), adding = ED.mAdd;
+  document.getElementById('edMinSel').innerHTML = '<option value=""' + (!cur && !adding ? ' selected' : '') + '>Не вказано</option>' +
+    list.map(function (m) { return '<option' + (!adding && m === cur ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+    '<option value="' + ADD + '"' + (adding ? ' selected' : '') + '>+ Додати служіння…</option>';
+}
+function pickMin(v) {
+  var inp = document.getElementById('edMin');
+  ED.mAdd = v === ADD;
+  inp.style.display = ED.mAdd ? '' : 'none';
+  if (ED.mAdd) { inp.value = ''; inp.focus(); } else inp.value = v;
+  renderMin();
 }
 /** Початок і тривалість кнопками; «Інший…» / «Інша…» — звичайні поля часу. */
 function renderTimes() {
@@ -1812,7 +1843,7 @@ function toggleMulti() {
 }
 /** Відповідальний (№10 + список Давида): останні 3 — кнопками, усі контакти — у списку, «Інший…» — ввести вручну. */
 function renderResp() {
-  var cur = clean(document.getElementById('edResp').value), ppl = S.data.people || [];
+  var cur = clean(document.getElementById('edResp').value), ppl = knownPeople();
   var recent = lsGet('ma_ev_resp', []).filter(function (n) { return n; }).slice(0, 3);
   document.getElementById('edRecent').innerHTML = recent.map(function (n) {
     return '<button type="button" class="' + (n === cur ? 'on' : '') + '" aria-pressed="' + (n === cur) + '" onclick="pickRespSel(this.textContent)">' + esc(n) + '</button>';
@@ -1821,7 +1852,7 @@ function renderResp() {
   var sel = ED.rOther ? '\u0001' : cur;
   document.getElementById('edRespSel').innerHTML = '<option value=""' + (!sel ? ' selected' : '') + '>Не вказано</option>' +
     ppl.map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') +
-    '<option value="\u0001"' + (ED.rOther ? ' selected' : '') + '>Інший…</option>';
+    '<option value="\u0001"' + (ED.rOther ? ' selected' : '') + '>+ Додати відповідального…</option>';
 }
 function pickRespSel(v) {
   var inp = document.getElementById('edResp');
