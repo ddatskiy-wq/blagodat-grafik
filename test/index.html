@@ -309,14 +309,28 @@
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: var(--r-m); padding: 12px 14px; font-size: 15px; line-height: 1.45; }
   .sw-msg.warn { background: #fdf6e3; }
   /* Заходи (Давид 01.12.2026): назва в один рядок — час і мітки окремим рядком над нею; відповідальний з посиланням на Telegram */
-  .card-h.one { align-items: center; }
-  .one-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .one-m { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
-  .one-m:empty { display: none; }
-  .one-m em { font-style: normal; }
-  .one-m .badge { margin-left: 0; }
-  .card.g .card-h.one b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; }
-  .card.g .card-h.one b.full { white-space: normal; text-wrap: balance; }
+  .card.oc { position: relative; gap: 0; padding: 10px 14px 10px; }
+  .card.oc > .card-h.one { margin: -10px -14px 6px; padding: 10px 14px 8px; align-items: center; justify-content: flex-start; gap: 8px; }
+  .card.oc.has-ed > .card-h.one { padding-right: 44px; }
+  .card.g .card-h.one b { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .card.g .card-h.one b em { margin-right: 0; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .card-h.one .one-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .card.g .card-h.one b.full { white-space: normal; }
+  .card.g .card-h.one b.full .one-n { overflow: visible; text-wrap: balance; }
+  .card.oc > .card-h.one { flex-wrap: wrap; row-gap: 6px; }
+  .one-x { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; } /* мітка й «найближчий» — під рядком, щоб не стискати назву */
+  .card-h.one .one-x .badge { margin-left: 0; background: var(--blue); color: #fff; }
+  .card-h.one .one-x .tag { background: var(--card); }
+  .card.oc .row { min-height: 0; padding: 3px 0; gap: 10px; }
+  .card.oc .row .name { line-height: 1.25; }
+  .card.oc .ico { width: 20px; height: 20px; }
+  .card.oc .ev-n { margin-top: 4px; line-height: 1.4; }
+  .ed-mini {
+    position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; padding: 0; color: var(--hdr);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ed-mini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-135deg); }
+  .ed-mini:active { background: rgba(31, 61, 99, .08); border-radius: var(--r-m); }
   .resp { color: var(--hdr); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .resp svg { width: 16px; height: 16px; vertical-align: -2px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; }
   /* Форма заходу: місце — кнопками, дата — календарем із зайнятими днями, накладки — під часом */
@@ -1347,12 +1361,13 @@ var G_ICON = { /* значки Tabler (MIT), вибір Давида 30.11.2026 
   wh: '<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>'
 };
 var G_LABEL = { dt: 'Дати', pr: 'Проповідь', ch: 'Хор', gr: 'Співочі гурти', ld: 'Веде', pl: 'Де', wh: 'Для кого', rs: 'Відповідальний' };
+var PEN_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
 var TG_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l-4 4l6 6l4 -16l-18 7l4 2l2 6l3 -4"/></svg>';
 /** Відповідальний: ім'я — посилання на чат у Telegram (сервер дає respUrl з «Бот: контакти»). */
 function respHtml(e) {
   var n = esc(e.resp);
-  return (e.respUrl ? '<a class="resp" href="' + esc(e.respUrl) + '" target="_blank" rel="noopener" onclick="return openTg(this.href)">' + n + TG_ICO + '</a>' : n) +
-    ' <span class="ld-note">відповідальний</span>'; /* як «веде» в середу: ім'я першим, щоб не рвалося */
+  /* Давид 01.12.2026: лише прізвище й ім'я — без слова «відповідальний», щоб картка була щільнішою (значок має підпис для читалок екрана) */
+  return e.respUrl ? '<a class="resp" href="' + esc(e.respUrl) + '" target="_blank" rel="noopener" onclick="return openTg(this.href)">' + n + TG_ICO + '</a>' : n;
 }
 function openTg(url) {
   if (TG && TG.openTelegramLink && /^https:\/\/t\.me\//.test(url)) { try { TG.openTelegramLink(url); return false; } catch (e) {} }
@@ -1413,9 +1428,11 @@ function gCard(g, iso, extra) {
   var t = gTag(g, iso);
   var tagHtml = t.tag && key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
   if (extra && extra.one) { /* вкладка «Заходи»: назва завжди в один рядок; час, мітка й «найближчий» — рядком над нею */
-    var meta = (g.time ? '<em>' + esc(g.time) + '</em>' : '') + (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '');
-    return '<div class="card g t-' + t.cls + ' evt' + (my ? ' my' : '') + '"><div class="card-h one"><div class="one-t"><span class="one-m">' + meta + '</span>' +
-      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')">' + esc(t.title) + '</b></div>' /* обрізану назву видно повністю після дотику */ + (extra.head || '') + '</div>' + (extra.rows || '') + rows + '</div>';
+    /* Давид 01.12.2026: час і назва в одному рядку («12:00 БА «Серце в долонях»»), щільніше, усе по лівому краю; олівець — у кутку */
+    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (my ? ' my' : '') + '"><div class="card-h one">' +
+      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')">' + /* обрізану назву видно повністю після дотику */
+      (g.time ? '<em>' + esc(g.time) + '</em>' : '') + '<span class="one-n">' + esc(t.title) + '</span></b>' +
+      (t.tag !== 'Захід' && tagHtml || extra.inB ? '<div class="one-x">' + (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '') + '</div>' : '') + '</div>' + (extra.head || '') + (extra.rows || '') + rows + '</div>';
   }
   return '<div class="card g t-' + t.cls + (g.kind === 'ev' ? ' evt' : '') + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>&#8203;' : '') + /* &#8203; — назва може перейти на новий рядок після часу */
     (t.first ? tagHtml : '') + esc(t.title) + (extra && extra.inB || '') + '</b>' + (t.first ? '' : tagHtml) + (extra && extra.head || '') + '</div>' + (extra && extra.rows || '') + rows + '</div>';
@@ -1478,7 +1495,7 @@ function eventsHtml(mo) {
     var card = gCard({ kind: 'ev', time: e.time || '', title: e.title, ev: e }, e.date, {
       one: true,
       inB: !now && e === next ? '<span class="badge">найближчий</span>' : '',
-      head: S.data.admin && e.row ? '<button class="ed-btn" aria-label="Змінити захід" onclick="openEv(' + ei + ')">✏️</button>' : '',
+      head: S.data.admin && e.row ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + ei + ')">' + PEN_ICO + '</button>' : '',
       rows: '<span class="sr">' + esc(when) + '</span>' + (till ? gRow('dt', esc(DOW[dateOf(e.date).getDay()] + ' ' + dm(e.date) + ' – ' + till.replace(/^до /, '')), false) : '')
     });
     card = card.replace('<span class="tag ev">Захід</span>', ''); /* у вкладці «Заходи» мітка «Захід» зайва */
