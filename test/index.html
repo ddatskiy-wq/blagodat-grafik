@@ -257,7 +257,10 @@
   .sheet .give { font-size: 15px; color: var(--muted); }
   .steps { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
   .cancel { align-self: center; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--navy); padding: 10px; min-height: 44px; }
-  #edUi .sheet { bottom: var(--kb, 0px); max-height: calc(var(--vvh, var(--vh)) * .92); }
+  #edUi .sheet { max-height: calc(var(--vvh, var(--vh)) * .92); }
+  /* Клавіатура відкрита (Давид 01.12.2026: «екран поліз догори»): шторка стоїть від верху видимої частини екрана
+     (--vvt — на скільки iPhone зсунув сторінку), висотою рівно до клавіатури; прокручується лише вона сама. */
+  html.kb #edUi .sheet { top: calc(var(--vvt, 0px) + 8px); bottom: auto; max-height: calc(var(--vvh) - 16px); border-radius: 24px; }
   .sw-cap { font-size: 15px; font-weight: 700; color: var(--muted); }
   .sw-list { display: flex; flex-direction: column; gap: 8px; }
   .cand {
@@ -280,7 +283,7 @@
   .fld input, .fld textarea {
     font: inherit; font-size: 17px; font-weight: 400; color: var(--ink); border: 2px solid var(--line); border-radius: var(--r-m); padding: 10px 12px;
     min-height: 48px; background: #fff; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: block; -webkit-appearance: none;
-    appearance: none; text-align: left;
+    appearance: none; text-align: left; caret-color: var(--hdr);
   }
   .fld input::-webkit-date-and-time-value { text-align: left; }
   .fld textarea { min-height: 80px; resize: vertical; }
@@ -623,16 +626,27 @@ function kbSetup() {
   var vv = window.visualViewport, r = document.documentElement.style;
   if (vv) {
     var fit = function () {
-      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      r.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); /* дрібні зміни (панель браузера) — не клавіатура */
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height));
+      /* клавіатура: видима частина помітно менша за вікно, або поле вводу в фокусі й Telegram стиснув вікно */
+      var open = kb > 80 || (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && vv.height < (S.vh0 || vv.height) - 80);
+      document.documentElement.classList.toggle('kb', !!open);
+      r.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
       r.setProperty('--vvh', Math.round(vv.height) + 'px');
     };
+    S.vh0 = vv.height;
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+    document.addEventListener('focusin', function () { setTimeout(fit, 50); });
+    document.addEventListener('focusout', function () { setTimeout(fit, 100); });
   }
+  /* Поле, на яке натиснули, — у середину шторки. Прокручуємо лише шторку: scrollIntoView зсував усю сторінку вгору. */
   document.getElementById('edBody').addEventListener('focusin', function (e) {
     var t = e.target;
     if (!/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 300);
+    setTimeout(function () {
+      var sh = t.closest('.sheet'); if (!sh) return;
+      var tr = t.getBoundingClientRect(), sr = sh.getBoundingClientRect();
+      sh.scrollTo({ top: sh.scrollTop + (tr.top - sr.top) - (sh.clientHeight - tr.height) / 2, behavior: 'smooth' });
+    }, 350);
   });
 }
 
