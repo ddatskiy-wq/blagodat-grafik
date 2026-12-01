@@ -7,6 +7,7 @@
 <style>
   /*
    * Стилі «Графіка» — один шар (зведено 30.11.2026): кожен селектор один раз, однакові @media — одним блоком у кінці.
+   * Шапка (Давид 01.12.2026): темно-синя --hdr, як у робочому, з написом «Благодать•графіки» над назвою; плитка «Ваші дати» — знову золота.
    * Гама (рішення Давида): білі плитки на #f2f3f7; лише 3 кольори — синій --blue (вибране), червоний --sun (неділі й свята),
    * золотий --gold (моє). Будні дати — одним кольором --wkd. Сторінка завжди світла (color-scheme: light).
    * Читабельність для літніх: імена 17 px, підказки 14 px, кнопки не менше 44 px, сірий --muted з контрастом ~6:1;
@@ -22,6 +23,7 @@
     --muted: #59616f; --line: #e3e6ec; --hair: #eceef3; --gold: #e0b443; --gold-bg: #fff; --gold-ink: #7a5a12; --gold-fill: #f8ecc6;
     --c-pray: #1c2230; --c-pray-bg: #fff; --c-svc: #1c2230; --c-svc-bg: #fff; --c-word: #1c2230; --c-word-bg: #fff; --c-ev: #1c2230; --c-ev-bg: #fff;
     --day-bg: transparent; --wkd: #1c2230; --sun: #c22745;
+    --hdr: #1f3d63; --hdr-2: #2b5583; --hdr-3: #163050;
   }
   html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
   button, a, [role="tab"] { touch-action: manipulation; }
@@ -33,7 +35,7 @@
   .topic > button:active { transform: none; background: var(--bg); }
   .bnav button:not(.on):active { background: var(--bg); }
   .chip:not(.on):active { background: var(--bg); }
-  .nav:active:not(:disabled), .h-back:active { background: var(--navy-3); }
+  .nav:active:not(:disabled), .h-back:active { background: var(--hdr-3); }
   .swap:active { background: var(--blue-soft); }
   * { box-sizing: border-box; }
   html, body {
@@ -44,25 +46,27 @@
   a { color: var(--navy); }
   .wrap { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--vh); }
   .top {
-    position: sticky; top: 0; z-index: 5; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px;
-    background: rgba(242, 243, 247, .92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 5; padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 12px; background: var(--hdr);
   }
   .month { display: flex; align-items: center; justify-content: space-between; }
   .month h1 {
-    margin: 0; text-wrap: balance; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-align: center; flex: 1; color: var(--ink);
+    margin: 0; text-wrap: balance; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-align: center; flex: 1; color: #fff;
   }
-  .month h1 .h1-sub { display: block; margin-top: 1px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .month h1 .h1-sub { display: block; margin-top: 1px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.78); }
+  .month h1 .brand {
+    display: block; margin-bottom: 2px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.78); white-space: nowrap;
+  }
+  .month h1 .brand i { font-style: normal; color: var(--gold); padding: 0 3px; }
   .nav {
-    width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 22px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--hdr-2); border-radius: 22px;
   }
   .nav:disabled { cursor: default; opacity: .4; }
   .body { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
   .mine-card {
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #fff; border: 0; border-left: 4px solid var(--gold);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #fbf1d6; border: 2px solid var(--gold);
     border-radius: 20px;
   }
-  .mine-card .cap { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .mine-card .cap { font-size: 15px; font-weight: 800; color: var(--gold-ink); }
   .mine-item { font-size: 16px; font-weight: 600; line-height: 1.35; }
   .mine-item .sub { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
   .mine-item.past { color: var(--muted); font-weight: 500; }
@@ -258,7 +262,7 @@
   .sw-hint { font-size: 14px; color: var(--muted); text-align: center; }
   .help-btn {
     width: 44px; height: 44px; border-radius: 22px; font-size: 21px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    margin-left: 8px; flex-shrink: 0; padding: 0; background: #fff; border: 0; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    margin-left: 8px; flex-shrink: 0; padding: 0; background: transparent; border: 2px solid var(--gold); color: var(--gold);
   }
   .help-link {
     background: none; border: 0; font-size: 14px; font-weight: 700; padding: 10px; min-height: 44px; text-decoration: underline; color: var(--blue);
@@ -277,13 +281,12 @@
   #helpUi.open { display: block; animation: helpIn .28s cubic-bezier(.2, .8, .2, 1); }
   @keyframes helpIn {from { transform: translateX(100%); } to { transform: none; }}
   .h-top {
-    position: sticky; top: 0; z-index: 2; padding: 10px 12px; display: flex; align-items: center; gap: 8px; background: rgba(242, 243, 247, .92);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 2; padding: 10px 12px; display: flex; align-items: center; gap: 8px; background: var(--hdr);
   }
-  .h-top h2 { margin: 0; flex: 1; font-size: 20px; font-weight: 800; color: var(--ink); }
+  .h-top h2 { margin: 0; flex: 1; font-size: 20px; font-weight: 800; color: #fff; }
   .h-back {
     min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center;
-    gap: 4px; background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    gap: 4px; background: var(--hdr-2); color: #fff;
   }
   .h-body { max-width: 560px; margin: 0 auto; padding: 14px 14px calc(28px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px; }
   .h-lead { text-wrap: pretty; font-size: 15px; color: var(--muted); line-height: 1.45; padding: 0 4px; }
@@ -366,24 +369,21 @@
     .st, .demo, .tip { animation: none; opacity: 1; }
     .ring { display: none; }
   }
-  .nav svg path { stroke: var(--blue); }
-  .nav:active:not(:disabled) { background: var(--blue-soft); }
+  .nav svg path { stroke: #fff; }
   .card.g[class*=" t-"] > .card-h { border-bottom: 1px solid var(--hair); }
   .card-h > span, .card[class*=" t-"] > .card-h > span { background: #f0f1f5; color: var(--muted); font-weight: 600; }
   .card .row + .row { box-shadow: none; border-top: 1px solid var(--hair); border-radius: 0; }
   .row.me + .row { box-shadow: none; }
-  .h-back svg path, .h-back svg polyline { stroke: var(--blue); }
+  .h-back svg path, .h-back svg polyline { stroke: #fff; }
   @media (prefers-contrast: more) {
     :root { --muted: #2c3a4c; --line: #6f8096; }
     .card, .empty-box, .seg, .mine-card, .today-box, .cand, .sw-msg { outline: 1.5px solid #6f8096; outline-offset: -1.5px; }
     .chip { border-color: #5a6b80; }
     .tag, .card-h > span { box-shadow: inset 0 0 0 1px #6f8096; }
     .bnav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border-top-color: #5a6b80; outline: 1.5px solid #6f8096; }
-    .bnav, .top, .h-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @media (prefers-reduced-transparency: reduce) {
     .bnav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .bnav, .top, .h-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   .today-box .card:not(.my) { box-shadow: 0 0 0 2px var(--blue); }
   .call {
@@ -499,7 +499,7 @@ function tgSetup() {
   try { TG.ready(); } catch (e) {}
   try { TG.expand(); } catch (e) {}
   /* Кольори Telegram під світлу гаму (mobile-native, пункти 1–3) */
-  try { TG.setHeaderColor('#f2f3f7'); } catch (e) {}
+  try { TG.setHeaderColor('#1f3d63'); } catch (e) {}
   try { TG.setBackgroundColor('#f2f3f7'); } catch (e) {}
   try { TG.setBottomBarColor && TG.setBottomBarColor('#f2f3f7'); } catch (e) {}
   try { TG.disableVerticalSwipes && TG.disableVerticalSwipes(); } catch (e) {}
@@ -878,7 +878,7 @@ function render() {
   h += '<div class="top"><div class="month">' +
     '<button class="nav" aria-label="Попередній місяць" onclick="pickMonth(' + (S.m - 1) + ')"' + (S.m === 0 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-    '<h1>' + (S.tab === 'home' ? 'Цей тиждень<span class="h1-sub">' + esc(homeLabel()) + '</span>' : esc(mo.title)) + '</h1>' + /* Apple-аудит №6 */
+    '<h1><span class="brand">Благодать<i aria-hidden="true">•</i>графіки</span>' + (S.tab === 'home' ? 'Цей тиждень<span class="h1-sub">' + esc(homeLabel()) + '</span>' : esc(mo.title)) + '</h1>' + /* Apple-аудит №6 */
     '<button class="nav" aria-label="Наступний місяць" onclick="pickMonth(' + (S.m + 1) + ')"' + (S.m === ms.length - 1 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3 L13 9 L7 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<button class="help-btn" aria-label="Як користуватися" onclick="openHelp()">?</button>' +
