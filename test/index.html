@@ -312,14 +312,14 @@
   .card.oc { position: relative; gap: 0; padding: 10px 14px 10px; }
   .card.oc > .card-h.one { margin: -10px -14px 6px; padding: 10px 14px 8px; align-items: center; justify-content: flex-start; gap: 8px; }
   .card.oc.has-ed > .card-h.one { padding-right: 44px; }
-  .card.g .card-h.one b { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-  .card.g .card-h.one b em { margin-right: 0; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .card.g .card-h.one b { min-width: 0; display: flex; white-space: nowrap; }
   .card-h.one .one-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .card.g .card-h.one b.full { white-space: normal; }
   .card.g .card-h.one b.full .one-n { overflow: visible; text-wrap: balance; }
-  .card.oc > .card-h.one { flex-wrap: wrap; row-gap: 6px; }
-  .one-x { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; } /* мітка й «найближчий» — під рядком, щоб не стискати назву */
-  .card-h.one .one-x .badge { margin-left: 0; background: var(--blue); color: #fff; }
+  .card.oc > .card-h.one { flex-direction: column; align-items: stretch; gap: 2px; }
+  .one-x { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
+  .one-x em { font-style: normal; }
+  .card-h.one .one-x .badge { margin-left: 0; padding: 1px 7px; font-size: 13px; background: var(--blue); color: #fff; }
   .card-h.one .one-x .tag { background: var(--card); }
   .card.oc .row { min-height: 0; padding: 3px 0; gap: 10px; }
   .card.oc .row .name { line-height: 1.25; }
@@ -329,7 +329,7 @@
     position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; padding: 0; color: var(--hdr);
     display: flex; align-items: center; justify-content: center;
   }
-  .ed-mini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-135deg); }
+  .ed-mini svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* навскіс, як звичайний олівець (Давид 12:33) */
   .ed-mini:active { background: rgba(31, 61, 99, .08); border-radius: var(--r-m); }
   .resp { color: var(--hdr); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .resp svg { width: 16px; height: 16px; vertical-align: -2px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -1429,10 +1429,12 @@ function gCard(g, iso, extra) {
   var tagHtml = t.tag && key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
   if (extra && extra.one) { /* вкладка «Заходи»: назва завжди в один рядок; час, мітка й «найближчий» — рядком над нею */
     /* Давид 01.12.2026: час і назва в одному рядку («12:00 БА «Серце в долонях»»), щільніше, усе по лівому краю; олівець — у кутку */
+    /* Давид 01.12.2026 12:33: перший рядок — час (і «найближчий»), під ним — назва в один рядок */
+    var meta = (g.time ? '<em>' + esc(g.time) + '</em>' : '') + (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '');
     return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (my ? ' my' : '') + '"><div class="card-h one">' +
-      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')">' + /* обрізану назву видно повністю після дотику */
-      (g.time ? '<em>' + esc(g.time) + '</em>' : '') + '<span class="one-n">' + esc(t.title) + '</span></b>' +
-      (t.tag !== 'Захід' && tagHtml || extra.inB ? '<div class="one-x">' + (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '') + '</div>' : '') + '</div>' + (extra.head || '') + (extra.rows || '') + rows + '</div>';
+      (meta ? '<div class="one-x">' + meta + '</div>' : '') +
+      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')"><span class="one-n">' + esc(t.title) + '</span></b>' + /* дотик — назва повністю */
+      '</div>' + (extra.head || '') + (extra.rows || '') + rows + '</div>';
   }
   return '<div class="card g t-' + t.cls + (g.kind === 'ev' ? ' evt' : '') + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>&#8203;' : '') + /* &#8203; — назва може перейти на новий рядок після часу */
     (t.first ? tagHtml : '') + esc(t.title) + (extra && extra.inB || '') + '</b>' + (t.first ? '' : tagHtml) + (extra && extra.head || '') + '</div>' + (extra && extra.rows || '') + rows + '</div>';
@@ -1477,7 +1479,8 @@ function homeHtml() {
 function eventsHtml(mo) {
   /* Захід, що почався в попередньому місяці й триває в цьому, — теж тут (break-ui №4). S.evList — для ✏️. */
   var a = mo.key + '-01', z = mo.key + '-31';
-  var ev = S.evList = allEvents().filter(function (e) { return e.date <= z && (e.end || e.date) >= a; })
+  /* «Розбір Слова» — служіння, а не захід (Давид 01.12.2026): у «Заходах» його немає, на Головній лишається */
+  var ev = S.evList = allEvents().filter(function (e) { return e.date <= z && (e.end || e.date) >= a && !/^\s*розбір\s+слова/i.test(e.title); })
     .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }), adm = S.data.admin ? '<button class="adm" onclick="openEv(-1)">+ Додати захід</button>' : '';
   if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
   var today = S.data.today, h = adm, next = null;
@@ -1494,7 +1497,7 @@ function eventsHtml(mo) {
     }
     var card = gCard({ kind: 'ev', time: e.time || '', title: e.title, ev: e }, e.date, {
       one: true,
-      inB: !now && e === next ? '<span class="badge">найближчий</span>' : '',
+      inB: !now && e === next ? '<span class="badge">незабаром</span>' : '', /* Давид 01.12.2026: «незабаром», поруч із часом */
       head: S.data.admin && e.row ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + ei + ')">' + PEN_ICO + '</button>' : '',
       rows: '<span class="sr">' + esc(when) + '</span>' + (till ? gRow('dt', esc(DOW[dateOf(e.date).getDay()] + ' ' + dm(e.date) + ' – ' + till.replace(/^до /, '')), false) : '')
     });
