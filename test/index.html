@@ -446,6 +446,7 @@
   .call svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .mine-item .sub .call { display: flex; width: fit-content; }
   .call .ph { font-weight: 500; }
+  .ld-note { font-size: 15px; font-weight: 500; color: var(--muted); }
   html.big #app, html.big .sheet, html.big .h-body { zoom: 1.15; }
   html.big .month h1 { font-size: 19px; } /* із засічками назва ширша — щоб «Грудень 2026» лишалась в один рядок */
   .seg.tsz { position: relative; top: auto; margin: 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
@@ -1131,6 +1132,7 @@ var SVC_TIME = { 'ранок': '10:00', 'день': '13:30', 'вечір': '18:0
 var SVC_NAME = { 'ранок': 'Ранкове служіння', 'день': 'Денне служіння', 'вечір': 'Вечірнє служіння', 'середа': 'Розбір Слова' }; /* однаково скрізь (Apple-аудит 2, №2) */
 var SVC_SHORT = { 'ранок': 'Ранкове', 'день': 'Денне', 'вечір': 'Вечірнє', 'середа': 'Розбір Слова' };
 /** Назви вечірніх зібрань у ДЦ (Давид 01.12.2026): Пн, Вт, Чт, Сб 18:30 — Година молитви; Пт 19:00 — Молитовне зібрання. */
+var WED_LEAD = 'Дехтяр Іван';
 function mzTitle(iso) { return dateOf(iso).getDay() === 5 ? 'Молитовне зібрання' : 'Година молитви'; }
 /** Назва служіння на Головній: «Служіння» — коли хор співає на служінні дня без окремої назви. */
 function svcTitle(svc, dn) { return SVC_NAME[key(svc)] || (svc === dn ? 'Служіння' : svc); }
@@ -1306,6 +1308,11 @@ function gCard(g, iso, extra) {
   if (g.kind === 'mz' || g.kind === 'svc') {
     var ppl = g.kind === 'mz' ? g.day.people : g.people;
     var meIn = ppl.some(isMe); if (meIn) my = true;
+    /* Середа, «Розбір Слова»: веде завжди Дехтяр Іван, з ним — проповідник із церковного графіка (Давид 01.12.2026) */
+    if (g.kind === 'svc' && dateOf(iso).getDay() === 3 && !ppl.some(function (n) { return key(n) === key(WED_LEAD); })) {
+      if (isMe(WED_LEAD)) my = true;
+      rows += gRow('ld', namesHtml([WED_LEAD]) + ' <span class="ld-note">веде</span>', isMe(WED_LEAD));
+    }
     if (ppl.length) rows += gRow('pr', namesHtml(ppl), meIn);
     else if (g.kind === 'mz') rows += '<div class="row"><span class="name empty">Ще нікого не поставлено</span></div>';
     (g.choirs || []).forEach(function (it) {
