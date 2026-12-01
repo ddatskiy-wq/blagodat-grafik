@@ -341,7 +341,9 @@
   .num.nt { color: #59616f; }
   .num.nt svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   /* Заголовок служіння з Заповіддю / святом: назва з комою не рветься, позначка — червоним, цілим шматком (Давид 01.12.2026) */
-  .card-h b.hb { text-wrap: wrap; }
+  .card-h b.hb { text-wrap: wrap; display: flex; align-items: flex-start; min-width: 0; } /* flex-start: час на рівні першого рядка назви */
+  .card-h b.hb > em { flex-shrink: 0; }
+  .card-h b.hb .hw { flex: 1; min-width: 0; }
   .card-h b.hb .ht, .card-h b.hb .hx { display: inline-block; max-width: 100%; } /* цілим шматком на новий рядок; задовге — переноситься всередині себе (break-ui) */
   .card-h b.hb .hx { color: var(--sun); }
   .num.res { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1.5px #c5cad4; }
@@ -1123,8 +1125,9 @@ function hdrB(time, title, extras) {
   var x = (extras || []).filter(function (t) { return t && key(t) !== key(title); });
   var tm = time ? '<em>' + esc(time) + '</em>&#8203;' : '';
   if (!x.length) return '<b>' + tm + esc(title) + '</b>';
-  return '<b class="hb">' + tm + '<span class="ht">' + esc(title) + ',</span> ' +
-    x.map(function (t) { return '<span class="hx">' + esc(t) + '</span>'; }).join(', ') + '</b>';
+  /* Друга лінія — під назвою служіння, а не під часом (Давид 01.12.2026 23:11): час окремою колонкою, назва й позначки — поруч */
+  return '<b class="hb">' + (time ? '<em>' + esc(time) + '</em>' : '') + '<span class="hw"><span class="ht">' + esc(title) + ',</span> ' +
+    x.map(function (t) { return '<span class="hx">' + esc(t) + '</span>'; }).join(', ') + '</span></b>';
 }
 /** Позначки в заголовку служіння: Заповідь (перша неділя, ранок і день) і свято дня. */
 function svcExtras(iso, svc, holiday) { return [isZap(iso, svc) ? 'Заповідь' : '', holiday || '']; }
