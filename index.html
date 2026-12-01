@@ -8,7 +8,7 @@
 <style>
   /*
    * Стилі «Графіка» — один шар (зведено 30.11.2026): кожен селектор один раз, однакові @media — одним блоком у кінці.
-   * Шапка (Давид 01.12.2026): темно-синя --hdr, як у робочому, з написом «Благодать•графіки» над назвою; плитка «Ваші дати» — знову золота.
+   * Шапка (Давид 01.12.2026): темно-синя --hdr, як у робочому; напис «Благодать•графіки» прибрано (його вже показує Telegram), назва по центру; плитка «Ваші дати» — знову золота.
    * Календар (Давид 01.12.2026, frontend-design + interface-design): зліва від дня — число й день тижня (засічки), на Головній — вертикальна
    * лінія й плитки служінь (білі) та заходів (блакитні); у вкладках — число всередині картки. Один темно-синій замість яскраво-синього.
    * «Мої дати» — наступна дата + «Усі ›» (шторка).
@@ -62,10 +62,9 @@
     margin: 0; text-wrap: balance; font-family: var(--serif); font-size: 23px; font-weight: 700; text-align: center; flex: 1; color: #fff;
   }
   .month h1 .h1-sub { display: block; margin-top: 1px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: rgba(255,255,255,.78); }
-  .month h1 .brand {
-    display: block; margin-bottom: 2px; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.78); white-space: nowrap;
-  }
-  .month h1 .brand i { font-style: normal; color: var(--gold); padding: 0 3px; }
+  .hb-sp { display: none; width: 52px; flex-shrink: 0; } /* ширина «?» (44) + відступ (8) */
+  .month.home .hb-sp { display: block; } /* Головна: без стрілок, «Цей тиждень» точно по центру (Давид 01.12.2026) */
+  .month.home .nav { display: none; }
   .nav {
     width: 44px; height: 44px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--hdr-2); border-radius: var(--r-p);
   }
@@ -966,10 +965,10 @@ function myTripSoon(mo) { return mo.trips.some(function (s) { return s.date >= S
 function render() {
   var d = S.data, ms = d.months, mo = ms[S.m];
   var h = '';
-  h += '<div class="top"><div class="month">' +
+  h += '<div class="top"><div class="month' + (S.tab === 'home' ? ' home' : '') + '"><span class="hb-sp" aria-hidden="true"></span>' + /* противага «?» — на Головній назва точно по центру */
     '<button class="nav" aria-label="Попередній місяць" onclick="pickMonth(' + (S.m - 1) + ')"' + (S.m === 0 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-    '<h1><span class="brand">Благодать<i aria-hidden="true">•</i>графіки</span>' + (S.tab === 'home' ? 'Цей тиждень<span class="h1-sub">' + esc(homeLabel()) + '</span>' : esc(mo.title)) + '</h1>' + /* Apple-аудит №6 */
+    '<h1>' + (S.tab === 'home' ? 'Цей тиждень<span class="h1-sub">' + esc(homeLabel()) + '</span>' : esc(mo.title)) + '</h1>' + /* Apple-аудит №6 */
     '<button class="nav" aria-label="Наступний місяць" onclick="pickMonth(' + (S.m + 1) + ')"' + (S.m === ms.length - 1 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3 L13 9 L7 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<button class="help-btn" aria-label="Як користуватися" onclick="openHelp()">?</button>' +
