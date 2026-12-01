@@ -308,6 +308,72 @@
   .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
   .sw-msg { text-wrap: pretty; background: var(--bg); border-radius: var(--r-m); padding: 12px 14px; font-size: 15px; line-height: 1.45; }
   .sw-msg.warn { background: #fdf6e3; }
+  /* Заходи (Давид 01.12.2026): назва в один рядок — час і мітки окремим рядком над нею; відповідальний з посиланням на Telegram */
+  .card.oc { position: relative; gap: 0; padding: 10px 14px 10px; }
+  .card.oc > .card-h.one { margin: -10px -14px 6px; padding: 10px 14px 8px; align-items: center; justify-content: flex-start; gap: 8px; }
+  .card.oc.has-ed > .card-h.one { padding-right: 44px; }
+  .card.g .card-h.one b { min-width: 0; display: flex; white-space: nowrap; }
+  .card-h.one .one-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .card.g .card-h.one b.full { white-space: normal; }
+  .card.g .card-h.one b.full .one-n { overflow: visible; text-wrap: balance; }
+  .card.oc > .card-h.one { flex-direction: column; align-items: stretch; gap: 2px; }
+  .one-x { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
+  .one-x em { font-style: normal; }
+  .card-h.one .one-x .badge { margin-left: 0; padding: 1px 7px; font-size: 13px; background: var(--blue); color: #fff; }
+  .card-h.one .one-x .tag { background: var(--card); }
+  .card.oc .row { min-height: 0; padding: 3px 0; gap: 10px; }
+  .card.oc .row .name { line-height: 1.25; }
+  .card.oc .ico { width: 20px; height: 20px; }
+  .card.oc .ev-n { margin-top: 4px; line-height: 1.4; }
+  .ed-mini {
+    position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; padding: 0; color: var(--hdr);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ed-mini svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* навскіс, як звичайний олівець (Давид 12:33) */
+  .ed-mini:active { background: rgba(31, 61, 99, .08); border-radius: var(--r-m); }
+  .resp { color: var(--hdr); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .resp svg { width: 16px; height: 16px; vertical-align: -2px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; }
+  /* Форма заходу: місце — кнопками, дата — календарем із зайнятими днями, накладки — під часом */
+  .fld.grp { font-weight: 700; }
+  .pl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pl-chips button {
+    min-height: 44px; padding: 0 14px; border-radius: var(--r-m); border: 2px solid var(--line); background: #fff; font: inherit; font-size: 15px;
+    font-weight: 600; color: var(--ink);
+  }
+  .pl-chips button.on { background: var(--hdr); border-color: var(--hdr); color: #fff; }
+  .pl-chips button.oth { border-style: dashed; }
+  .cal { background: #fff; border: 2px solid var(--line); border-radius: var(--r-m); padding: 4px 6px 8px; font-weight: 400; color: var(--ink); }
+  .cal-h { display: flex; align-items: center; justify-content: space-between; }
+  .cal-h b { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); }
+  .cal-h button { width: 44px; height: 44px; border: 0; background: none; color: var(--hdr); font-size: 24px; border-radius: var(--r-m); }
+  .cal-h button:disabled { opacity: .25; }
+  .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+  .cal-g .wd { font-size: 13px; font-weight: 700; color: var(--muted); padding: 2px 0 4px; }
+  .cal-g button {
+    position: relative; height: 44px; border: 0; background: none; border-radius: var(--r-m); font: inherit; font-size: 17px; color: var(--ink);
+    font-variant-numeric: tabular-nums; padding: 0;
+  }
+  .cal-g button.sun { color: var(--sun); }
+  .cal-g button.past { color: #9aa1ad; }
+  .cal-g button.tdy { box-shadow: inset 0 0 0 1.5px var(--hdr); }
+  .cal-g button.on { background: var(--hdr); color: #fff; }
+  .cal-g button i { position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--hdr); }
+  .cal-g button.on i { background: #fff; }
+  .cal-n { font-size: 13px; font-weight: 400; color: var(--muted); padding: 6px 4px 0; }
+  .busy { display: flex; flex-direction: column; gap: 4px; }
+  .busy-h { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .busy div.it { padding: 8px 10px; border-radius: var(--r-s); font-size: 15px; font-weight: 600; background: var(--blue-soft); color: var(--hdr); overflow-wrap: break-word; }
+  .busy div.it.mz { background: var(--fill); color: var(--muted); font-weight: 500; }
+  .busy .free { font-size: 15px; color: var(--muted); }
+  .clash { padding: 10px 12px; border-radius: var(--r-m); font-size: 15px; line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+  .clash.red { background: #fdecec; color: #8f1d1d; }
+  .clash.yel { background: #fdf6e3; color: #6b4e0e; }
+  .sug { display: flex; flex-direction: column; gap: 4px; }
+  .sug:empty { display: none; }
+  .sug button {
+    min-height: 44px; text-align: left; padding: 0 12px; border: 0; border-radius: var(--r-m); background: var(--fill); font: inherit; font-size: 17px;
+    font-weight: 500; color: var(--ink);
+  }
   .sw-wait { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding: 8px 2px; }
   .btn.full { width: 100%; }
   .btn:disabled { opacity: .45; }
@@ -797,7 +863,7 @@ function onData(res, opts) {
   });
   if (!months.length) return showState('empty');
   S.data = { me: res.me, bot: res.bot, today: res.today || localToday(), months: months,
-    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin) };
+    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin), people: res.people || (S.data && S.data.people) || [] };
   S.refreshing = !!opts.stale;
   S.failed = false;
   if (!opts.stale) { writeStore(); var nw = new Date(); S.at = ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2); }
@@ -818,7 +884,7 @@ function tidyMonth(m) {
   (m.sermons || []).forEach(function (d) { d.items.forEach(function (it) { it.people.forEach(function (p) { p.name = clean(p.name); }); }); });
   (m.trips || []).forEach(function (s) { s.rows.forEach(function (r) { r.name = clean(r.name); if (r.host) r.host = clean(r.host); }); });
   (m.choir || []).forEach(function (d) { d.items.forEach(function (it) { it.choir = clean(it.choir); }); });
-  (m.events || []).forEach(function (e) { e.title = clean(e.title); });
+  (m.events || []).forEach(function (e) { e.title = clean(e.title); if (e.resp) e.resp = clean(e.resp); });
 }
 
 /**
@@ -1012,6 +1078,7 @@ function render() {
   if (top) document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px');
   if (S.segFrom != null) { slidePill(document.querySelector('#app .seg'), preachIdx(S.tab)); S.segFrom = null; }
   centerWeek();
+  edLive(); /* форма заходу відкрита — підвантажений місяць одразу видно в календарі */
 }
 /** Вибраний тиждень — посередині стрічки чипів (і на старті, і після натискання). */
 function centerWeek() {
@@ -1290,9 +1357,22 @@ var G_ICON = { /* значки Tabler (MIT), вибір Давида 30.11.2026 
   ld: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
   dt: '<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/>',
   pl: '<path d="M3 21l18 0"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M10 5l4 0"/><path d="M12 3l0 5"/><path d="M6 21v-7m-2 2l8 -8l8 8m-2 -2v7"/>',
+  rs: '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/><path d="M15 19l2 2l4 -4"/>',
   wh: '<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>'
 };
-var G_LABEL = { dt: 'Дати', pr: 'Проповідь', ch: 'Хор', gr: 'Співочі гурти', ld: 'Веде', pl: 'Де', wh: 'Для кого' };
+var G_LABEL = { dt: 'Дати', pr: 'Проповідь', ch: 'Хор', gr: 'Співочі гурти', ld: 'Веде', pl: 'Де', wh: 'Для кого', rs: 'Відповідальний' };
+var PEN_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
+var TG_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l-4 4l6 6l4 -16l-18 7l4 2l2 6l3 -4"/></svg>';
+/** Відповідальний: ім'я — посилання на чат у Telegram (сервер дає respUrl з «Бот: контакти»). */
+function respHtml(e) {
+  var n = esc(e.resp);
+  /* Давид 01.12.2026: лише прізвище й ім'я — без слова «відповідальний», щоб картка була щільнішою (значок має підпис для читалок екрана) */
+  return e.respUrl ? '<a class="resp" href="' + esc(e.respUrl) + '" target="_blank" rel="noopener" onclick="return openTg(this.href)">' + n + TG_ICO + '</a>' : n;
+}
+function openTg(url) {
+  if (TG && TG.openTelegramLink && /^https:\/\/t\.me\//.test(url)) { try { TG.openTelegramLink(url); return false; } catch (e) {} }
+  return true;
+}
 /** Рядок картки на Головній: значок замість слова «Де», «Слово», «Хор»… */
 function gRow(k, text, me) {
   return '<div class="row' + (me ? ' me' : '') + '"><svg class="ico" viewBox="0 0 24 24" role="img" aria-label="' + G_LABEL[k] + '">' + G_ICON[k] + '</svg>' +
@@ -1342,10 +1422,20 @@ function gCard(g, iso, extra) {
     });
     if (e.place) rows += gRow('pl', esc(e.place), false);
     if (e.who) rows += gRow('wh', esc(e.who), false);
+    if (e.resp) rows += gRow('rs', respHtml(e), false);
     if (e.note && !lead) rows += '<div class="ev-n">' + esc(e.note) + '</div>';
   }
   var t = gTag(g, iso);
   var tagHtml = t.tag && key(t.tag) !== key(t.title) ? '<span class="tag ' + t.cls + '"' + (t.first ? ' style="margin-right: 8px"' : '') + '>' + esc(t.tag) + '</span>' : '';
+  if (extra && extra.one) { /* вкладка «Заходи»: назва завжди в один рядок; час, мітка й «найближчий» — рядком над нею */
+    /* Давид 01.12.2026: час і назва в одному рядку («12:00 БА «Серце в долонях»»), щільніше, усе по лівому краю; олівець — у кутку */
+    /* Давид 01.12.2026 12:33: перший рядок — час (і «найближчий»), під ним — назва в один рядок */
+    var meta = (g.time ? '<em>' + esc(g.time) + '</em>' : '') + (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '');
+    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (my ? ' my' : '') + '"><div class="card-h one">' +
+      (meta ? '<div class="one-x">' + meta + '</div>' : '') +
+      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')"><span class="one-n">' + esc(t.title) + '</span></b>' + /* дотик — назва повністю */
+      '</div>' + (extra.head || '') + (extra.rows || '') + rows + '</div>';
+  }
   return '<div class="card g t-' + t.cls + (g.kind === 'ev' ? ' evt' : '') + (my ? ' my' : '') + '"><div class="card-h"><b>' + (g.time ? '<em>' + esc(g.time) + '</em>&#8203;' : '') + /* &#8203; — назва може перейти на новий рядок після часу */
     (t.first ? tagHtml : '') + esc(t.title) + (extra && extra.inB || '') + '</b>' + (t.first ? '' : tagHtml) + (extra && extra.head || '') + '</div>' + (extra && extra.rows || '') + rows + '</div>';
 }
@@ -1389,7 +1479,8 @@ function homeHtml() {
 function eventsHtml(mo) {
   /* Захід, що почався в попередньому місяці й триває в цьому, — теж тут (break-ui №4). S.evList — для ✏️. */
   var a = mo.key + '-01', z = mo.key + '-31';
-  var ev = S.evList = allEvents().filter(function (e) { return e.date <= z && (e.end || e.date) >= a; })
+  /* «Розбір Слова» — служіння, а не захід (Давид 01.12.2026): у «Заходах» його немає, на Головній лишається */
+  var ev = S.evList = allEvents().filter(function (e) { return e.date <= z && (e.end || e.date) >= a && !/^\s*розбір\s+слова/i.test(e.title); })
     .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }), adm = S.data.admin ? '<button class="adm" onclick="openEv(-1)">+ Додати захід</button>' : '';
   if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
   var today = S.data.today, h = adm, next = null;
@@ -1405,8 +1496,9 @@ function eventsHtml(mo) {
       h += dayOpen(e.date, now);
     }
     var card = gCard({ kind: 'ev', time: e.time || '', title: e.title, ev: e }, e.date, {
-      inB: !now && e === next ? '<span class="badge">найближчий</span>' : '',
-      head: S.data.admin && e.row ? '<button class="ed-btn" aria-label="Змінити захід" onclick="openEv(' + ei + ')">✏️</button>' : '',
+      one: true,
+      inB: !now && e === next ? '<span class="badge">незабаром</span>' : '', /* Давид 01.12.2026: «незабаром», поруч із часом */
+      head: S.data.admin && e.row ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + ei + ')">' + PEN_ICO + '</button>' : '',
       rows: '<span class="sr">' + esc(when) + '</span>' + (till ? gRow('dt', esc(DOW[dateOf(e.date).getDay()] + ' ' + dm(e.date) + ' – ' + till.replace(/^до /, '')), false) : '')
     });
     card = card.replace('<span class="tag ev">Захід</span>', ''); /* у вкладці «Заходи» мітка «Захід» зайва */
@@ -1536,31 +1628,165 @@ function swapDemo(req) {
 /* ───── Адмін: заходи (додати / змінити / видалити) і файл графіка хорів (рішення Давида 30.11.2026) ───── */
 
 var ED = { mo: null, ev: null, busy: false, confirmDel: false, msg: '' };
+/* Місця, де бувають заходи (Давид 01.12.2026). Накладка — той самий час у тому самому місці (будівля й поверх). */
+var PLACES = ['ДЦ, 1 поверх', 'ДЦ, 2 поверх', 'Простір тінейджерів'];
+var MZ_PLACE = 'ДЦ, 2 поверх', MZ_LEN = 90, EV_LEN = 120; /* хвилин: молитовне зібрання; захід без часу кінця — 2 год */
+var MON_NOM = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+
+function placeKey(p) { return key(p).replace(/[^a-zа-яіїєґ0-9']/g, ''); }
+function tmin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }
+function dayNo(iso) { return Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5); }
+/** Проміжок заходу в хвилинах від 1970 р.: без часу — увесь день; без кінця — 2 год; «22:00–00:30» — через північ. */
+function evSpan(date, end, time) {
+  var p = String(time || '').split(/\s*[–—-]\s*/), a = tmin(p[0]), b = tmin(p[1]), d0 = dayNo(date) * 1440, s = d0 + (a == null ? 0 : a), e;
+  if (end && end > date) e = dayNo(end) * 1440 + (b == null ? 1440 : b);
+  else if (b != null) e = d0 + b + (a != null && b <= a ? 1440 : 0);
+  else if (a != null) e = s + EV_LEN;
+  else e = d0 + 1440;
+  return [s, e];
+}
+/** Що перетинається з цим заходом у тому самому місці: інші заходи (накладка) і молитовні зібрання (лише нагадування). */
+function clashesOf(c) {
+  var out = { ev: [], mz: [] }, pk = placeKey(c.place);
+  if (!pk || !/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) return out;
+  var sp = evSpan(c.date, c.end, c.time);
+  allEvents().forEach(function (e) {
+    if (c.row && e.row === c.row || placeKey(e.place) !== pk) return;
+    var o = evSpan(e.date, e.end, e.time);
+    if (o[0] < sp[1] && sp[0] < o[1]) out.ev.push(e);
+  });
+  if (pk === placeKey(MZ_PLACE)) for (var iso = c.date, n = 0; dayNo(iso) * 1440 < sp[1] && n < 62; iso = isoAdd(iso, 1), n++) {
+    var z = mzDay(iso), st = z && tmin(z.time);
+    if (st == null) continue;
+    st += dayNo(iso) * 1440;
+    if (st < sp[1] && sp[0] < st + MZ_LEN) out.mz.push({ date: iso, time: z.time, title: mzTitle(iso) });
+  }
+  return out;
+}
+function evWhen(e) { return (e.end ? dm(e.date) + '–' + dm(e.end) : '') + (e.time ? (e.end ? ', ' : '') + e.time : e.end ? '' : 'увесь день'); }
 
 function openEv(i) {
   var mo = S.data.months[S.m], ev0 = i >= 0 ? (S.evList || [])[i] : null;
-  ED = { mo: (ev0 && monthOf(ev0.date)) || mo, ev: ev0, busy: false, confirmDel: false, msg: '' };
+  var e = ev0 || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01' };
+  var known = PLACES.filter(function (p) { return placeKey(p) === placeKey(e.place); })[0];
+  ED = { mo: (ev0 && monthOf(ev0.date)) || mo, ev: ev0, busy: false, confirmDel: false, confirmClash: false, msg: '',
+    date: e.date, cal: e.date.slice(0, 7), place: known || (e.place ? '' : ''), other: !!(e.place && !known) };
   document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : 'Новий захід';
-  var e = ED.ev || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01' };
   var tm = String(e.time || '').match(/^(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/) || [];
   var pad = function (t) { return t && t.length === 4 ? '0' + t : (t || ''); };
   var f = function (id, label, type, val, extra) {
     return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
   };
+  var live = ' oninput="edChanged()" onchange="edChanged()"';
   document.getElementById('edBody').innerHTML =
-    '<div class="fld-row">' + f('edDate', 'Дата початку', 'date', e.date) + f('edTime', 'Час початку', 'time', pad(tm[1])) + '</div>' +
-    '<div class="fld-row">' + f('edEnd', 'Дата кінця', 'date', e.end) + f('edTimeEnd', 'Час кінця', 'time', pad(tm[2])) + '</div>' +
-    '<div class="fld-hint">Кінець — необов\'язково. Дату кінця вказуйте, якщо захід триває кілька днів.</div>' +
     f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання" enterkeyhint="next"') +
-    f('edPlace', 'Де', 'text', e.place, ' placeholder="ДЦ, 2 поверх" enterkeyhint="next"') +
+    '<div class="fld grp" role="group" aria-label="Де">Де<div class="pl-chips" id="edPl"></div>' +
+      '<input id="edPlace" type="text" value="' + esc(ED.other ? e.place : '') + '" placeholder="Назва місця" aria-label="Інше місце"' + live +
+      ' style="margin-top: 4px' + (ED.other ? '' : '; display: none') + '"></div>' +
+    '<div class="fld grp" role="group" aria-label="Дата">Дата<div class="cal" id="edCal"></div></div>' +
+    '<div class="busy" id="edBusy"></div>' +
+    '<div class="fld-row">' + f('edTime', 'Час початку', 'time', pad(tm[1]), live) + f('edTimeEnd', 'Час кінця', 'time', pad(tm[2]), live) + '</div>' +
+    '<div id="edClash" style="display: flex; flex-direction: column; gap: 8px"></div>' +
+    f('edEnd', 'Дата кінця', 'date', e.end, live) +
+    '<div class="fld-hint">Дату кінця вказуйте, лише якщо захід триває кілька днів. Без часу кінця захід рахується як 2 години.</div>' +
     f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви" enterkeyhint="next"') +
+    '<div class="fld grp">' + '<label for="edResp">Відповідальний</label>' +
+      '<input id="edResp" type="text" value="' + esc(e.resp || '') + '" placeholder="Прізвище та ім\'я" autocomplete="off" enterkeyhint="next" oninput="renderSug()">' +
+      '<div class="sug" id="edSug"></div></div>' +
     '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
     '<div id="edAct" style="display: flex; flex-direction: column; gap: 10px"></div>';
   document.getElementById('edUi').className = 'open';
   sheetOn(closeEv);
-  renderEvAct();
+  renderPlaces(); edLive(); renderEvAct();
 }
 function closeEv() { if (!ED.busy) { hideSheet('edUi'); sheetOff(closeEv); } }
+function edOpen() { var u = document.getElementById('edUi'); return !!(u && u.className === 'open' && ED.cal && document.getElementById('edCal')); }
+function edLive() { if (edOpen()) { renderCal(); renderBusy(); renderClash(); } }
+function edChanged() { ED.confirmClash = false; ED.msg = ''; renderClash(); renderEvAct(); }
+function edPlace() { return ED.other ? (document.getElementById('edPlace').value || '').trim() : ED.place; }
+
+function renderPlaces() {
+  document.getElementById('edPl').innerHTML = PLACES.map(function (p, i) {
+    return '<button type="button" aria-pressed="' + (!ED.other && ED.place === p) + '" class="' + (!ED.other && ED.place === p ? 'on' : '') + '" onclick="pickPlace(' + i + ')">' + esc(p) + '</button>';
+  }).join('') + '<button type="button" aria-pressed="' + ED.other + '" class="oth' + (ED.other ? ' on' : '') + '" onclick="pickPlace(-1)">Інше…</button>';
+}
+function pickPlace(i) {
+  ED.other = i < 0; ED.place = i < 0 ? '' : PLACES[i];
+  var inp = document.getElementById('edPlace');
+  inp.style.display = ED.other ? '' : 'none';
+  if (ED.other) inp.focus();
+  renderPlaces(); edLive(); edChanged();
+}
+
+/** Календар: крапка — у цьому місці цього дня вже є захід. Місяці — ті, що є в таблиці. */
+function renderCal() {
+  var keys = S.data.months.map(function (m) { return m.key; }).sort(), k = ED.cal, mo = monthOf(k + '-01');
+  if (mo && !mo.loaded && !S.fail[k]) loadMonth(k);
+  var pk = placeKey(edPlace()), y = +k.slice(0, 4), m = +k.slice(5, 7), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
+  var lead = (first.getDay() + 6) % 7, h = '', ki = keys.indexOf(k), today = S.data.today;
+  h += '<div class="cal-h"><button type="button" aria-label="Попередній місяць" onclick="calGo(-1)"' + (ki <= 0 ? ' disabled' : '') + '>‹</button>' +
+    '<b>' + MON_NOM[m - 1] + ' ' + y + '</b><button type="button" aria-label="Наступний місяць" onclick="calGo(1)"' + (ki < 0 || ki >= keys.length - 1 ? ' disabled' : '') + '>›</button></div>';
+  h += '<div class="cal-g">' + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map(function (d) { return '<span class="wd" aria-hidden="true">' + d + '</span>'; }).join('');
+  for (var i = 0; i < lead; i++) h += '<span></span>';
+  var evs = pk ? allEvents().filter(function (e) { return placeKey(e.place) === pk && !(ED.ev && e.row === ED.ev.row); }) : [];
+  for (var d = 1; d <= n; d++) {
+    var iso = k + '-' + ('0' + d).slice(-2), busy = evs.filter(function (e) { return e.date <= iso && iso <= (e.end || e.date); }).length;
+    var cls = (iso === ED.date ? 'on ' : '') + (iso === today ? 'tdy ' : '') + (iso < today ? 'past ' : '') + (red(iso) ? 'sun' : '');
+    h += '<button type="button" class="' + cls.trim() + '" aria-pressed="' + (iso === ED.date) + '" aria-label="' + DOW[dateOf(iso).getDay()] + ' ' + dm(iso) +
+      (busy ? ', є захід' : '') + '" onclick="pickDay(\'' + iso + '\')">' + d + (busy ? '<i></i>' : '') + '</button>';
+  }
+  h += '</div>';
+  h += '<div class="cal-n">' + (mo && !mo.loaded ? (S.fail[k] ? 'Не вдалося завантажити заходи цього місяця.' : 'Завантажую заходи…')
+    : pk ? 'Крапка — у цьому місці вже є захід.' : 'Виберіть місце, щоб побачити зайняті дні.') + '</div>';
+  document.getElementById('edCal').innerHTML = h;
+}
+function calGo(dir) {
+  var keys = S.data.months.map(function (m) { return m.key; }).sort(), i = keys.indexOf(ED.cal) + dir;
+  if (i >= 0 && i < keys.length) { ED.cal = keys[i]; renderCal(); }
+}
+function pickDay(iso) { ED.date = iso; renderCal(); renderBusy(); edChanged(); }
+
+/** Що вже є в цьому місці цього дня: заходи (блакитні) і молитовні зібрання (сірі — їх можна скасувати). */
+function renderBusy() {
+  var pk = placeKey(edPlace()), iso = ED.date, h = '';
+  if (pk && iso) {
+    var items = allEvents().filter(function (e) {
+      return placeKey(e.place) === pk && e.date <= iso && iso <= (e.end || e.date) && !(ED.ev && e.row === ED.ev.row);
+    }).map(function (e) { return '<div class="it">' + esc(evWhen(e)) + ' · ' + esc(e.title) + '</div>'; });
+    var z = pk === placeKey(MZ_PLACE) && mzDay(iso);
+    if (z && z.time) items.push('<div class="it mz">' + esc(z.time) + ' · ' + esc(mzTitle(iso)) + '</div>');
+    h = '<span class="busy-h">' + DOW_FULL[dateOf(iso).getDay()] + ' ' + dm(iso) + ', ' + esc(edPlace()) + '</span>' +
+      (items.length ? items.join('') : '<span class="free">Цього дня тут вільно.</span>');
+  }
+  document.getElementById('edBusy').innerHTML = h;
+}
+function edCand() {
+  var v = function (id) { return (document.getElementById(id).value || '').trim(); };
+  var t1 = v('edTime'), t2 = v('edTimeEnd');
+  return { date: ED.date || '', end: v('edEnd'), time: t1 + (t1 && t2 ? '–' + t2 : ''), place: edPlace(), row: ED.ev && ED.ev.row };
+}
+/** Червоне — накладка з іншим заходом; жовте — нагадування про молитовне зібрання (Давид: це не накладка, його скасовують). */
+function renderClash() {
+  var c = edCand(), el = document.getElementById('edClash'), h = '';
+  if (!el) return;
+  if (c.time || c.end) {
+    var x = clashesOf(c);
+    if (x.ev.length) h += '<div class="clash red" role="alert">На цей час тут уже ' + x.ev.map(function (e) { return '«' + esc(e.title) + '» (' + esc(evWhen(e)) + ')'; }).join(', ') +
+      '. Змініть час або місце.</div>';
+    if (x.mz.length) h += '<div class="clash yel">У цей час ' + esc(x.mz[0].title) + ' (' + (x.mz.length > 1 || c.end ? dm(x.mz[0].date) + ', ' : '') + esc(x.mz[0].time) + ')' +
+      (x.mz.length > 1 ? ' і ще ' + (x.mz.length - 1) : '') + '. Уточніть, чи ' + (x.mz.length > 1 ? 'їх' : 'її') + ' скасовують.</div>';
+  }
+  el.innerHTML = h;
+}
+/** Підказки імен з «Бот: контакти» — щоб не набирати повністю і щоб ім'я збіглося з контактом (тоді буде посилання на Telegram). */
+function renderSug() {
+  var inp = document.getElementById('edResp'), q = key(inp.value), box = document.getElementById('edSug');
+  var list = q.length < 2 ? [] : (S.data.people || []).filter(function (n) {
+    var kn = key(n); return kn !== q && kn.split(' ').some(function (w) { return w.indexOf(q) === 0; }) || (kn.indexOf(q) === 0 && kn !== q);
+  }).slice(0, 5);
+  box.innerHTML = list.map(function (n) { return '<button type="button" onclick="pickResp(this.textContent)">' + esc(n) + '</button>'; }).join('');
+}
+function pickResp(n) { document.getElementById('edResp').value = n; document.getElementById('edSug').innerHTML = ''; }
 
 function renderEvAct() {
   var h = '';
@@ -1570,6 +1796,9 @@ function renderEvAct() {
     h += '<div class="sw-msg warn">Видалити захід «' + esc(ED.ev.title) + '»? Рядок зникне з таблиці.</div>' +
       '<button class="btn full" onclick="sendEv(\'del\')">Так, видалити</button>' +
       '<button class="cancel" onclick="ED.confirmDel = false; renderEvAct()">Ні, залишити</button>';
+  } else if (ED.confirmClash) {
+    h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\', true)">Так, зберегти з накладкою</button>' +
+      '<button class="cancel" onclick="ED.confirmClash = false; ED.msg = \'\'; renderEvAct()">Змінити час або місце</button>';
   } else {
     h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>';
     if (ED.ev) h += '<button class="btn ghost full" onclick="ED.confirmDel = true; renderEvAct()">Видалити</button>';
@@ -1578,22 +1807,37 @@ function renderEvAct() {
   document.getElementById('edAct').innerHTML = h;
 }
 
-function sendEv(op) {
+function sendEv(op, force) {
   var v = function (id) { return (document.getElementById(id).value || '').trim(); };
   var t1 = v('edTime'), t2 = v('edTimeEnd');
-  var ev = { date: v('edDate'), end: v('edEnd'), time: t1 + (t1 && t2 ? '–' + t2 : ''), title: v('edTtl'), place: v('edPlace'), who: v('edWho'), note: v('edNote') };
+  var ev = { date: ED.date || '', end: v('edEnd'), time: t1 + (t1 && t2 ? '–' + t2 : ''), title: v('edTtl'), place: edPlace(), who: v('edWho'),
+    resp: clean(v('edResp')), note: v('edNote') };
   if (op !== 'del') {
     if (t2 && !t1) { ED.msg = 'Вкажіть час початку.'; return renderEvAct(); }
-    if (t1 && t2 && !ev.end && t2 <= t1) { ED.msg = 'Час кінця має бути пізніше за час початку.'; return renderEvAct(); }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) { ED.msg = 'Вкажіть дату.'; return renderEvAct(); }
+    if (t1 && t2 && !ev.end && t2 <= t1 && t2 > '06:00') { ED.msg = 'Час кінця має бути пізніше за час початку.'; return renderEvAct(); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) { ED.msg = 'Виберіть дату в календарі.'; return renderEvAct(); }
     if (!ev.title) { ED.msg = 'Вкажіть назву заходу.'; return renderEvAct(); }
+    if (!ev.place) { ED.msg = 'Виберіть, де буде захід.'; return renderEvAct(); }
     if (ev.end && ev.end <= ev.date) { ED.msg = 'Дата кінця має бути пізніше за дату початку.'; return renderEvAct(); }
+    if (!force) {
+      var x = clashesOf({ date: ev.date, end: ev.end, time: ev.time, place: ev.place, row: ED.ev && ED.ev.row });
+      if (x.ev.length) {
+        ED.confirmClash = true;
+        ED.msg = 'У цьому місці на цей час уже ' + x.ev.map(function (e) { return '«' + e.title + '» (' + evWhen(e) + ')'; }).join(', ') + '. Зберегти все одно?';
+        return renderEvAct();
+      }
+    }
   }
-  var req = { op: op, ev: ev };
+  var req = { op: op, ev: ev, force: !!force };
   if (ED.ev) { req.row = ED.ev.row; req.orig = { date: ED.ev.date, title: ED.ev.title }; }
-  ED.busy = true; ED.msg = ''; renderEvAct();
+  ED.busy = true; ED.msg = ''; ED.confirmClash = false; renderEvAct();
   api({ action: 'event', req: req }, function (res) {
     ED.busy = false;
+    if (res && res.reason === 'clash') { /* сервер знайшов накладку, якої сторінка ще не бачила (хтось щойно додав захід) */
+      ED.confirmClash = true;
+      ED.msg = 'У цьому місці на цей час уже ' + (res.clash || []).map(function (e) { return '«' + e.title + '» (' + evWhen(e) + ')'; }).join(', ') + '. Зберегти все одно?';
+      return renderEvAct();
+    }
     if (!res || !res.ok) {
       ED.msg = { gone: 'Захід у таблиці вже змінився. Закрийте вікно й відкрийте ще раз.', busy: 'Бот саме робить розсилку. Спробуйте за хвилину.',
         not_admin: 'Це може робити лише адміністратор.', bad_date: 'Вкажіть дату.', no_title: 'Вкажіть назву заходу.' }[res && res.reason] || 'Не вдалося зберегти. Спробуйте ще раз.';
