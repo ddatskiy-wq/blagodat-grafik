@@ -67,7 +67,7 @@
   .nav:disabled { cursor: default; opacity: .4; }
   .body { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
   .mine-card {
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #fbf1d6; border: 2px solid var(--gold);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #fbf1d6; border: 0;
     border-radius: 20px;
   }
   .mine-card .cap { font-size: 15px; font-weight: 800; color: var(--gold-ink); }
@@ -75,7 +75,7 @@
   .mine-item .sub { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
   .mine-item.past { color: var(--muted); font-weight: 500; }
   .mine-none { font-size: 14px; color: var(--gold-ink); }
-  .mine-strip { display: flex; flex-direction: column; background: #fbf1d6; border: 2px solid var(--gold); border-radius: 18px; }
+  .mine-strip { display: flex; flex-direction: column; background: #fbf1d6; border-radius: 18px; }
   .mine-open {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 14px 12px 16px; border: 0; background: none;
     text-align: left; color: var(--ink); border-radius: 16px; min-height: 44px;
@@ -108,7 +108,7 @@
     --acc: var(--navy); --acc-bg: var(--bg); background: var(--card); display: flex; flex-direction: column; gap: 4px; border-radius: 20px;
     padding: 12px 14px 8px; box-shadow: none;
   }
-  .card.my { box-shadow: 0 0 0 2px var(--gold); }
+  /* «моє» — лише золота заливка рядка (прізвище, хор, захід), без золотої рамки картки (Давид 01.12.2026) */
   .t-pray { --acc: var(--c-pray); --acc-bg: var(--c-pray-bg); }
   .t-svc { --acc: var(--c-svc); --acc-bg: var(--c-svc-bg); }
   .t-word { --acc: var(--c-word); --acc-bg: var(--c-word-bg); }
@@ -196,15 +196,18 @@
   .day-box.red > .dmain { border-left-color: var(--sun); }
   .day-box.today > .dmain { border-left-width: 3px; }
   .card.g.evt { background: #e7edf7; }
-  .card.g.evt:not(.my) { box-shadow: inset 0 0 0 1.5px rgba(31, 61, 99, .45); }
   .card.g.evt > .card-h { border-bottom-color: rgba(31, 61, 99, .15); }
+  /* Давид 01.12.2026: плитки Головної прямокутні — рівно з лінією дня; темна рамка — лише в сьогоднішнього дня */
+  .day-box .card.g { border-radius: 6px; }
+  .day-box .card.g > .card-h { border-radius: 6px 6px 0 0; }
+  .day-box .card.g > .card-h:last-child { border-radius: 6px; }
   .card.cal .card-h .red { color: var(--sun); }
   /* Вкладки: число всередині картки, ліворуч */
-  .card.cal { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0; padding: 0; }
-  .card.cal > .dnum { padding: 14px 0 12px; border-right: 1px solid var(--hair); border-radius: 20px 0 0 20px; }
+  .card.cal { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0; padding: 0; border-radius: 6px; } /* прямокутні, як на Головній (Давид 01.12.2026) */
+  .card.cal > .dnum { padding: 14px 0 12px; border-right: 1px solid var(--hair); border-radius: 6px 0 0 6px; }
   .card.cal > .dmain { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 8px 6px; }
   .card.cal .card-h { margin: -8px -10px 2px -6px; padding: 12px 14px 4px 12px; border-bottom: 0; }
-  .card.cal.today:not(.my) { box-shadow: 0 0 0 2px var(--hdr); }
+  .card.cal.today { box-shadow: 0 0 0 2px var(--hdr); }
   .card.cal.today > .dnum { background: var(--hdr); border-right-color: var(--hdr); }
   .card.cal.today > .dnum b, .card.cal.today > .dnum span { color: #fff; }
   .card.g { gap: 2px; }
@@ -438,7 +441,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .bnav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
-  .today-box .card:not(.my) { box-shadow: 0 0 0 2px var(--hdr); }
+  .today-box .card.g { box-shadow: 0 0 0 2px var(--hdr); }
   .call {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 14px; border-radius: 12px;
     background: var(--blue-soft); color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: none; touch-action: manipulation;
