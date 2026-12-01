@@ -166,6 +166,24 @@
     justify-content: center; box-shadow: 0 4px 14px rgba(31, 61, 99, .35); transition: transform .12s ease-out;
   }
   .fab:active { transform: scale(.94); }
+  .fab:disabled { opacity: .5; }
+  .fab-hint { display: block; margin-top: 6px; font-size: 15px; color: var(--muted); }
+  /* Заголовок форми з хрестиком — прилипає вгорі шторки, «Закрити» завжди під рукою */
+  .sh-head {
+    position: sticky; top: -10px; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 0 -18px; padding: 4px 12px 6px 18px; background: #fff;
+  }
+  .sh-head h3 { flex: 1; min-width: 0; }
+  .sh-x {
+    flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: var(--r-p); background: var(--fill); color: var(--ink); display: flex;
+    align-items: center; justify-content: center; padding: 0; transition: transform .12s ease-out;
+  }
+  .sh-x:active, .kb-hide:active { transform: scale(.94); }
+  .sh-x svg, .kb-hide svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .kb-hide {
+    display: none; flex-shrink: 0; width: 48px; min-height: 48px; border: 0; border-radius: var(--r-m); background: var(--fill); color: var(--hdr);
+    align-items: center; justify-content: center; padding: 0; transition: transform .12s ease-out;
+  }
+  html.kb .kb-hide { display: inline-flex; }
   .fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
   .body.withnav:has(~ .fab) { padding-bottom: calc(140px + max(6px, calc(var(--safe-b) - 14px))); } /* остання картка не ховається під «+» */
   .card.ev { padding: 12px 14px 14px; gap: 6px; }
@@ -318,7 +336,7 @@
   .seg .pill {
     position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px - (var(--n) - 1) * 4px) / var(--n));
     border-radius: 8px; background: var(--hdr); box-shadow: 0 2px 6px rgba(31, 61, 99, .35); pointer-events: none;
-    transform: translateX(calc(var(--i) * (100% + 4px))); transition: transform .32s cubic-bezier(.3, .8, .25, 1);
+    transform: translateX(calc(var(--i) * (100% + 4px))); transition: transform .2s cubic-bezier(.77, 0, .175, 1); /* швидше (Давид 01.12.2026): часта дія — 0,2 с */
   }
   .num.res { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1.5px #c5cad4; }
   .fld-hint { margin-top: -4px; font-size: 13px; color: var(--muted); }
@@ -567,6 +585,7 @@
   .call .ph { font-weight: 500; }
   .ld-note { font-size: 15px; font-weight: 500; color: var(--muted); }
   html.big #app, html.big .sheet, html.big .h-body { zoom: 1.15; }
+  html.big .bnav, html.big .fab { zoom: .87; } /* нижня панель і «+» — звичайного розміру й при великому тексті: підписи не обрізаються (перевірка 01.12.2026, 320 px) */
   html.big .month h1 { font-size: 19px; } /* із засічками назва ширша — щоб «Грудень 2026» лишалась в один рядок */
   .seg.tsz { position: relative; top: auto; margin: 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
   .seg.tsz button { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -606,7 +625,8 @@
   <div class="shade" onclick="closeMine()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
     <div class="grip" aria-hidden="true"></div>
-    <h3 id="mineTitle">Мої дати</h3>
+    <div class="sh-head"><h3 id="mineTitle">Мої дати</h3>
+      <button class="sh-x" aria-label="Закрити" onclick="closeMine()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="mlist" id="mineBody"></div>
     <button class="cancel" onclick="closeMine()">Закрити</button>
   </div>
@@ -616,7 +636,8 @@
   <div class="shade" onclick="closeSwap()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
     <div class="grip" aria-hidden="true"></div>
-    <h3 id="swapTitle">Помінятись</h3>
+    <div class="sh-head"><h3 id="swapTitle">Помінятись</h3>
+      <button class="sh-x" aria-label="Закрити" onclick="closeSwap()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="give" id="swapGive"></div>
     <div id="swapBody" style="display: flex; flex-direction: column; gap: 12px"></div>
   </div>
@@ -626,7 +647,8 @@
   <div class="shade" onclick="closeEv()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
     <div class="grip" aria-hidden="true"></div>
-    <h3 id="edTitle">Новий захід</h3>
+    <div class="sh-head"><h3 id="edTitle">Новий захід</h3>
+      <button class="sh-x" aria-label="Закрити форму" onclick="closeEv()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="edBody" style="display: flex; flex-direction: column; gap: 12px"></div>
   </div>
 </div>
@@ -1126,7 +1148,10 @@ function render() {
   h += '<div class="foot">' + esc(foot) + '</div>' +
     '<button class="help-link" onclick="openHelp()">Як користуватися графіком</button></div>';
   /* поза .body: у нього анімація з transform, а fixed усередині такого блоку з'їжджає */
-  if (S.tab === 'events' && d.admin && mo.loaded) h += '<button class="fab" aria-label="Додати захід" onclick="openEv(-1)">' +
+  /* «+» для адміна (Давид 01.12.2026): Заходи — новий захід; Неділя і свята / Хори — завантажити графік (фото або Word) */
+  var fab = !d.admin || !mo.loaded ? null : S.tab === 'events' ? ['Додати захід', 'openEv(-1)']
+    : S.tab === 'sun' ? ['Завантажити графік проповідей', 'pickSchedule(\'sermon\')'] : S.tab === 'choir' ? ['Завантажити графік хорів', 'pickSchedule(\'choir\')'] : null;
+  if (fab) h += '<button class="fab" aria-label="' + fab[0] + '" onclick="' + fab[1] + '"' + (CF.state === 'busy' && S.tab !== 'events' ? ' disabled' : '') + '>' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   document.getElementById('app').innerHTML = h;
   var top = document.querySelector('#app .top');
@@ -1255,7 +1280,7 @@ var ICON = {
 function visibleTabs() { return TABS; }
 function tabsHtml() {
   var ts = visibleTabs();
-  return '<div class="bnav" role="tablist" style="grid-template-columns: repeat(' + ts.length + ', 1fr)">' + ts.map(function (t) {
+  return '<div class="bnav" role="tablist" style="grid-template-columns: repeat(' + ts.length + ', minmax(0, 1fr))">' + ts.map(function (t) {
     var on = S.tab === t[0] || (t[0] === 'preach' && isPreach(S.tab));
     return '<button role="tab" class="' + (on ? 'on' : '') + '" aria-selected="' + on + '" onclick="pickTab(\'' + t[0] + '\')">' +
       ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[t[0]] + '</svg>') +
@@ -1278,7 +1303,7 @@ function isZap(iso, svc) { var d = dateOf(iso); return d.getDay() === 0 && d.get
 function sermonsHtml(mo) {
   var days = (mo.sermons || []).filter(function (d) { return d.holiday || dateOf(d.date).getDay() === 0; });
   var adm = S.data.admin ? uploadAdminHtml('sermon') : '';
-  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік проповідей.' + toHome() + '</div>';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік проповідей.' + fabHint('графік проповідей') + toHome() + '</div>';
   var today = S.data.today, h = adm;
   days.forEach(function (d) {
     var past = d.date < today;
@@ -1302,7 +1327,7 @@ function sermonsHtml(mo) {
 /** Графік хорів: який хор співає на якому служінні. Дані — аркуш «Хор <Місяць>» (готовий графік від Давида). */
 function choirHtml(mo) {
   var days = mo.choir || [], adm = S.data.admin ? uploadAdminHtml('choir') : '';
-  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік хорів.' + toHome() + '</div>';
+  if (!days.length) return adm + '<div class="empty-box">Очікуйте графік хорів.' + fabHint('графік хорів') + toHome() + '</div>';
   var today = S.data.today, h = adm, mine = {}, next = null;
   days.forEach(function (d) { d.items.forEach(function (it) {
     if (it.mine) { mine[it.choir] = true; if (!next && d.date >= today) next = { d: d, it: it }; }
@@ -1542,7 +1567,7 @@ function eventsHtml(mo) {
   /* «Розбір Слова» — служіння, а не захід (Давид 01.12.2026): у «Заходах» його немає, на Головній лишається */
   var ev = S.evList = allEvents().filter(function (e) { return e.date <= z && (e.end || e.date) >= a && !/^\s*розбір\s+слова/i.test(e.title); })
     .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }), adm = ''; /* «Додати захід» — кругла кнопка «+» унизу справа над панеллю (Давид 01.12.2026), див. render() */
-  if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + toHome() + '</div>';
+  if (!ev.length) return adm + '<div class="empty-box">Очікуйте графік заходів.' + (S.data.admin ? '<span class="fab-hint">Натисніть «+» унизу справа, щоб додати захід.</span>' : '') + toHome() + '</div>';
   var today = S.data.today, h = adm, next = null;
   ev.forEach(function (e) { if (!next && (e.end || e.date) >= today) next = e; });
   var open = '', shut = false, nPast = ev.filter(function (e) { return (e.end || e.date) < today; }).length, fold = nPast && nPast < ev.length;
@@ -1786,7 +1811,7 @@ function openEv(i, src) {
     '<div class="fld-row" id="edTCustom"' + (ED.tCustom ? '' : ' style="display: none"') + '>' +
       f('edTime', 'Час початку', 'time', t1, live) + f('edTimeEnd', 'Час кінця', 'time', t2, live) + '</div>' +
     '<div id="edClash" style="display: flex; flex-direction: column; gap: 8px"></div>' +
-    '<div><button type="button" class="multi-btn" id="edMultiBtn" aria-expanded="' + ED.multi + '" onclick="toggleMulti()">Кілька днів</button></div>' +
+    '<div><button type="button" class="multi-btn' + (ED.multi ? ' on' : '') + '" id="edMultiBtn" aria-expanded="' + ED.multi + '" onclick="toggleMulti()">Кілька днів</button></div>' +
     '<div id="edMulti" style="display: ' + (ED.multi ? 'flex' : 'none') + '; flex-direction: column; gap: 8px">' +
       f('edEnd', 'Дата кінця', 'date', e.end, ' oninput="edTimeChanged()" onchange="edTimeChanged()"') +
       '<div class="fld-hint">Останній день заходу.</div></div>' +
@@ -1966,7 +1991,7 @@ function renderEvAct() {
     h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\', true)">Так, зберегти з накладкою</button>' +
       '<button class="cancel" onclick="ED.confirmClash = false; ED.msg = \'\'; renderEvAct()">Змінити час або місце</button>';
   } else {
-    h += '<div class="act-row"><button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>' +
+    h += '<div class="act-row">' + KB_BTN + '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>' +
       (ED.ev ? '<button class="btn ghost copy" onclick="copyEv()" aria-label="Створити копію заходу">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>Копія</button>' : '') + '</div>';
     if (ED.ev) h2 += '<button class="btn ghost full" onclick="ED.confirmDel = true; renderEvAct()">Видалити</button>';
@@ -1975,6 +2000,10 @@ function renderEvAct() {
   document.getElementById('edAct').innerHTML = h;
   document.getElementById('edAct2').innerHTML = h2;
 }
+/* «Сховати клавіатуру» (Давид 01.12.2026) — видно лише коли клавіатура відкрита (html.kb) */
+var KB_BTN = '<button type="button" class="kb-hide" aria-label="Сховати клавіатуру" onmousedown="event.preventDefault()" onclick="hideKb()">' +
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8"/><path d="M9 19l3 3l3 -3"/></svg></button>';
+function hideKb() { var a = document.activeElement; if (a && a.blur) a.blur(); }
 /** №8: копія для повторюваних заходів — усе, крім дати. */
 function copyEv() {
   var v = function (id) { return (document.getElementById(id).value || '').trim(); }, t1 = v('edTime'), t2 = v('edTimeEnd');
@@ -2035,9 +2064,11 @@ function uploadAdminHtml(kind) {
   var st = CF.state === 'busy' ? '<div class="sw-wait"><div class="spin small"></div>Надсилаю ' + esc(CF.name) + '…</div>'
     : CF.state === 'ok' ? '<div class="sw-msg">Файл «' + esc(CF.name) + '» отримано. Графік з\'явиться тут після перевірки.</div>'
     : CF.state === 'err' ? '<div class="sw-msg warn">' + esc(CF.name) + '</div>' : '';
-  return '<button class="adm" onclick="CF.kind = \'' + kind + '\'; document.getElementById(\'choirFile\').click()">Завантажити графік ' + (kind === 'sermon' ? 'проповідей' : 'хорів') + ' (фото або Word)</button>' +
-    (st ? '<div style="margin: -4px 0 12px">' + st + '</div>' : '');
+  /* кнопку замінив «+» унизу справа; тут лише стан надсилання */
+  return st ? '<div style="margin: 0 0 12px">' + st + '</div>' : '';
 }
+function pickSchedule(kind) { if (CF.state === 'busy') return; CF.kind = kind; document.getElementById('choirFile').click(); }
+function fabHint(what) { return S.data.admin ? '<span class="fab-hint">Натисніть «+» унизу справа, щоб завантажити ' + what + ' (фото або Word).</span>' : ''; }
 function choirFilePicked(inp) {
   var file = inp.files && inp.files[0];
   inp.value = '';
