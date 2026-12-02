@@ -368,7 +368,7 @@
   .card.oc > .card-h.one.nt { grid-template-columns: minmax(0, 1fr); }
   .one-t { max-width: 9em; font-style: normal; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
   .one-t span { white-space: nowrap; }
-  /* назва займає все місце й обрізається «…» (дотик — повністю); «незабаром» — завжди в першому рядку, після назви (Давид 02.12.2026) */
+  /* назва займає все місце й обрізається «…» (дотик — повністю) */
   .card.oc .card-h.one > b { grid-column: -2; align-items: baseline; gap: 2px 8px; }
   .card.oc .card-h.one > b .one-n { flex: 0 1 auto; }
   /* вузький екран і великий текст: час — над назвою (усе одно по одному лівому краю), інакше назві лишається кілька літер */
@@ -390,7 +390,13 @@
   .past-box > summary::after { content: '›'; font-size: 22px; transform: rotate(90deg); }
   .past-box[open] > summary { margin-bottom: 10px; }
   .past-box[open] > summary::after { transform: rotate(-90deg); }
-  .card-h.one > b .badge { flex-shrink: 0; align-self: center; margin-left: 0; padding: 1px 7px; font-size: 13px; font-weight: 700; background: var(--blue); color: #fff; }
+  /* «Незабаром» — світло-лавандова смужка на всю ширину над карткою, напис по центру (Давид 02.12.2026); олівець опускається під неї */
+  .soon-bar {
+    margin: -10px -14px 0; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-s) var(--r-s) 0 0;
+    background: #e9e5f8; color: #4a3c8c; font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  }
+  .card.oc > .soon-bar + .card-h.one { margin-top: 0; }
+  .card.oc.has-soon > .ed-mini { top: 26px; }
   .card-h.one .one-s .tag { background: var(--card); }
   .card.oc .row { min-height: 0; padding: 3px 0; gap: 10px; }
   .card.oc .row .name { line-height: 1.25; }
@@ -1648,7 +1654,8 @@ function gCard(g, iso, extra) {
     var sp = extra.span ? extra.span.split(' – ') : [], span = sp[1] ? (sp[0].slice(3) === sp[1].slice(3) ? sp[0].slice(0, 2) : sp[0]) + '–' + sp[1] : sp[0] || '';
     var when = (span ? '<span>' + esc(span) + (g.time ? ',' : '') + '</span> ' : '') + (g.time ? '<span>' + esc(g.time) + '</span>' : '');
     var sub = (g.ev && g.ev.min ? '<span class="one-min">' + esc(g.ev.min) + '</span>' : '') + (t.tag === 'Захід' ? '' : tagHtml);
-    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (my ? ' my' : '') + '"><div class="card-h one' + (when ? '' : ' nt') + '">' +
+    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (extra.soon ? ' has-soon' : '') + (my ? ' my' : '') + '">' +
+      (extra.soon ? '<div class="soon-bar">Незабаром</div>' : '') + '<div class="card-h one' + (when ? '' : ' nt') + '">' +
       (when ? '<em class="one-t">' + when + '</em>' : '') +
       '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')"><span class="one-n">' + esc(t.title) + '</span>' + (extra.inB || '') + '</b>' + /* дотик — назва повністю */
       (sub ? '<div class="one-s">' + sub + '</div>' : '') +
@@ -1726,7 +1733,7 @@ function eventsHtml(mo) {
     }
     var card = gCard({ kind: 'ev', time: e.time || '', title: e.title, ev: e }, e.date, {
       one: true,
-      inB: !now && e === next ? '<span class="badge">незабаром</span>' : '', /* Давид 02.12.2026: «незабаром» — у першому рядку, після назви */
+      soon: !now && e === next, /* Давид 02.12.2026: «Незабаром» — лавандовою смужкою над карткою */
       head: S.data.admin && e.row ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + ei + ')">' + PEN_ICO + '</button>' : '',
       span: till ? dm(e.date) + ' – ' + dm(e.end) : '',
       rows: '<span class="sr">' + esc(when) + '</span>'
