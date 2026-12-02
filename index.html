@@ -291,10 +291,14 @@
   .sheet .give { font-size: 15px; color: var(--muted); }
   .steps { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
   .cancel { align-self: center; background: none; border: 0; font-size: 15px; font-weight: 600; color: var(--navy); padding: 10px; min-height: 44px; }
-  #edUi .sheet { max-height: calc(var(--vvh, var(--vh)) * .92); }
+  /* Форма заходу (Давид 02.12.2026, як «Новий захід» у Календарі iOS): шапка — смужка й назва, посередині — форма, що прокручується,
+     внизу — панель «Зберегти», яка не прокручується. Тло сіре, поля — білими групами Коли / Хто / Опис. */
+  #edUi .sheet { max-height: calc(var(--vvh, var(--vh)) * .92); overflow: hidden; padding: 10px 0 0; gap: 0; background: var(--bg); }
+  #edUi .sh-head { position: static; margin: 0; padding: 6px 18px 10px; background: none; min-height: 44px; touch-action: none; }
+  .ed-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 16px 20px; }
   /* Клавіатура відкрита (Давид 01.12.2026: «екран поліз догори»): шторка стоїть від верху видимої частини екрана
-     (--vvt — на скільки iPhone зсунув сторінку), висотою рівно до клавіатури; прокручується лише вона сама. */
-  html.kb #edUi .sheet { top: calc(var(--vvt, 0px) + 8px); bottom: auto; max-height: calc(var(--vvh) - 16px); border-radius: 24px; }
+     (--vvt — на скільки iPhone зсунув сторінку), висотою рівно до клавіатури — «Зберегти» одразу над клавіатурою. */
+  html.kb #edUi .sheet { top: calc(var(--vvt, 0px) + 8px); bottom: auto; height: calc(var(--vvh) - 16px); max-height: none; border-radius: 24px; }
   .sw-cap { font-size: 15px; font-weight: 700; color: var(--muted); }
   .sw-list { display: flex; flex-direction: column; gap: 8px; }
   .cand {
@@ -359,9 +363,22 @@
   .card-h.one .one-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .card.g .card-h.one b.full { white-space: normal; }
   .card.g .card-h.one b.full .one-n { overflow: visible; text-wrap: balance; }
-  .card.oc > .card-h.one { flex-direction: column; align-items: stretch; gap: 2px; }
-  .one-x { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
-  .one-x em { font-style: normal; }
+  /* Давид 02.12.2026: перший рядок — час, назва й «незабаром»; другий — служіння, лівий край по назві.
+     Колонка часу — за шириною часу (не ширша за 9em: «14–20.12, 10:00» переноситься після коми). */
+  .card.oc > .card-h.one { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 10px; }
+  .card.oc > .card-h.one.nt { grid-template-columns: minmax(0, 1fr); }
+  .one-t { max-width: 9em; font-style: normal; font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
+  .one-t span { white-space: nowrap; }
+  /* назва займає все місце й обрізається «…» (дотик — повністю) */
+  .card.oc .card-h.one > b { grid-column: -2; align-items: baseline; gap: 2px 8px; }
+  .card.oc .card-h.one > b .one-n { flex: 0 1 auto; }
+  /* вузький екран і великий текст: час — над назвою (усе одно по одному лівому краю), інакше назві лишається кілька літер */
+  @media (max-width: 360px) {
+    html.big .card.oc > .card-h.one { grid-template-columns: minmax(0, 1fr); }
+    html.big .card.oc .card-h.one > b { flex-wrap: wrap; }
+  }
+  .one-s { grid-column: -2; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .one-s > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .one-min { font-size: 13px; font-weight: 600; color: var(--muted); }
   .ev-n.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .more { align-self: flex-start; border: 0; background: none; padding: 0 12px 0 0; min-height: 44px; margin-bottom: -6px; font: inherit; font-size: 15px; font-weight: 700; color: var(--hdr); }
@@ -374,8 +391,14 @@
   .past-box > summary::after { content: '›'; font-size: 22px; transform: rotate(90deg); }
   .past-box[open] > summary { margin-bottom: 10px; }
   .past-box[open] > summary::after { transform: rotate(-90deg); }
-  .card-h.one .one-x .badge { margin-left: 0; padding: 1px 7px; font-size: 13px; background: var(--blue); color: #fff; }
-  .card-h.one .one-x .tag { background: var(--card); }
+  /* «Незабаром» — світло-лавандова смужка на всю ширину над карткою, напис по центру (Давид 02.12.2026); олівець опускається під неї */
+  .soon-bar {
+    margin: -10px -14px 0; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-s) var(--r-s) 0 0;
+    background: #e9e5f8; color: #4a3c8c; font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  }
+  .card.oc > .soon-bar + .card-h.one { margin-top: 0; }
+  .card.oc.has-soon > .ed-mini { top: 26px; }
+  .card-h.one .one-s .tag { background: var(--card); }
   .card.oc .row { min-height: 0; padding: 3px 0; gap: 10px; }
   .card.oc .row .name { line-height: 1.25; }
   .card.oc .ico { width: 20px; height: 20px; }
@@ -416,7 +439,6 @@
   .cal-g button.on i { background: #fff; }
   .cal-n { font-size: 13px; font-weight: 400; color: var(--muted); padding: 6px 4px 0; }
   .busy { display: flex; flex-direction: column; gap: 4px; }
-  .busy-h { font-size: 13px; font-weight: 700; color: var(--muted); }
   .busy div.it { padding: 8px 10px; border-radius: var(--r-s); font-size: 15px; font-weight: 600; background: var(--blue-soft); color: var(--hdr); overflow-wrap: break-word; }
   .busy div.it.mz { background: var(--fill); color: var(--muted); font-weight: 500; }
   .busy .free { font-size: 15px; color: var(--muted); }
@@ -431,16 +453,77 @@
   .t-sum { font-size: 15px; font-weight: 700; color: var(--hdr); font-variant-numeric: tabular-nums; }
   .t-sum:empty { display: none; }
   .t-none { font-size: 15px; font-weight: 500; color: var(--muted); }
-  .multi-btn {
-    min-height: 44px; padding: 0 14px; border-radius: var(--r-m); border: 2px dashed var(--line); background: #fff; font: inherit; font-size: 15px;
-    font-weight: 600; color: var(--hdr);
+  /* №7: «Зберегти» завжди видно — панель поза прокруткою, внизу шторки; з клавіатурою — одразу над нею */
+  .ed-foot {
+    flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px calc(12px + var(--safe-b)); background: #fff;
+    box-shadow: 0 -1px 0 var(--hair);
   }
-  .multi-btn.on { border-style: solid; border-color: var(--hdr); }
-  /* №7: «Зберегти» завжди видно — панель закріплена внизу шторки */
-  #edAct:not(:empty) {
-    position: sticky; bottom: calc(-24px - var(--safe-b)); z-index: 2; display: flex; flex-direction: column; gap: 10px;
-    margin: 0 -18px; padding: 10px 18px calc(12px + var(--safe-b)); background: #fff; box-shadow: 0 -1px 0 var(--hair);
+  html.kb .ed-foot { padding-bottom: 10px; }
+  .ed-foot .cancel { padding: 6px; }
+  .btn.danger { background: var(--sun); color: #fff; }
+  /* Групи, як у Календарі iOS: підпис секції над білою групою, рядки розділені тонкою лінією */
+  .ed-cap { margin: 18px 4px 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; text-transform: uppercase; }
+  .ed-grp { background: #fff; border-radius: var(--r-m); padding: 0 14px; display: flex; flex-direction: column; }
+  .ed-grp > * + * { border-top: 1px solid var(--hair); }
+  .ed-grp > .ed-in { border-top: 0; }
+  .ed-grp > .noline, .ed-grp > :empty { border-top: 0; }
+  .ed-blk { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
+  .ed-blk > .lbl { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .ed-grp input, .ed-grp textarea, .ed-grp select {
+    width: 100%; min-width: 0; border: 0; border-radius: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 400; color: var(--ink);
+    padding: 0; outline-offset: 2px;
   }
+  .ed-grp input::placeholder, .ed-grp textarea::placeholder { color: #9aa1ad; }
+  /* Давид 02.12.2026: рамка фокусу виходила за поле назви — у полях форми, як в iOS, досить курсора; у сірих полях — рамка всередині */
+  .ed-grp input:focus-visible, .ed-grp textarea:focus-visible { outline: none; }
+  .ed-in input:focus-visible, .ed-grp .fld input:focus-visible { box-shadow: inset 0 0 0 2px var(--hdr); }
+  .ed-grp textarea.ag { display: block; resize: none; overflow: hidden; line-height: 1.35; overflow-wrap: break-word; }
+  .ed-ttl { min-height: 52px; padding: 14px 0 !important; font-weight: 600 !important; }
+  .frow textarea.ag { padding: 11px 0; min-height: 44px; }
+  .ed-in { padding: 0 0 12px; }
+  .ed-in input { min-height: 44px; padding: 0 12px; border-radius: var(--r-m); background: var(--fill); }
+  /* Рядок «підпис — значення»; якщо не вміщається (вузький екран, великий текст), значення переходить під підпис */
+  .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 50px; padding: 6px 0; }
+  .frow > .lbl { flex: 0 0 auto; font-size: 17px; color: var(--ink); }
+  .frow > .ctl { flex: 1 1 150px; min-width: 0; display: flex; align-items: center; }
+  .frow select {
+    min-height: 44px; padding-right: 24px; color: var(--hdr); text-overflow: ellipsis; -webkit-appearance: none; appearance: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231f3d63' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9l4 -4l4 4M16 15l-4 4l-4 -4'/%3E%3C/svg%3E") no-repeat right 2px center;
+  }
+  .frow input { min-height: 44px; }
+  .frow input[type=date] { color: var(--hdr); }
+  /* Рядок дати: «Сб, 26 грудня · Центр міста», по тапу розгортає календар */
+  .ed-date {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; font: inherit; text-align: left;
+    color: var(--ink);
+  }
+  .ed-date svg.ic { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--hdr); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ed-date .tx { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+  .ed-date .tx i { font-style: normal; font-weight: 400; color: var(--muted); }
+  .ed-date .tx.none { color: var(--hdr); }
+  .ed-date .chev { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease-out; }
+  .ed-date[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .cal-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s cubic-bezier(.2, .8, .2, 1); border-top: 0 !important; }
+  .cal-wrap.open { grid-template-rows: 1fr; }
+  .cal-wrap > div { overflow: hidden; min-height: 0; }
+  .cal-wrap .cal { border: 0; padding: 0 0 8px; }
+  .busy-line { border-top: 0 !important; margin-top: -6px; padding: 0 0 10px 34px; }
+  .busy-line .free { font-size: 15px; color: var(--muted); }
+  .busy-line div.it { padding: 6px 10px; font-size: 15px; }
+  /* Перемикач «Кілька днів» */
+  .sw { position: relative; flex-shrink: 0; width: 51px; height: 31px; border: 0; border-radius: var(--r-p); background: #d9dde4; padding: 0; margin-left: auto; transition: background .2s ease-out; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+  .sw[aria-checked="true"] { background: var(--hdr); }
+  .sw[aria-checked="true"]::after { transform: translateX(20px); }
+  .frow.tap { cursor: pointer; }
+  .ed-note { min-height: 96px; padding: 12px 0 !important; resize: none; line-height: 1.45; }
+  .ed-del {
+    width: 100%; min-height: 50px; margin-top: 18px; border: 0; border-radius: var(--r-m); background: #fff; font: inherit; font-size: 17px; font-weight: 600;
+    color: var(--sun);
+  }
+  .ed-del:active { background: #fbe9ec; }
+  .ed-grp .fld input { min-height: 44px; padding: 0 12px; border-radius: var(--r-m); background: var(--fill); }
+  .ed-clash:not(:empty) { padding: 0 0 12px; border-top: 0 !important; display: flex; flex-direction: column; gap: 8px; }
   .act-row { display: flex; gap: 10px; }
   .act-row .btn.full { flex: 1; }
   .btn.copy { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 48px; }
@@ -559,6 +642,7 @@
   @media (prefers-reduced-motion: reduce) {
     .body.a-next, .body.a-prev { animation: aFade .16s ease-out; }
     .seg .pill { transition: none; }
+    .cal-wrap, .sw, .sw::after, .ed-date .chev { transition: none; }
     .open .sheet, .open.closing .sheet { animation: shFade .2s ease-out; }
     .open.closing .sheet { animation: shFadeOut .18s ease-in forwards; }
     #helpUi.open { animation: shFade .2s ease-out; }
@@ -594,6 +678,9 @@
   .call .ph { font-weight: 500; }
   .ld-note { font-size: 15px; font-weight: 500; color: var(--muted); }
   html.big #app, html.big .sheet, html.big .h-body { zoom: 1.15; }
+  /* шторка форми збільшена в 1,15 раза — її висоту й відступ ділимо, щоб шапка не виходила за верх екрана */
+  html.big #edUi .sheet { max-height: calc(var(--vvh, var(--vh)) * .92 / 1.15); }
+  html.big.kb #edUi .sheet { top: calc((var(--vvt, 0px) + 8px) / 1.15); height: calc((var(--vvh) - 16px) / 1.15); max-height: none; }
   html.big .bnav, html.big .fab { zoom: .87; } /* нижня панель і «+» — звичайного розміру й при великому тексті: підписи не обрізаються (перевірка 01.12.2026, 320 px) */
   html.big .month h1 { font-size: 19px; } /* із засічками назва ширша — щоб «Грудень 2026» лишалась в один рядок */
   .seg.tsz { position: relative; top: auto; margin: 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
@@ -656,9 +743,10 @@
   <div class="shade" onclick="closeEv()"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
     <div class="grip" aria-hidden="true"></div>
-    <div class="sh-head"><h3 id="edTitle">Новий захід</h3>
-      <button class="sh-x" aria-label="Закрити форму" onclick="closeEv()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="edBody" style="display: flex; flex-direction: column; gap: 12px"></div>
+    <!-- Хрестика немає (Давид 02.12.2026): закрити — свайпом униз, тапом по затемненню або «Назад» Telegram -->
+    <div class="sh-head"><h3 id="edTitle">Новий захід</h3></div>
+    <div class="ed-scroll" id="edScroll"><div id="edBody"></div></div>
+    <div class="ed-foot" id="edAct"></div>
   </div>
 </div>
 <input type="file" id="choirFile" accept="image/*,.doc,.docx,.pdf" style="display: none" onchange="choirFilePicked(this)">
@@ -734,36 +822,59 @@ function hideSheet(id, now) {
   setTimeout(function () { if (ui.className === 'open closing') { ui.className = ''; sh.style.transform = ''; sh.style.removeProperty('--drag-y'); } }, 230);
 }
 /** Смужку вгорі шторки можна тягнути вниз: шторка йде за пальцем; відпустили далеко або швидко — закривається, інакше повертається. */
+/* Форма заходу (Давид 02.12.2026): тягнути можна ще й за шапку, а також за саму форму, коли вона прокручена до самого верху.
+   Якщо close() повертає false (є незбережені зміни — спершу питання «Скасувати зміни?»), шторка повертається на місце. */
 function gripSetup(id, close) {
   var ui = document.getElementById(id), sh = ui.querySelector('.sheet'), g = ui.querySelector('.grip');
   var y0 = 0, dy = 0, hist = [], on = false;
-  g.addEventListener('pointerdown', function (e) {
-    on = true; y0 = e.clientY; dy = 0; hist = [{ y: e.clientY, t: e.timeStamp }];
-    try { g.setPointerCapture(e.pointerId); } catch (x) {}
-    sh.classList.add('dragging'); sh.style.transition = 'none';
-  });
-  g.addEventListener('pointermove', function (e) {
+  var begin = function (y, t) { on = true; y0 = y; dy = 0; hist = [{ y: y, t: t }]; sh.classList.add('dragging'); sh.style.transition = 'none'; };
+  var move = function (y, t) {
     if (!on) return;
-    dy = e.clientY - y0;
-    var y = dy > 0 ? dy : -Math.sqrt(-dy) * 2; /* угору — лише трохи, з опором */
-    sh.style.transform = 'translateY(' + y + 'px)';
-    hist.push({ y: e.clientY, t: e.timeStamp }); if (hist.length > 5) hist.shift();
-  });
+    dy = y - y0;
+    var p = dy > 0 ? dy : -Math.sqrt(-dy) * 2; /* угору — лише трохи, з опором */
+    sh.style.transform = 'translateY(' + p + 'px)';
+    hist.push({ y: y, t: t }); if (hist.length > 5) hist.shift();
+  };
+  var back = function () {
+    sh.style.transition = 'transform .25s cubic-bezier(.2, .8, .2, 1)'; sh.style.transform = '';
+    setTimeout(function () { sh.style.transition = ''; }, 260);
+  };
   var end = function () {
     if (!on) return;
     on = false; sh.classList.remove('dragging');
     var a = hist[0], b = hist[hist.length - 1], v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) * 1000 : 0; /* px/с */
     var land = dy + (v / 1000) * 0.99 / (1 - 0.99); /* куди «докотилася б» шторка */
     if (land > sh.offsetHeight * 0.35 && dy > 10) {
+      if (close() === false) return back();
       sh.style.transition = ''; sh.style.setProperty('--drag-y', 'translateY(' + Math.max(dy, 0) + 'px)'); sh.style.transform = '';
-      close();
-    } else {
-      sh.style.transition = 'transform .25s cubic-bezier(.2, .8, .2, 1)'; sh.style.transform = '';
-      setTimeout(function () { sh.style.transition = ''; }, 260);
-    }
+    } else back();
   };
-  g.addEventListener('pointerup', end);
-  g.addEventListener('pointercancel', end);
+  [g, id === 'edUi' ? ui.querySelector('.sh-head') : null].forEach(function (h) {
+    if (!h) return;
+    h.addEventListener('pointerdown', function (e) { try { h.setPointerCapture(e.pointerId); } catch (x) {} begin(e.clientY, e.timeStamp); });
+    h.addEventListener('pointermove', function (e) { move(e.clientY, e.timeStamp); });
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+  });
+  var sc = ui.querySelector('.ed-scroll');
+  if (!sc) return;
+  /* Форма: тягнемо шторку, лише коли форма вже на самому верху й палець іде вниз; інакше — звичайна прокрутка */
+  var ty = null, tx = 0;
+  sc.addEventListener('touchstart', function (e) { ty = e.touches.length === 1 && sc.scrollTop <= 0 ? e.touches[0].clientY : null; tx = ty == null ? 0 : e.touches[0].clientX; }, { passive: true });
+  sc.addEventListener('touchmove', function (e) {
+    if (ty == null) return;
+    var t = e.touches[0];
+    if (!on) {
+      var d = t.clientY - ty;
+      if (d < 0 || Math.abs(t.clientX - tx) > Math.abs(d) || sc.scrollTop > 0) { ty = null; return; }
+      if (d < 8) return;
+      begin(t.clientY, e.timeStamp);
+    }
+    e.preventDefault();
+    move(t.clientY, e.timeStamp);
+  }, { passive: false });
+  sc.addEventListener('touchend', function () { ty = null; end(); });
+  sc.addEventListener('touchcancel', function () { ty = null; end(); });
 }
 
 /**
@@ -792,7 +903,7 @@ function kbSetup() {
     var t = e.target;
     if (!/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
     setTimeout(function () {
-      var sh = t.closest('.sheet'); if (!sh) return;
+      var sh = t.closest('.ed-scroll'); if (!sh) return;
       var tr = t.getBoundingClientRect(), sr = sh.getBoundingClientRect();
       sh.scrollTo({ top: sh.scrollTop + (tr.top - sr.top) - (sh.clientHeight - tr.height) / 2, behavior: 'smooth' });
     }, 350);
@@ -1538,12 +1649,16 @@ function gCard(g, iso, extra) {
     /* Давид 01.12.2026: час і назва в одному рядку («12:00 БА «Серце в долонях»»), щільніше, усе по лівому краю; олівець — у кутку */
     /* Давид 01.12.2026 12:33: перший рядок — час (і «найближчий»), під ним — назва в один рядок */
     /* багатоденний — дати на місці часу, без окремого рядка (Давид 01.12.2026, №1); служіння — тихим підписом */
-    var when = (extra.span ? extra.span + (g.time ? ', ' : '') : '') + (g.time || '');
-    var meta = (when ? '<em>' + esc(when) + '</em>' : '') + (g.ev && g.ev.min ? '<span class="one-min">' + esc(g.ev.min) + '</span>' : '') +
-      (t.tag === 'Захід' ? '' : tagHtml) + (extra.inB || '');
-    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (my ? ' my' : '') + '"><div class="card-h one">' +
-      (meta ? '<div class="one-x">' + meta + '</div>' : '') +
-      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')"><span class="one-n">' + esc(t.title) + '</span></b>' + /* дотик — назва повністю */
+    /* Давид 02.12.2026: час | назва + «незабаром»; під назвою — служіння (лівий край по назві) */
+    /* багатоденний — коротко: «14–20.12», через місяць — «28.12–03.01» (щоб назві лишалось місце) */
+    var sp = extra.span ? extra.span.split(' – ') : [], span = sp[1] ? (sp[0].slice(3) === sp[1].slice(3) ? sp[0].slice(0, 2) : sp[0]) + '–' + sp[1] : sp[0] || '';
+    var when = (span ? '<span>' + esc(span) + (g.time ? ',' : '') + '</span> ' : '') + (g.time ? '<span>' + esc(g.time) + '</span>' : '');
+    var sub = (g.ev && g.ev.min ? '<span class="one-min">' + esc(g.ev.min) + '</span>' : '') + (t.tag === 'Захід' ? '' : tagHtml);
+    return '<div class="card g t-' + t.cls + ' evt oc' + (extra.head ? ' has-ed' : '') + (extra.soon ? ' has-soon' : '') + (my ? ' my' : '') + '">' +
+      (extra.soon ? '<div class="soon-bar">Незабаром</div>' : '') + '<div class="card-h one' + (when ? '' : ' nt') + '">' +
+      (when ? '<em class="one-t">' + when + '</em>' : '') +
+      '<b title="' + esc(t.title) + '" onclick="this.classList.toggle(\'full\')"><span class="one-n">' + esc(t.title) + '</span>' + (extra.inB || '') + '</b>' + /* дотик — назва повністю */
+      (sub ? '<div class="one-s">' + sub + '</div>' : '') +
       '</div>' + (extra.head || '') + (extra.rows || '') + rows + '</div>';
   }
   if (g.kind === 'svc') /* служіння — заголовок як у «Неділя і свята»: «Ранкове служіння, Заповідь / Різдво Христове» (Давид 01.12.2026) */
@@ -1618,7 +1733,7 @@ function eventsHtml(mo) {
     }
     var card = gCard({ kind: 'ev', time: e.time || '', title: e.title, ev: e }, e.date, {
       one: true,
-      inB: !now && e === next ? '<span class="badge">незабаром</span>' : '', /* Давид 01.12.2026: «незабаром», поруч із часом */
+      soon: !now && e === next, /* Давид 02.12.2026: «Незабаром» — лавандовою смужкою над карткою */
       head: S.data.admin && e.row ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + ei + ')">' + PEN_ICO + '</button>' : '',
       span: till ? dm(e.date) + ' – ' + dm(e.end) : '',
       rows: '<span class="sr">' + esc(when) + '</span>'
@@ -1820,41 +1935,118 @@ function openEv(i, src) {
   ED = { mo: (ev0 && monthOf(ev0.date)) || mo, ev: ev0, busy: false, confirmDel: false, confirmClash: false, msg: '',
     date: date, cal: (date || (S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key)).slice(0, 7),
     place: known || '', other: !!(e.place && !known), multi: !!e.end,
-    tCustom: !!(t1 && T_START.indexOf(t1) < 0 || t2 && T_DUR.indexOf(dur) < 0), rOther: false, mAdd: false };
+    tCustom: !!(t1 && T_START.indexOf(t1) < 0 || t2 && T_DUR.indexOf(dur) < 0), rOther: false, mAdd: false,
+    calOpen: !date, confirmDrop: false }; /* календар згорнутий; розгорнутий — лише коли дати ще немає (копія) */
   document.getElementById('edTitle').textContent = ED.ev ? 'Змінити захід' : src ? 'Новий захід (копія)' : 'Новий захід';
   var f = function (id, label, type, val, extra) {
     return '<label class="fld">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (extra || '') + '></label>';
   };
-  var live = ' oninput="edTimeChanged()" onchange="edTimeChanged()"';
+  var live = ' oninput="edTimeChanged()" onchange="edTimeChanged()"', hide = ' style="display: none"';
+  /* Порядок як у «Новому заході» Календаря iOS (Давид 02.12.2026): назва й місце → Коли → Хто → Опис → Видалити */
   document.getElementById('edBody').innerHTML =
-    f('edTtl', 'Назва', 'text', e.title, ' placeholder="Сестринське зібрання" enterkeyhint="next"') +
-    '<div class="fld grp"><label for="edMinSel">Служіння</label><select id="edMinSel" onchange="pickMin(this.value)"></select>' +
-      '<input id="edMin" type="text" value="' + esc(e.min || '') + '" placeholder="Назва служіння" aria-label="Нове служіння" style="display: none"></div>' +
-    '<div class="fld grp" role="group" aria-label="Де">Де<div class="pl-chips" id="edPl"></div>' +
-      '<input id="edPlace" type="text" value="' + esc(ED.other ? e.place : '') + '" placeholder="Назва місця" aria-label="Інше місце" oninput="edLive(); edChanged()"' +
-      ' style="margin-top: 4px' + (ED.other ? '' : '; display: none') + '"></div>' +
-    '<div class="fld grp" role="group" aria-label="Дата">Дата<div class="cal" id="edCal"></div></div>' +
-    '<div class="busy" id="edBusy"></div>' +
-    '<div class="fld grp" role="group" aria-label="Початок">Початок<div class="pl-chips" id="edT1c"></div></div>' +
-    '<div class="fld grp" role="group" aria-label="Тривалість">Тривалість<div class="pl-chips" id="edDurc"></div><div class="t-sum" id="edSpan"></div></div>' +
-    '<div class="fld-row" id="edTCustom"' + (ED.tCustom ? '' : ' style="display: none"') + '>' +
-      f('edTime', 'Час початку', 'time', t1, live) + f('edTimeEnd', 'Час кінця', 'time', t2, live) + '</div>' +
-    '<div id="edClash" style="display: flex; flex-direction: column; gap: 8px"></div>' +
-    '<div><button type="button" class="multi-btn' + (ED.multi ? ' on' : '') + '" id="edMultiBtn" aria-expanded="' + ED.multi + '" onclick="toggleMulti()">Кілька днів</button></div>' +
-    '<div id="edMulti" style="display: ' + (ED.multi ? 'flex' : 'none') + '; flex-direction: column; gap: 8px">' +
-      f('edEnd', 'Дата кінця', 'date', e.end, ' oninput="edTimeChanged()" onchange="edTimeChanged()"') +
-      '<div class="fld-hint">Останній день заходу.</div></div>' +
-    f('edWho', 'Для кого', 'text', e.who, ' placeholder="Сестри церкви" enterkeyhint="next"') +
-    '<div class="fld grp">Відповідальний<div class="pl-chips" id="edRecent"></div>' +
-      '<select id="edRespSel" aria-label="Відповідальний" onchange="pickRespSel(this.value)"></select>' +
-      '<input id="edResp" type="text" value="' + esc(e.resp || '') + '" placeholder="Прізвище та ім\'я" autocomplete="off" aria-label="Новий відповідальний"' +
-      ' oninput="renderResp()"' + (ED.rOther ? '' : ' style="display: none"') + '></div>' +
-    '<label class="fld">Опис<textarea id="edNote">' + esc(e.note || '') + '</textarea></label>' +
-    '<div id="edAct"></div><div id="edAct2" style="display: flex; flex-direction: column; gap: 10px"></div>';
+    '<div class="ed-grp">' +
+      '<textarea id="edTtl" class="ed-ttl ag" rows="1" placeholder="Назва заходу" aria-label="Назва" enterkeyhint="next">' + esc(e.title || '') + '</textarea>' +
+      '<div class="ed-blk" role="group" aria-label="Де"><span class="lbl" aria-hidden="true">Де</span><div class="pl-chips" id="edPl"></div></div>' +
+      '<div class="ed-in"' + (ED.other ? '' : hide) + '><input id="edPlace" type="text" value="' + esc(ED.other ? e.place : '') + '" placeholder="Назва місця"' +
+        ' aria-label="Інше місце" oninput="edLive(); edChanged()"></div>' +
+    '</div>' +
+    '<div class="ed-cap" id="edCapWhen">Коли</div>' +
+    '<div class="ed-grp" role="group" aria-labelledby="edCapWhen">' +
+      '<button type="button" class="ed-date" id="edDate" aria-controls="edCalW" onclick="toggleCal()"></button>' +
+      '<div class="busy busy-line" id="edBusy" aria-live="polite"></div>' +
+      '<div class="cal-wrap" id="edCalW"><div><div class="cal" id="edCal"></div></div></div>' +
+      '<div class="frow tap" onclick="toggleMulti()"><span class="lbl" id="edMultiL">Кілька днів</span>' +
+        '<button type="button" class="sw" role="switch" id="edMultiBtn" aria-checked="' + ED.multi + '" aria-labelledby="edMultiL" onclick="event.stopPropagation(); toggleMulti()"></button></div>' +
+      '<div class="frow" id="edMulti"' + (ED.multi ? '' : hide) + '><label class="lbl" for="edEnd">Останній день</label>' +
+        '<span class="ctl"><input id="edEnd" type="date" value="' + esc(e.end || '') + '" oninput="edTimeChanged()" onchange="edTimeChanged()"></span></div>' +
+      '<div class="ed-blk" role="group" aria-label="Початок"><span class="lbl" aria-hidden="true">Початок</span><div class="pl-chips" id="edT1c"></div></div>' +
+      '<div class="ed-blk" role="group" aria-label="Тривалість"><span class="lbl" aria-hidden="true">Тривалість</span><div class="pl-chips" id="edDurc"></div><div class="t-sum" id="edSpan"></div></div>' +
+      '<div class="ed-blk" id="edTCustom"' + (ED.tCustom ? '' : hide) + '><div class="fld-row">' +
+        f('edTime', 'Час початку', 'time', t1, live) + f('edTimeEnd', 'Час кінця', 'time', t2, live) + '</div></div>' +
+      '<div class="ed-clash" id="edClash"></div>' +
+    '</div>' +
+    '<div class="ed-cap" id="edCapWho">Хто</div>' +
+    '<div class="ed-grp" role="group" aria-labelledby="edCapWho">' +
+      '<div class="frow"><label class="lbl" for="edMinSel">Служіння</label><span class="ctl"><select id="edMinSel" onchange="pickMin(this.value)"></select></span></div>' +
+      '<div class="ed-in"' + hide + '><input id="edMin" type="text" value="' + esc(e.min || '') + '" placeholder="Назва служіння" aria-label="Нове служіння" oninput="edChanged()"></div>' +
+      '<div class="frow"><label class="lbl" for="edWho">Для кого</label><span class="ctl"><textarea id="edWho" class="ag" rows="1"' +
+        ' placeholder="Сестри церкви" enterkeyhint="next">' + esc(e.who || '') + '</textarea></span></div>' +
+      '<div class="frow"><label class="lbl" for="edRespSel">Відповідальний</label><span class="ctl"><select id="edRespSel" onchange="pickRespSel(this.value)"></select></span></div>' +
+      '<div class="ed-in"' + (ED.rOther ? '' : hide) + '><input id="edResp" type="text" value="' + esc(e.resp || '') + '" placeholder="Прізвище та ім\'я" autocomplete="off"' +
+        ' aria-label="Новий відповідальний" oninput="renderResp(); edChanged()"></div>' +
+    '</div>' +
+    '<div class="ed-cap" id="edCapNote">Опис</div>' +
+    '<div class="ed-grp"><textarea id="edNote" class="ed-note" aria-labelledby="edCapNote" placeholder="Програма, що взяти з собою…" oninput="edChanged()">' + esc(e.note || '') + '</textarea></div>' +
+    (ED.ev ? '<button type="button" class="ed-del" onclick="askDel()">Видалити захід</button>' : '');
   document.getElementById('edUi').className = 'open';
-  document.querySelector('#edUi .sheet').scrollTop = 0;
+  document.getElementById('edScroll').scrollTop = 0;
   sheetOn(closeEv);
   renderPlaces(); renderTimes(); renderMin(); renderResp(); edLive(); renderEvAct();
+  [].forEach.call(document.querySelectorAll('#edBody textarea.ag'), agFit);
+  ED.snap0 = src ? '' : edSnap(); /* копія ще ніде не збережена — закриття теж питає */
+}
+/* Рядок дати (Давид 02.12.2026): «Сб, 26 грудня · Центр міста»; тап — календар розгортається, вибір дня — згортається */
+var MON_GEN_FULL = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+var ICO_CAL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM16 3v4M8 3v4M4 11h16"/></svg>';
+var ICO_CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg>';
+function dLong(iso) { var d = dateOf(iso); return DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MON_GEN_FULL[d.getMonth()]; }
+function renderDate() {
+  var b = document.getElementById('edDate'), w = document.getElementById('edCalW');
+  if (!b) return;
+  var end = ED.multi ? (document.getElementById('edEnd').value || '') : '', pl = edPlace();
+  var tx = ED.date ? esc(dLong(ED.date)) + (end > ED.date ? ' – ' + esc(dLong(end)) : '') + (pl ? ' <i>· ' + esc(pl) + '</i>' : '') : 'Виберіть дату';
+  b.innerHTML = ICO_CAL + '<span class="tx' + (ED.date ? '' : ' none') + '">' + tx + '</span>' + ICO_CHEV;
+  b.setAttribute('aria-expanded', ED.calOpen);
+  b.setAttribute('aria-label', (ED.date ? 'Дата: ' + b.textContent : 'Виберіть дату') + (ED.calOpen ? '' : '. Відкрити календар'));
+  w.className = 'cal-wrap' + (ED.calOpen ? ' open' : '');
+  if (ED.calOpen) w.removeAttribute('inert'); else w.setAttribute('inert', '');
+}
+function toggleCal() {
+  ED.calOpen = !ED.calOpen;
+  if (ED.calOpen && ED.date) ED.cal = ED.date.slice(0, 7);
+  renderCal(); renderDate();
+}
+/* Назва й «Для кого» — в один рядок, але довгий текст видно повністю: поле росте; Enter — до наступного поля, а не новий рядок */
+function agFit(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (!t.classList || !t.classList.contains('ag')) return;
+  if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' ');
+  agFit(t); edChanged();
+});
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if (e.key !== 'Enter' || !t.classList || !t.classList.contains('ag')) return;
+  e.preventDefault();
+  var all = [].slice.call(document.querySelectorAll('#edBody input:not([type=date]):not([type=time]), #edBody textarea')).filter(function (x) { return x.offsetParent; });
+  var n = all[all.indexOf(t) + 1]; if (n) n.focus(); else t.blur();
+});
+/* Незбережені зміни: знімок полів при відкритті й зараз */
+function edSnap() {
+  var v = function (id) { var el = document.getElementById(id); return el ? (el.value || '').trim() : ''; };
+  return JSON.stringify([ED.date || '', ED.multi ? v('edEnd') : '', v('edTime'), v('edTimeEnd'), v('edTtl'), v('edMin'), edPlace(), v('edWho'), clean(v('edResp')), v('edNote')]);
+}
+/** Питання рідним вікном Telegram (червона кнопка); де його немає — у панелі внизу шторки. */
+function tgAsk(o, fallback) {
+  if (TG && TG.showPopup && (!TG.isVersionAtLeast || TG.isVersionAtLeast('6.2'))) {
+    try {
+      TG.showPopup({ title: o.title, message: o.msg.slice(0, 250),
+        buttons: [{ id: 'yes', type: 'destructive', text: o.yes }, { id: 'no', type: 'default', text: o.no }] },
+        function (id) { if (id === 'yes') o.ok(); });
+      return;
+    } catch (e) {}
+  }
+  fallback();
+}
+function askDrop() {
+  tgAsk({ title: 'Скасувати зміни?', msg: 'Зміни в заході не збережено.', yes: 'Скасувати зміни', no: 'Продовжити', ok: function () { closeEv(true); } },
+    function () { ED.confirmDrop = true; ED.confirmDel = false; ED.confirmClash = false; renderEvAct(); });
+}
+function askDel() {
+  if (ED.busy) return;
+  var t = ED.ev.title.length > 120 ? ED.ev.title.slice(0, 120) + '…' : ED.ev.title;
+  tgAsk({ title: 'Видалити захід?', msg: '«' + t + '» зникне з графіка й з таблиці.', yes: 'Видалити', no: 'Залишити', ok: function () { sendEv('del'); } },
+    function () { ED.confirmDel = true; ED.confirmDrop = false; ED.confirmClash = false; renderEvAct(); });
 }
 /* Списки доповнюються тим, що вже є в заходах: нове служіння чи людина, додані раз, далі є в списку (Давид 01.12.2026) */
 var ADD = '\u0001';
@@ -1877,20 +2069,27 @@ function renderMin() {
 function pickMin(v) {
   var inp = document.getElementById('edMin');
   ED.mAdd = v === ADD;
-  inp.style.display = ED.mAdd ? '' : 'none';
+  inp.parentNode.style.display = ED.mAdd ? '' : 'none';
   if (ED.mAdd) { inp.value = ''; inp.focus(); } else inp.value = v;
-  renderMin();
+  renderMin(); edChanged();
 }
-/** Початок і тривалість кнопками; «Інший…» / «Інша…» — звичайні поля часу. */
+/**
+ * Початок і тривалість кнопками; «Інший…» / «Інша…» — звичайні поля часу.
+ * Підсвічується те, що фактично задано (Давид 02.12.2026): 17:00–19:00 — «2 год», хоч час введено вручну;
+ * «Інший…» / «Інша…» — лише коли значення не збігається з жодною кнопкою; кінця немає — тривалість не підсвічена.
+ */
+function durTxt(m) { var h = Math.floor(m / 60), mm = m % 60; return ((h ? h + ' год' : '') + (mm ? ' ' + mm + ' хв' : '')).trim(); }
 function renderTimes() {
   var t1 = document.getElementById('edTime').value, t2 = document.getElementById('edTimeEnd').value;
   var dur = t1 && t2 ? (tmin(t2) - tmin(t1) + 1440) % 1440 : 0;
   var chip = function (label, on, js, cls) { return '<button type="button" class="' + (on ? 'on ' : '') + (cls || '') + '" aria-pressed="' + on + '" onclick="' + js + '">' + label + '</button>'; };
-  document.getElementById('edT1c').innerHTML = T_START.map(function (t) { return chip(t, !ED.tCustom && t1 === t, 'pickStart(\'' + t + '\')'); }).join('') +
-    chip('Інший…', ED.tCustom, 'pickCustom()', 'oth');
+  document.getElementById('edT1c').innerHTML = T_START.map(function (t) { return chip(t, t1 === t, 'pickStart(\'' + t + '\')'); }).join('') +
+    chip('Інший…', !!t1 && T_START.indexOf(t1) < 0, 'pickCustom(\'edTime\')', 'oth');
   document.getElementById('edDurc').innerHTML = !t1 ? '<span class="t-none">Спершу виберіть початок.</span>'
-    : T_DUR.map(function (d) { return chip(d / 60 + ' год', !ED.tCustom && dur === d, 'pickDur(' + d + ')'); }).join('') + chip('Інша…', ED.tCustom, 'pickCustom()', 'oth');
-  document.getElementById('edSpan').textContent = t1 ? t1 + '–' + (t2 || hhmm(tmin(t1) + EV_LEN)) + (t2 ? '' : ' (кінець не вказано — 2 год)') : '';
+    : T_DUR.map(function (d) { return chip(d / 60 + ' год', dur === d, 'pickDur(' + d + ')'); }).join('') +
+      chip('Інша…', dur > 0 && T_DUR.indexOf(dur) < 0, 'pickCustom(\'edTimeEnd\')', 'oth');
+  document.getElementById('edSpan').textContent = !t1 ? '' : t2 ? t1 + '–' + t2 + (dur ? ' · ' + durTxt(dur) : '')
+    : t1 + ' · кінець не вказано (рахуємо ' + durTxt(EV_LEN) + ')';
 }
 function pickStart(t) {
   var i = document.getElementById('edTime'), o = document.getElementById('edTimeEnd');
@@ -1899,40 +2098,42 @@ function pickStart(t) {
   edTimeChanged();
 }
 function pickDur(d) { var i = document.getElementById('edTime'); document.getElementById('edTimeEnd').value = hhmm(tmin(i.value) + d); edTimeChanged(); }
-function pickCustom() { ED.tCustom = true; document.getElementById('edTCustom').style.display = ''; renderTimes(); document.getElementById('edTime').focus(); }
+function pickCustom(id) { ED.tCustom = true; document.getElementById('edTCustom').style.display = ''; renderTimes(); document.getElementById(id || 'edTime').focus(); }
 function edTimeChanged() { renderTimes(); edChanged(); }
 function toggleMulti() {
   ED.multi = !ED.multi;
   if (!ED.multi) document.getElementById('edEnd').value = '';
-  document.getElementById('edMulti').style.display = ED.multi ? 'flex' : 'none';
-  document.getElementById('edMultiBtn').setAttribute('aria-expanded', ED.multi);
-  document.getElementById('edMultiBtn').className = 'multi-btn' + (ED.multi ? ' on' : '');
+  document.getElementById('edMulti').style.display = ED.multi ? '' : 'none';
+  document.getElementById('edMultiBtn').setAttribute('aria-checked', ED.multi);
   edChanged();
 }
-/** Відповідальний (№10 + список Давида): останні 3 — кнопками, усі контакти — у списку, «Інший…» — ввести вручну. */
+/** Відповідальний — лише список (Давид 02.12.2026): угорі «Останні» (3 імена), далі всі за абеткою, у кінці «+ Додати відповідального…». */
 function renderResp() {
   var cur = clean(document.getElementById('edResp').value), ppl = knownPeople();
   var recent = lsGet('ma_ev_resp', []).filter(function (n) { return n; }).slice(0, 3);
-  document.getElementById('edRecent').innerHTML = recent.map(function (n) {
-    return '<button type="button" class="' + (n === cur ? 'on' : '') + '" aria-pressed="' + (n === cur) + '" onclick="pickRespSel(this.textContent)">' + esc(n) + '</button>';
-  }).join('');
-  document.getElementById('edRecent').style.display = recent.length ? '' : 'none';
-  var sel = ED.rOther ? '\u0001' : cur;
+  var sel = ED.rOther ? '\u0001' : cur, used = false;
+  var opt = function (n) { var on = !used && n === sel; if (on) used = true; return '<option' + (on ? ' selected' : '') + '>' + esc(n) + '</option>'; };
   document.getElementById('edRespSel').innerHTML = '<option value=""' + (!sel ? ' selected' : '') + '>Не вказано</option>' +
-    ppl.map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') +
+    (recent.length ? '<optgroup label="Останні">' + recent.map(opt).join('') + '</optgroup><optgroup label="Усі">' + ppl.map(opt).join('') + '</optgroup>'
+      : ppl.map(opt).join('')) +
     '<option value="\u0001"' + (ED.rOther ? ' selected' : '') + '>+ Додати відповідального…</option>';
 }
 function pickRespSel(v) {
   var inp = document.getElementById('edResp');
   ED.rOther = v === '\u0001';
-  inp.style.display = ED.rOther ? '' : 'none';
+  inp.parentNode.style.display = ED.rOther ? '' : 'none';
   if (ED.rOther) { inp.value = ''; inp.focus(); } else inp.value = v;
-  renderResp();
+  renderResp(); edChanged();
 }
-function closeEv() { if (!ED.busy) { hideSheet('edUi'); sheetOff(closeEv); } }
+/** Закрити (свайп, затемнення, «Назад» Telegram): є незбережені зміни — спершу «Скасувати зміни?». false — шторка лишається. */
+function closeEv(force) {
+  if (ED.busy) return false;
+  if (force !== true && edSnap() !== ED.snap0) { askDrop(); return false; }
+  hideSheet('edUi'); sheetOff(closeEv);
+}
 function edOpen() { var u = document.getElementById('edUi'); return !!(u && u.className === 'open' && ED.cal && document.getElementById('edCal')); }
-function edLive() { if (edOpen()) { renderCal(); renderBusy(); renderClash(); } }
-function edChanged() { ED.confirmClash = false; ED.msg = ''; renderClash(); renderEvAct(); }
+function edLive() { if (edOpen()) { renderCal(); renderBusy(); renderClash(); renderDate(); } }
+function edChanged() { ED.confirmClash = false; ED.confirmDrop = false; ED.msg = ''; renderClash(); renderDate(); renderEvAct(); }
 function edPlace() { return ED.other ? (document.getElementById('edPlace').value || '').trim() : ED.place; }
 
 function renderPlaces() {
@@ -1943,7 +2144,7 @@ function renderPlaces() {
 function pickPlace(i) {
   ED.other = i < 0; ED.place = i < 0 ? '' : PLACES[i];
   var inp = document.getElementById('edPlace');
-  inp.style.display = ED.other ? '' : 'none';
+  inp.parentNode.style.display = ED.other ? '' : 'none';
   if (ED.other) inp.focus();
   renderPlaces(); edLive(); edChanged();
 }
@@ -1974,7 +2175,7 @@ function calGo(dir) {
   var keys = S.data.months.map(function (m) { return m.key; }).sort(), i = keys.indexOf(ED.cal) + dir;
   if (i >= 0 && i < keys.length) { ED.cal = keys[i]; renderCal(); }
 }
-function pickDay(iso) { ED.date = iso; renderCal(); renderBusy(); edChanged(); }
+function pickDay(iso) { ED.date = iso; ED.calOpen = false; renderCal(); renderBusy(); edChanged(); }
 
 /** Що вже є в цьому місці цього дня: заходи (блакитні) і молитовні зібрання (сірі — їх можна скасувати). */
 function renderBusy() {
@@ -1984,8 +2185,8 @@ function renderBusy() {
       return placeKey(e.place) === pk && e.date <= iso && iso <= (e.end || e.date) && !(ED.ev && e.row === ED.ev.row);
     }).map(function (e) { return '<div class="it">' + esc(evWhen(e)) + ' · ' + esc(e.title) + '</div>'; });
     if (pk === placeKey(MZ_PLACE)) gathersAt(iso).forEach(function (g) { items.push('<div class="it mz">' + esc(g.time) + ' · ' + esc(g.title) + '</div>'); });
-    h = '<span class="busy-h">' + DOW_FULL[dateOf(iso).getDay()] + ' ' + dm(iso) + ', ' + esc(edPlace()) + '</span>' +
-      (items.length ? items.join('') : '<span class="free">Цього дня тут вільно.</span>');
+    /* Коротко під рядком дати (Давид 02.12.2026): день і місце вже написані в самому рядку */
+    h = items.length ? items.join('') : '<span class="free">Тут цього дня вільно.</span>';
   }
   document.getElementById('edBusy').innerHTML = h;
 }
@@ -2007,15 +2208,22 @@ function renderClash() {
   }
   el.innerHTML = h;
 }
-/** Дії: головна (Зберегти + Копія) — у панелі, закріпленій унизу шторки (№7); Видалити / Скасувати — у кінці форми. */
+/**
+ * Панель унизу шторки (поза прокруткою, над клавіатурою): Зберегти + Копія; тут же — питання «Видалити?» і «Скасувати зміни?»,
+ * якщо рідного вікна Telegram немає. «Видалити захід» — червоним у кінці форми; «Скасувати» прибрано (Давид 02.12.2026).
+ */
 function renderEvAct() {
-  var h = '', h2 = '';
+  var h = '';
   if (ED.msg) h += '<div class="sw-msg warn" role="alert">' + esc(ED.msg) + '</div>';
   if (ED.busy) h += '<div class="sw-wait"><div class="spin small"></div>Зберігаю…</div>';
   else if (ED.confirmDel) {
-    h += '<div class="sw-msg warn">Видалити захід «' + esc(ED.ev.title) + '»? Рядок зникне з таблиці.</div>' +
-      '<button class="btn full" onclick="sendEv(\'del\')">Так, видалити</button>' +
-      '<button class="cancel" onclick="ED.confirmDel = false; renderEvAct()">Ні, залишити</button>';
+    h += '<div class="sw-msg warn" role="alert">Видалити захід «' + esc(ED.ev.title) + '»? Рядок зникне з таблиці.</div>' +
+      '<button class="btn danger full" onclick="sendEv(\'del\')">Видалити</button>' +
+      '<button class="cancel" onclick="ED.confirmDel = false; renderEvAct()">Залишити</button>';
+  } else if (ED.confirmDrop) {
+    h += '<div class="sw-msg" role="alert">Скасувати зміни? Їх ще не збережено.</div>' +
+      '<button class="btn danger full" onclick="closeEv(true)">Скасувати зміни</button>' +
+      '<button class="cancel" onclick="ED.confirmDrop = false; renderEvAct()">Продовжити</button>';
   } else if (ED.confirmClash) {
     h += '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\', true)">Так, зберегти з накладкою</button>' +
       '<button class="cancel" onclick="ED.confirmClash = false; ED.msg = \'\'; renderEvAct()">Змінити час або місце</button>';
@@ -2023,11 +2231,8 @@ function renderEvAct() {
     h += '<div class="act-row">' + KB_BTN + '<button class="btn full" onclick="sendEv(ED.ev ? \'edit\' : \'add\')">Зберегти</button>' +
       (ED.ev ? '<button class="btn ghost copy" onclick="copyEv()" aria-label="Створити копію заходу">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>Копія</button>' : '') + '</div>';
-    if (ED.ev) h2 += '<button class="btn ghost full" onclick="ED.confirmDel = true; renderEvAct()">Видалити</button>';
-    h2 += '<button class="cancel" onclick="closeEv()">Скасувати</button>';
   }
   document.getElementById('edAct').innerHTML = h;
-  document.getElementById('edAct2').innerHTML = h2;
 }
 /* «Сховати клавіатуру» (Давид 01.12.2026) — видно лише коли клавіатура відкрита (html.kb) */
 var KB_BTN = '<button type="button" class="kb-hide" aria-label="Сховати клавіатуру" onmousedown="event.preventDefault()" onclick="hideKb()">' +
