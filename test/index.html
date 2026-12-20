@@ -730,6 +730,16 @@
   .tr-row .ac .call .ph { display: none; } /* номер не переноситься; кнопка однаково дзвонить */
   .tr-row .ac .swap { align-self: auto !important; }
   .tchip { min-height: 48px; }
+  /* ───── Кольори, аудит 20.12.2026 (better-colors; гама та сама) ─────
+     бліді дні читабельні (5,4:1 замість 3,05 і 2,72), «ваша дата» — золота риска (форма, а не лише колір),
+     хори — цегляний (не плутається із золотом), молитовні — темніший фіолетовий, поїздки — яскравіший зелений, «Сьогодні» — синя. */
+  .k-pray { --k: #7c52c4; } .k-trip { --k: #43a047; } .k-choir { --k: #a0522d; }
+  .sd.off small, .sd.off b { color: #646b78; font-weight: 500; }
+  .sd.off.red small, .sd.off.red b { color: #b4445d; }
+  .sd .mk, .tchip .mk { display: block; width: 16px; height: 3px; border-radius: 2px; background: transparent; }
+  .sd.mine .mk, .tchip.mine .mk { background: var(--gold); }
+  .tchip .mk { margin-top: 2px; }
+  .b-today { background: var(--blue); }
   .ac .lnk {
     align-self: flex-start; border: 0; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: var(--blue);
     text-decoration: underline; text-underline-offset: 3px;
@@ -2217,11 +2227,11 @@ function dayScreen(tab) {
     var di = dayItems(tab, d), ks = [], my = false;
     di.items.forEach(function (it) { if (ks.indexOf(it.k) < 0) ks.push(it.k); if (it.me) my = true; });
     var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
-    var dots = (my ? '<i class="dot k-me"></i>' : '') + ks.slice(0, my ? 2 : 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
+    var dots = ks.slice(0, 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
     var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (my ? ', ваша дата' : off ? ', нічого немає' : '');
     h += '<button role="tab" aria-selected="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
-      (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + '" onclick="selDay(\'' + d + '\')">' +
-      '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small><b aria-hidden="true">' + +d.slice(8) + '</b><span class="dots" aria-hidden="true">' + dots + '</span></button>';
+      (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
+      '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small><b aria-hidden="true">' + +d.slice(8) + '</b><i class="mk" aria-hidden="true"></i><span class="dots" aria-hidden="true">' + dots + '</span></button>';
   });
   h += '</div></div><div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(iso);
   S.dayAnim = '';
@@ -2240,9 +2250,9 @@ function tripsScreen(mo) {
   var iso = selOf('trips'), today = S.data.today, s = mo.trips.filter(function (x) { return x.date === iso; })[0] || mo.trips[0], h = '<div class="tchips" role="tablist" aria-label="Неділі поїздок">';
   mo.trips.forEach(function (t) {
     var my = t.rows.some(function (r) { return r.mine || r.iHost; }), on = t.date === s.date;
-    h += '<button role="tab" aria-selected="' + on + '" class="tchip' + (on ? ' on' : '') + (t.date === today ? ' today' : '') + '" onclick="selDay(\'' + t.date + '\')">' +
+    h += '<button role="tab" aria-selected="' + on + '" class="tchip' + (on ? ' on' : '') + (t.date === today ? ' today' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + t.date + '\')">' +
       '<small>Неділя' + (t.date === today ? ' · сьогодні' : t.date < today ? ' · минула' : '') + '</small>' +
-      '<b>' + +t.date.slice(8) + ' ' + MON_GEN[+t.date.slice(5, 7) - 1] + (my ? '<i class="dot k-me" aria-label="ваша дата"></i>' : '') + '</b></button>';
+      '<b>' + +t.date.slice(8) + ' ' + MON_GEN[+t.date.slice(5, 7) - 1] + '</b><i class="mk" aria-hidden="true"></i>' + (my ? '<span class="sr">, ваша дата</span>' : '') + '</button>';
   });
   h += '</div><div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(s.date) + '<div class="ag' + (s.date < today ? ' past' : '') + '">';
   S.dayAnim = '';
