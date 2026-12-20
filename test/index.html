@@ -330,7 +330,7 @@
   .fld textarea { min-height: 80px; resize: vertical; }
   .fld-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .seg {
-    display: flex; gap: 4px; border-radius: var(--r-m); padding: 3px; margin: 0 0 10px; position: sticky; top: calc(var(--top-h, 48px) + 6px); z-index: 4;
+    display: flex; gap: 4px; border-radius: var(--r-m); padding: 3px; margin: 0; position: sticky; top: calc(var(--top-h, 48px) + 6px); z-index: 4;
     background: #fff; box-shadow: 0 0 0 6px var(--bg), 0 1px 3px rgba(0,0,0,.06);
   }
   .seg button {
@@ -545,7 +545,7 @@
   .sw-hint { font-size: 15px; color: var(--muted); text-align: center; }
   .help-btn {
     width: 36px; height: 36px; border-radius: var(--r-p); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-    margin-left: 8px; flex-shrink: 0; padding: 0; background: transparent; border: 2px solid var(--gold); color: var(--gold);
+    margin-left: 8px; flex-shrink: 0; padding: 0; background: transparent; border: 2px solid rgba(255,255,255,.75); color: #fff; /* біле кільце: золото — лише «ваше» (Давид 20.12.2026, варіант 2) */
   }
   .help-link {
     background: none; border: 0; font-size: 15px; font-weight: 700; padding: 10px; min-height: 44px; text-decoration: underline; color: var(--blue);
@@ -698,11 +698,57 @@
   .ag-wrap.ag-next { --dx: 18px; animation: agIn .22s ease-out; } .ag-wrap.ag-prev { --dx: -18px; animation: agIn .22s ease-out; }
   @keyframes agIn {from { opacity: .2; transform: translateX(var(--dx)); } to { opacity: 1; transform: none; }}
   .ac .call { max-width: 100%; flex-wrap: wrap; row-gap: 0; padding-top: 6px; padding-bottom: 6px; }
+  /* ───── Компактність, варіант А (Давид 20.12.2026): той самий вигляд, менше порожнього місця ───── */
+  .mine-strip .sub { display: none; } /* «Подзвонити» — у рядку дня, а не в плашці */
+  .mine-open { padding: 10px 14px; gap: 0 10px; }
+  .mine-open .l2 { font-size: 18px; }
+  .mine-open .l3 { font-size: 14px; }
+  .strip { padding: 0 4px 6px; }
+  .st-top { height: 32px; }
+  .st-nav { position: relative; height: 32px; }
+  .st-nav::after { content: ''; position: absolute; inset: -6px 0; } /* зона дотику 44 px */
+  .sd { min-height: 60px; gap: 2px; }
+  .sd b { width: 36px; height: 36px; font-size: 18px; }
+  .sd.x b::after { left: 8px; right: 8px; }
+  .ar { gap: 8px; padding: 10px 12px 10px 10px; }
+  .at { width: 44px; font-size: 15px; }
+  .at small { font-size: 12px; white-space: nowrap; }
+  .at .ad { font-size: 13px; }
+  .ac { border-left-width: 3px; padding-left: 10px; gap: 2px; }
+  .ac .row { min-height: 30px; padding: 2px 8px 2px 0; gap: 8px; }
+  .ac .row.me { padding-left: 8px; }
+  .ac .num { width: 22px; height: 22px; font-size: 13px; }
+  .ac .row.has-swap { --lead: 22px; padding-bottom: 6px; }
+  .ac .ln.res { margin-top: 2px; }
+  .ag-empty { padding: 24px 16px; }
+  /* Поїздки: село — вузька сіра колонка, без шести однакових смужок; «Подзвонити» і «Помінятись» поруч */
+  .ar.tr-row { padding: 8px 12px; gap: 10px; align-items: baseline; }
+  .at.vil { width: 84px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tr-row .ac { border-left: 0; padding-left: 0; flex-direction: row; flex-wrap: wrap; gap: 6px 8px; }
+  .tr-row .ac > .ln { flex-basis: 100%; }
+  .tr-row .ac .call { margin-top: 0; padding: 0 12px; }
+  .tr-row .ac .call .ph { display: none; } /* номер не переноситься; кнопка однаково дзвонить */
+  .tr-row .ac .swap { align-self: auto !important; }
+  .tchip { min-height: 48px; }
+  /* ───── Кольори, аудит 20.12.2026 (better-colors; гама та сама) ─────
+     бліді дні читабельні (5,4:1 замість 3,05 і 2,72), «ваша дата» — золота риска (форма, а не лише колір),
+     хори — цегляний (не плутається із золотом), молитовні — темніший фіолетовий, поїздки — яскравіший зелений, «Сьогодні» — синя. */
+  .k-pray { --k: #7c52c4; } .k-trip { --k: #43a047; } .k-choir { --k: #a0522d; }
+  .sd.off small, .sd.off b { color: #646b78; font-weight: 500; }
+  .sd.off.red small, .sd.off.red b { color: #b4445d; }
+  .sd .mk, .tchip .mk { display: block; width: 16px; height: 3px; border-radius: 2px; background: transparent; }
+  .sd.mine .mk, .tchip.mine .mk { background: var(--gold); }
+  .tchip .mk { margin-top: 2px; }
+  .b-today { background: var(--blue); }
+  .ac .lnk {
+    align-self: flex-start; border: 0; background: none; padding: 0; min-height: 32px; font-size: 15px; font-weight: 600; color: var(--blue);
+    text-decoration: underline; text-underline-offset: 3px;
+  }
   @media (max-width: 360px) {
-    .ar { gap: 10px; padding-left: 10px; padding-right: 10px; }
-    .at { width: 44px; font-size: 16px; }
-    .at.vil { width: 76px; font-size: 14px; }
-    .ac { padding-left: 10px; }
+    .ar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .at { width: 40px; font-size: 14px; }
+    .at.vil { width: 72px; font-size: 13px; }
+    .ac { padding-left: 8px; }
   }
   .body.a-fade { animation: aFade .16s ease-out; }
   .body.a-next { animation: aNext .24s cubic-bezier(.2, .8, .2, 1); }
@@ -2070,11 +2116,14 @@ function homeItems(iso, mo) {
       if (r.iHost && r.name) { me = true; b += '<div class="ln me"><span><b>До вас приїде ' + nameHtml(r.name) + '</b></span></div>' + callBtn(r.phone); }
       if (r.name && !r.mine) names.push(r.name);
     });
-    if (names.length) b += '<div class="ln sub"><span>' + namesHtml(names) + '</span></div>';
+    b += '<div class="ln sub"><span>' + s.rows.length + ' ' + (s.rows.length > 4 ? 'сіл' : 'села') + '</span></div>' +
+      '<button class="lnk" onclick="openTrips(\'' + s.date + '\')">Хто куди їде ›</button>';
     out.push({ k: 'trip', time: '', title: 'Поїздки в села', body: b, me: me });
   });
   return out;
 }
+/** З Головної — у «Поїздки у села» на цю неділю. */
+function openTrips(iso) { S.sel.trips = { iso: iso, auto: false }; pickTab('trips'); }
 /** Неділя і свята (і середа): проповідники за черговістю, резерв — окремим сірим рядком. */
 function sunItems(iso, mo) {
   var out = [];
@@ -2128,8 +2177,7 @@ function evItem(e, edIdx) {
   if (e.end) b += '<div class="ln sub"><span>' + esc(dm(e.date) + ' – ' + dm(e.end)) + '</span></div>';
   if (e.min) b += '<div class="ln sub"><span>' + esc(e.min) + '</span></div>';
   if (lead) b += gLn('ld', esc(lead[1]));
-  if (e.place) b += gLn('pl', esc(e.place));
-  if (e.who) b += gLn('wh', esc(e.who));
+  if (e.place || e.who) b += gLn(e.place ? 'pl' : 'wh', esc([e.place, e.who].filter(Boolean).join(' · ')));
   if (e.resp) b += gLn('rs', respHtml(e));
   if (e.note && !lead) b += e.note.length > 90
     ? '<div class="ev-n clamp">' + esc(e.note) + '</div><button class="more" onclick="this.previousSibling.classList.remove(\'clamp\'); this.remove()">Ще</button>'
@@ -2179,11 +2227,11 @@ function dayScreen(tab) {
     var di = dayItems(tab, d), ks = [], my = false;
     di.items.forEach(function (it) { if (ks.indexOf(it.k) < 0) ks.push(it.k); if (it.me) my = true; });
     var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
-    var dots = (my ? '<i class="dot k-me"></i>' : '') + ks.slice(0, my ? 2 : 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
+    var dots = ks.slice(0, 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
     var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (my ? ', ваша дата' : off ? ', нічого немає' : '');
     h += '<button role="tab" aria-selected="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
-      (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + '" onclick="selDay(\'' + d + '\')">' +
-      '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small><b aria-hidden="true">' + +d.slice(8) + '</b><span class="dots" aria-hidden="true">' + dots + '</span></button>';
+      (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
+      '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small><b aria-hidden="true">' + +d.slice(8) + '</b><i class="mk" aria-hidden="true"></i><span class="dots" aria-hidden="true">' + dots + '</span></button>';
   });
   h += '</div></div><div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(iso);
   S.dayAnim = '';
@@ -2202,9 +2250,9 @@ function tripsScreen(mo) {
   var iso = selOf('trips'), today = S.data.today, s = mo.trips.filter(function (x) { return x.date === iso; })[0] || mo.trips[0], h = '<div class="tchips" role="tablist" aria-label="Неділі поїздок">';
   mo.trips.forEach(function (t) {
     var my = t.rows.some(function (r) { return r.mine || r.iHost; }), on = t.date === s.date;
-    h += '<button role="tab" aria-selected="' + on + '" class="tchip' + (on ? ' on' : '') + (t.date === today ? ' today' : '') + '" onclick="selDay(\'' + t.date + '\')">' +
+    h += '<button role="tab" aria-selected="' + on + '" class="tchip' + (on ? ' on' : '') + (t.date === today ? ' today' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + t.date + '\')">' +
       '<small>Неділя' + (t.date === today ? ' · сьогодні' : t.date < today ? ' · минула' : '') + '</small>' +
-      '<b>' + +t.date.slice(8) + ' ' + MON_GEN[+t.date.slice(5, 7) - 1] + (my ? '<i class="dot k-me" aria-label="ваша дата"></i>' : '') + '</b></button>';
+      '<b>' + +t.date.slice(8) + ' ' + MON_GEN[+t.date.slice(5, 7) - 1] + '</b><i class="mk" aria-hidden="true"></i>' + (my ? '<span class="sr">, ваша дата</span>' : '') + '</button>';
   });
   h += '</div><div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(s.date) + '<div class="ag' + (s.date < today ? ' past' : '') + '">';
   S.dayAnim = '';
@@ -2215,7 +2263,7 @@ function tripsScreen(mo) {
     if (r.mine && r.host) b += '<div class="ln sub"><span>Приймає: ' + esc(r.host) + '</span></div>' + callBtn(r.hostPhone);
     if (r.iHost && r.name) b += '<div class="ln sub"><span>Їде до вас</span></div>' + callBtn(r.phone);
     if (sw) b += '<button class="swap" style="align-self: flex-start" onclick="openSwap(\'' + s.date + '\',\'trip\',' + i + ')">Помінятись</button>';
-    h += '<div class="ar k-trip"><div class="at vil">' + esc(r.village) + '</div><div class="ac">' + b + '</div></div>';
+    h += '<div class="ar k-trip tr-row"><div class="at vil">' + esc(r.village) + '</div><div class="ac">' + b + '</div></div>';
   });
   return h + '</div><div class="note">Приймаючі в селах бачать, хто до них приїде.</div></div>';
 }
