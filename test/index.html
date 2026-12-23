@@ -1494,7 +1494,7 @@ function render() {
   if (showTip()) h += '<div class="tip">Нове: <b>довідка</b>. Натисніть <b>?</b> угорі, щоб побачити, як користуватися графіком, і подивитися відео.' +
     '<button aria-label="Закрити підказку" onclick="hideTip()">✕</button></div>';
   if (S.tab === 'home') {
-    h += homeMine(monthOf(d.today)) + homeScreen(); /* «Ваша наступна дата» — одразу на Головній (Давид 09.12.2026); далі — вибраний вигляд (Давид 23.12.2026) */
+    h += homeScreen(); /* вибраний вигляд (Давид 23.12.2026); «Ваша наступна дата» з Головної прибрано — «не органічно» (Давид 23.12.2026), ваші дати видно золотим у розкладі */
   } else if (!mo.loaded) {
     h += S.fail[mo.key] ? '<div class="empty-box">Не вдалося завантажити ' + esc(mo.title.toLowerCase()) + '.' + retryBtn(mo.key) + '</div>'
       : '<div class="empty-box loading"><div class="spin small"></div>Завантажую ' + esc(mo.title.toLowerCase()) + '…</div>';
