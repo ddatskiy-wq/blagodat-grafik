@@ -650,6 +650,7 @@
   .sd.today b { box-shadow: inset 0 0 0 2px var(--blue); }
   .sd.on b { background: var(--blue); color: #fff; box-shadow: none; }
   .sd.on.x b::after { background: #fff; }
+  .sd.on.off b { color: #fff; } /* вибраний порожній день — біле число на синьому (5,4:1 сірого на синьому не читалось) */
   .sd:active { transform: none; } .sd:active b { background: var(--fill); } .sd.on:active b { background: var(--blue); }
   .sd .dots { display: flex; gap: 3px; height: 6px; }
   .dot { display: inline-block; width: 6px; height: 6px; border-radius: var(--r-p); background: var(--k); flex-shrink: 0; }
@@ -697,6 +698,46 @@
   .tchip.on { background: var(--blue); box-shadow: none; } .tchip.on small { color: rgba(255,255,255,.82); } .tchip.on b { color: #fff; }
   .ag-wrap.ag-next { --dx: 18px; animation: agIn .22s ease-out; } .ag-wrap.ag-prev { --dx: -18px; animation: agIn .22s ease-out; }
   @keyframes agIn {from { opacity: .2; transform: translateX(var(--dx)); } to { opacity: 1; transform: none; }}
+  /* Головна: кнопка вигляду, меню й чотири вигляди (Давид 23.12.2026) */
+  .vw-btn {
+    position: relative; width: 36px; height: 36px; margin-right: 8px; flex-shrink: 0; padding: 0; border-radius: var(--r-p); display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 2px solid rgba(255,255,255,.75); color: #fff;
+  }
+  .vw-btn::after { content: ''; position: absolute; inset: -4px; }
+  .vw-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .vw-btn[aria-expanded="true"] { background: var(--hdr-2); }
+  .vw-shade { position: fixed; inset: 0; z-index: 40; }
+  .vw-menu {
+    position: fixed; z-index: 41; min-width: 220px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: 0 10px 32px rgba(16, 24, 40, .22), 0 0 0 1px rgba(16, 24, 40, .06);
+    display: flex; flex-direction: column; transform-origin: top left; animation: vwIn .16s ease-out;
+  }
+  @keyframes vwIn {from { opacity: 0; transform: scale(.94) translateY(-4px); } to { opacity: 1; transform: none; }}
+  .vw-menu button {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px 0 6px; border: 0; background: none; border-radius: 10px;
+    font: inherit; font-size: 17px; font-weight: 500; color: var(--ink); text-align: left;
+  }
+  .vw-menu button.on { font-weight: 700; }
+  .vw-menu button:active { background: var(--fill); }
+  .vw-menu button:focus-visible { outline: 2px solid var(--hdr); outline-offset: -2px; }
+  .vw-menu svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--hdr); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .vw-menu .vk { width: 22px; flex-shrink: 0; display: flex; }
+  .vw-menu .vk svg { stroke-width: 2.4; }
+  .lst { display: flex; flex-direction: column; gap: 12px; }
+  .ls-day { scroll-margin-top: calc(var(--top-h, 56px) + 150px); }
+  .ag-head.sm { font-size: 17px; }
+  .ag-head.sm .b-today { font-size: 13px; }
+  .ls-mon { margin: 8px 0 -4px; padding: 0 4px 6px; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--hdr); }
+  .ls-end { padding: 4px; text-align: center; font-size: 15px; color: var(--muted); }
+  .wk-empty { margin-top: 8px; background: #fff; border-radius: var(--r-m); padding: 12px 14px; font-size: 15px; color: var(--muted); }
+  .strip.sticky { position: sticky; top: var(--top-h, 56px); z-index: 3; box-shadow: 0 4px 12px rgba(16, 24, 40, .06); }
+  .st-nav:disabled { opacity: .35; }
+  .mg-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 2px 0 4px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .mg-dow .red { color: var(--sun); }
+  .mg-days { row-gap: 2px; }
+  .sd.mc { min-height: 50px; padding-top: 0; gap: 2px; }
+  .sd.mc b { width: 36px; height: 36px; font-size: 17px; }
+  .sd.mc .mk { margin-top: -1px; }
+  @media (prefers-reduced-motion: reduce) { .vw-menu { animation: none; } }
   .ac .call { max-width: 100%; flex-wrap: wrap; row-gap: 0; padding-top: 6px; padding-bottom: 6px; }
   /* ───── Компактність, варіант А (Давид 20.12.2026): той самий вигляд, менше порожнього місця ───── */
   .mine-strip .sub { display: none; } /* «Подзвонити» — у рядку дня, а не в плашці */
@@ -1438,10 +1479,10 @@ function myTripSoon(mo) { return mo.trips.some(function (s) { return s.date >= S
 function render() {
   var d = S.data, ms = d.months, sel0 = selOf(S.tab), mo = ms[S.m]; /* selOf ставить місяць вибраного дня */
   var h = '';
-  h += '<div class="top"><div class="month' + (S.tab === 'home' ? ' home' : '') + '"><span class="hb-sp" aria-hidden="true"></span>' + /* противага «?» — на Головній назва точно по центру */
+  h += '<div class="top"><div class="month' + (S.tab === 'home' ? ' home' : '') + '">' + (S.tab === 'home' ? vwBtn() : '<span class="hb-sp" aria-hidden="true"></span>') + /* Головна: зліва кнопка вигляду — противага «?», назва точно по центру */
     '<button class="nav" aria-label="Попередній місяць" onclick="pickMonth(' + (S.m - 1) + ')"' + (S.m === 0 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-    '<h1>' + esc(S.tab === 'home' ? monthTitleOf(sel0) : mo.title) + '</h1>' + /* Apple-аудит №6 */
+    '<h1>' + esc(S.tab === 'home' ? monthTitleOf(hv() === 'list' ? d.today : sel0) : mo.title) + '</h1>' + /* Apple-аудит №6 */
     '<button class="nav" aria-label="Наступний місяць" onclick="pickMonth(' + (S.m + 1) + ')"' + (S.m === ms.length - 1 ? ' disabled' : '') + (S.tab === 'home' ? ' style="visibility: hidden"' : '') + '>' +
     '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3 L13 9 L7 15" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<button class="help-btn" aria-label="Як користуватися" onclick="openHelp()">?</button>' +
@@ -1453,7 +1494,7 @@ function render() {
   if (showTip()) h += '<div class="tip">Нове: <b>довідка</b>. Натисніть <b>?</b> угорі, щоб побачити, як користуватися графіком, і подивитися відео.' +
     '<button aria-label="Закрити підказку" onclick="hideTip()">✕</button></div>';
   if (S.tab === 'home') {
-    h += homeMine(monthOf(d.today)) + dayScreen('home'); /* «Ваша наступна дата» — одразу на Головній (Давид 09.12.2026) */
+    h += homeScreen(); /* вибраний вигляд (Давид 23.12.2026); «Ваша наступна дата» з Головної прибрано — «не органічно» (Давид 23.12.2026), ваші дати видно золотим у розкладі */
   } else if (!mo.loaded) {
     h += S.fail[mo.key] ? '<div class="empty-box">Не вдалося завантажити ' + esc(mo.title.toLowerCase()) + '.' + retryBtn(mo.key) + '</div>'
       : '<div class="empty-box loading"><div class="spin small"></div>Завантажую ' + esc(mo.title.toLowerCase()) + '…</div>';
@@ -1479,6 +1520,7 @@ function render() {
   if (S.segFrom != null) { slidePill(document.querySelector('#app .seg'), preachIdx(S.tab)); S.segFrom = null; }
   centerWeek();
   edLive(); /* форма заходу відкрита — підвантажений місяць одразу видно в календарі */
+  if (S.scrollDay) { var sd = document.getElementById('wd-' + S.scrollDay); S.scrollDay = ''; if (sd) sd.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
 /** Вибраний тиждень — посередині стрічки чипів (і на старті, і після натискання). */
 function centerWeek() {
@@ -2043,6 +2085,7 @@ function selDay(iso) {
   if (iso === old) return;
   S.sel[t] = { iso: iso, auto: false };
   S.dayAnim = iso > old ? 'ag-next' : 'ag-prev';
+  if (t === 'home' && hv() === 'week') { S.dayAnim = ''; if (weekOf(old).indexOf(iso) >= 0) S.scrollDay = iso; }
   var i = monthIdx(iso.slice(0, 7));
   if (i >= 0 && t !== 'home') S.m = i;
   if (i >= 0 && !S.data.months[i].loaded) loadMonth(S.data.months[i].key);
@@ -2061,7 +2104,7 @@ function stripTouch(e, end) {
   if (!p) return;
   if (!end) { S.tx = p.clientX; S.ty = p.clientY; return; }
   var dx = p.clientX - S.tx, dy = p.clientY - S.ty;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) shiftWeek(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (S.tab === 'home' && hv() === 'month' ? shiftMonth : shiftWeek)(dx < 0 ? 1 : -1);
 }
 /** Що є в цей день у вкладці: { state: ok | loading | fail | none, items, x (свято без молитовних) }. */
 function dayItems(tab, iso) {
@@ -2217,23 +2260,32 @@ function noMonth(tab) {
     events: 'Очікуйте графік заходів.' + (S.data.admin ? '<span class="fab-hint">Натисніть «+» унизу справа, щоб додати захід.</span>' : '') }[tab];
   return '<div class="empty-box">' + t + toHome() + '</div>';
 }
+/** Крапки, «ваша дата», бліді й закреслені дні — для стрічки тижня й сітки місяця. */
+function dayCell(tab, d, iso, cls) {
+  var di = dayItems(tab, d), ks = [], my = false, today = S.data.today;
+  di.items.forEach(function (it) { if (ks.indexOf(it.k) < 0) ks.push(it.k); if (it.me) my = true; });
+  var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
+  var dots = ks.slice(0, 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
+  var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (my ? ', ваша дата' : off ? ', нічого немає' : '');
+  return '<button role="tab" aria-selected="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (cls ? ' ' + cls : '') + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
+    (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
+    (cls ? '' : '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small>') + '<b aria-hidden="true">' + +d.slice(8) + '</b><i class="mk" aria-hidden="true"></i><span class="dots" aria-hidden="true">' + dots + '</span></button>';
+}
 function dayScreen(tab) {
-  var iso = selOf(tab), wk = weekOf(iso), today = S.data.today, h = '';
-  h += '<div class="strip" ontouchstart="stripTouch(event, 0)" ontouchend="stripTouch(event, 1)"><div class="st-top">' +
+  return stripHtml(tab, selOf(tab)) + dayBlock(tab, selOf(tab));
+}
+function stripHtml(tab, iso, sticky) {
+  var wk = weekOf(iso), h = '';
+  h += '<div class="strip' + (sticky ? ' sticky' : '') + '" ontouchstart="stripTouch(event, 0)" ontouchend="stripTouch(event, 1)"><div class="st-top">' +
     '<button class="st-nav" aria-label="Попередній тиждень" onclick="shiftWeek(-1)">' + CHEV_L + '</button>' +
     '<span class="st-lbl">' + esc(weekLabel(wk)) + '</span>' +
     '<button class="st-nav" aria-label="Наступний тиждень" onclick="shiftWeek(1)">' + CHEV_R + '</button></div><div class="st-days" role="tablist" aria-label="Дні тижня">';
-  wk.forEach(function (d) {
-    var di = dayItems(tab, d), ks = [], my = false;
-    di.items.forEach(function (it) { if (ks.indexOf(it.k) < 0) ks.push(it.k); if (it.me) my = true; });
-    var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
-    var dots = ks.slice(0, 3).map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('');
-    var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (my ? ', ваша дата' : off ? ', нічого немає' : '');
-    h += '<button role="tab" aria-selected="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
-      (red(d) ? ' red' : '') + (off ? ' off' : '') + (di.x ? ' x' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
-      '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small><b aria-hidden="true">' + +d.slice(8) + '</b><i class="mk" aria-hidden="true"></i><span class="dots" aria-hidden="true">' + dots + '</span></button>';
-  });
-  h += '</div></div><div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(iso);
+  wk.forEach(function (d) { h += dayCell(tab, d, iso); });
+  return h + '</div></div>';
+}
+/** Один день: заголовок і рядки (або чому порожньо). */
+function dayBlock(tab, iso) {
+  var today = S.data.today, h = '<div class="ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">' + dayHead(iso);
   S.dayAnim = '';
   var di = dayItems(tab, iso);
   if (di.state === 'loading') h += '<div class="ag-empty"><div class="spin small"></div>Завантажую графік на цей день…</div>';
@@ -2243,6 +2295,133 @@ function dayScreen(tab) {
   else if (!di.items.length) h += emptyDay(tab, iso);
   else h += '<div class="ag' + (iso < today ? ' past' : '') + '">' + di.items.map(function (it) { return agRow(it, holidayOf(iso)); }).join('') + '</div>';
   return h + '</div>';
+}
+/* ───── Головна: чотири вигляди (Давид 23.12.2026, як у календарі на iPhone) ─────
+ * Список (за замовчуванням) — від сьогодні вперед лише дні, де щось є, з назвами місяців.
+ * День — стрічка тижня й один день. Тиждень — стрічка й усі 7 днів підряд. Місяць — сітка з крапками й вибраний день під нею.
+ * Вибір — кнопка зліва в шапці, меню з галочкою; запам'ятовується (localStorage ma_view). */
+var VIEWS = [
+  ['list', 'Список', '<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>'],
+  ['day', 'День', '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>'],
+  ['week', 'Тиждень', '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M15 5v14"/>'],
+  ['month', 'Місяць', '<rect x="3.5" y="3.5" width="4.5" height="4.5" rx="1.2"/><rect x="9.75" y="3.5" width="4.5" height="4.5" rx="1.2"/><rect x="16" y="3.5" width="4.5" height="4.5" rx="1.2"/><rect x="3.5" y="9.75" width="4.5" height="4.5" rx="1.2"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1.2"/><rect x="16" y="9.75" width="4.5" height="4.5" rx="1.2"/><rect x="3.5" y="16" width="4.5" height="4.5" rx="1.2"/><rect x="9.75" y="16" width="4.5" height="4.5" rx="1.2"/><rect x="16" y="16" width="4.5" height="4.5" rx="1.2"/>']
+];
+function vwOf(k) { for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i][0] === k) return VIEWS[i]; return VIEWS[0]; }
+function hv() {
+  if (!S.view) { try { S.view = window.localStorage.getItem('ma_view'); } catch (e) {} if (vwOf(S.view)[0] !== S.view) S.view = 'list'; }
+  return S.view;
+}
+function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function vwIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + vwOf(k)[2] + '</svg>'; }
+function vwBtn() {
+  var v = vwOf(hv());
+  return '<button class="vw-btn" aria-label="Вигляд: ' + v[1] + '" aria-haspopup="menu" aria-expanded="false" onclick="openViews(this)">' + vwIco(v[0]) + '</button>';
+}
+function openViews(btn) {
+  var old = document.getElementById('vwMenu');
+  if (old) { closeViews(); return; }
+  var r = btn.getBoundingClientRect(), cur = hv(), h = '<div class="vw-shade" onclick="closeViews()"></div>' +
+    '<div class="vw-menu" role="menu" aria-label="Вигляд Головної" style="top: ' + Math.round(r.bottom + 8) + 'px; left: ' + Math.round(r.left) + 'px">';
+  VIEWS.forEach(function (v) {
+    var on = v[0] === cur;
+    h += '<button role="menuitemradio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" onclick="setView(\'' + v[0] + '\')">' +
+      '<span class="vk" aria-hidden="true">' + (on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span>' + vwIco(v[0]) + '<span>' + v[1] + '</span></button>';
+  });
+  var m = document.createElement('div');
+  m.id = 'vwMenu'; m.innerHTML = h + '</div>';
+  document.body.appendChild(m);
+  btn.setAttribute('aria-expanded', 'true');
+  var f = m.querySelector('button.on') || m.querySelector('[role=menuitemradio]');
+  if (f) f.focus({ preventScroll: true });
+}
+function closeViews() {
+  var m = document.getElementById('vwMenu');
+  if (m) m.remove();
+  var b = document.querySelector('#app .vw-btn');
+  if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('vwMenu')) closeViews(); });
+window.addEventListener('scroll', function () { if (document.getElementById('vwMenu')) closeViews(); }, { passive: true });
+function setView(k) {
+  var m = document.getElementById('vwMenu');
+  if (m) m.remove();
+  if (k !== hv()) {
+    S.view = k;
+    try { window.localStorage.setItem('ma_view', k); } catch (e) {}
+    S.anim = 'a-fade'; render(); window.scrollTo(0, 0);
+  }
+  var b = document.querySelector('#app .vw-btn');
+  if (b) b.focus({ preventScroll: true });
+}
+function homeScreen() {
+  var v = hv();
+  return v === 'list' ? listScreen() : v === 'week' ? weekScreen() : v === 'month' ? monthScreen() : dayScreen('home');
+}
+/** Заголовок дня в списку й тижні — менший, ніж у «Дні». */
+function secHead(iso) { return dayHead(iso).replace('class="ag-head', 'class="ag-head sm'); }
+function dayRows(iso) {
+  return '<div class="ag' + (iso < S.data.today ? ' past' : '') + '">' + dayItems('home', iso).items.map(function (it) { return agRow(it, holidayOf(iso)); }).join('') + '</div>';
+}
+/** Місяць ще не завантажено або не вдалося — один рядок замість кожного дня. */
+function moState(di, mk) {
+  var t = MON_NOM[+mk.slice(5, 7) - 1].toLowerCase() + ' ' + mk.slice(0, 4);
+  return di.state === 'fail' ? '<div class="ag-empty">Не вдалося завантажити ' + esc(t) + '.' + retryBtn(di.key) + '</div>'
+    : '<div class="ag-empty"><div class="spin small"></div>Завантажую ' + esc(t) + '…</div>';
+}
+function lastOfMonth(mk) { var d = new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0); return mk + '-' + ('0' + d.getDate()).slice(-2); }
+/** Список: від сьогодні до кінця наступного місяця — лише дні, де щось є. */
+function listScreen() {
+  var today = S.data.today, mk0 = today.slice(0, 7), nx = isoAdd(lastOfMonth(mk0), 1).slice(0, 7), end = lastOfMonth(nx);
+  var h = '<div class="lst">', lastMk = mk0, n = 0;
+  for (var d = today; d <= end; d = isoAdd(d, 1)) {
+    var mk = d.slice(0, 7), di = dayItems('home', d);
+    if (di.state === 'none') break;
+    if (mk !== lastMk) { h += '<h2 class="ls-mon">' + esc(monthTitleOf(d)) + '</h2>'; lastMk = mk; }
+    if (di.state !== 'ok') { h += moState(di, mk); d = lastOfMonth(mk); continue; }
+    if (!di.items.length) continue;
+    n++;
+    h += '<section class="ls-day">' + secHead(d) + dayRows(d) + '</section>';
+  }
+  if (!n && !/ag-empty/.test(h)) h += '<div class="ag-empty"><span class="ei" aria-hidden="true">—</span><b>Найближчим часом зібрань немає</b></div>';
+  if (di && di.state === 'none') h += '<div class="ls-end">Далі графік ще не сформований</div>';
+  return h + '</div>';
+}
+/** Тиждень: стрічка (липне під шапкою) і всі 7 днів; дотик до дня — прокрутка до нього. */
+function weekScreen() {
+  var iso = selOf('home'), wk = weekOf(iso), h = stripHtml('home', iso, true) + '<div class="lst">', shown = false;
+  wk.forEach(function (d) {
+    var di = dayItems('home', d);
+    h += '<section class="ls-day" id="wd-' + d + '">' + secHead(d);
+    if (di.state === 'loading' || di.state === 'fail') { if (!shown) h += moState(di, d.slice(0, 7)); shown = true; }
+    else if (di.state === 'none') h += '<div class="wk-empty">Графік ще не сформований</div>';
+    else if (!di.items.length) h += '<div class="wk-empty">Нічого немає</div>';
+    else h += dayRows(d);
+    h += '</section>';
+  });
+  return h + '</div>';
+}
+/** Місяць: сітка з крапками; під нею — вибраний день. */
+function shiftMonth(dir) {
+  var iso = selOf('home'), y = +iso.slice(0, 4), m = +iso.slice(5, 7) - 1 + dir;
+  var mk = new Date(y, m, 1), k = mk.getFullYear() + '-' + ('0' + (mk.getMonth() + 1)).slice(-2);
+  if (monthIdx(k) < 0) return;
+  selDay(S.data.today.slice(0, 7) === k ? S.data.today : k + '-01');
+}
+function monthScreen() {
+  var iso = selOf('home'), mk = iso.slice(0, 7), y = +mk.slice(0, 4), m = +mk.slice(5, 7) - 1;
+  var pk = new Date(y, m - 1, 1), nk = new Date(y, m + 1, 1);
+  var kOf = function (dt) { return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2); };
+  var hasP = monthIdx(kOf(pk)) >= 0, hasN = monthIdx(kOf(nk)) >= 0;
+  var h = '<div class="strip mgrid" ontouchstart="stripTouch(event, 0)" ontouchend="stripTouch(event, 1)"><div class="st-top">' +
+    '<button class="st-nav" aria-label="Попередній місяць" onclick="shiftMonth(-1)"' + (hasP ? '' : ' disabled') + '>' + CHEV_L + '</button>' +
+    '<span class="st-lbl">' + esc(MON_NOM[m] + ' ' + y) + '</span>' +
+    '<button class="st-nav" aria-label="Наступний місяць" onclick="shiftMonth(1)"' + (hasN ? '' : ' disabled') + '>' + CHEV_R + '</button></div>' +
+    '<div class="mg-dow" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 0].map(function (w) { return '<span' + (w === 0 ? ' class="red"' : '') + '>' + DOW[w] + '</span>'; }).join('') + '</div>' +
+    '<div class="st-days mg-days" role="tablist" aria-label="Дні місяця">';
+  var first = mk + '-01', last = lastOfMonth(mk), lead = (dateOf(first).getDay() + 6) % 7;
+  for (var i = 0; i < lead; i++) h += '<span class="mg-pad"></span>';
+  for (var d = first; d <= last; d = isoAdd(d, 1)) h += dayCell('home', d, iso, 'mc');
+  return h + '</div></div>' + dayBlock('home', iso);
 }
 /** Поїздки у села: замість тижня — недільні дати поїздок місяця (їх зазвичай дві). */
 function tripsScreen(mo) {
