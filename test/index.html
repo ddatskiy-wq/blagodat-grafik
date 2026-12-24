@@ -35,6 +35,7 @@
     --muted: #59616f; --line: #e3e6ec; --hair: #eceef3; --gold: #e0b443; --gold-bg: #fff; --gold-ink: #7a5a12; --gold-fill: #f8ecc6;
     --c-pray: #1c2230; --c-pray-bg: #fff; --c-svc: #1c2230; --c-svc-bg: #fff; --c-word: #1c2230; --c-word-bg: #fff; --c-ev: #1c2230; --c-ev-bg: #fff;
     --day-bg: transparent; --wkd: #1c2230; --sun: #c22745;
+    --nav-b: max(6px, calc(var(--safe-b) - 14px)); /* Telegram: 20 pt від краю, над рискою «додому» */
     --hdr: #1f3d63; --hdr-2: #2b5583; --hdr-3: #163050;
     --r-s: 6px; --r-m: 12px; --r-p: 999px;
     --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "DejaVu Serif", serif; --sans: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -149,10 +150,11 @@
     display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: var(--r-s); color: #fff; font-size: 13px; font-weight: 700;
     vertical-align: 1px; background: var(--blue);
   }
+  html.web { --nav-b: max(8px, calc(var(--safe-b) - 25px)); } /* браузер: Safari (iOS 26) додає свою панель у нижню безпечну зону — панель ближче до неї (Давид 24.12.2026) */
   .bnav {
     position: fixed; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 auto;
     -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(160, 176, 196, .55);
-    left: 12px; right: 12px; bottom: max(6px, calc(var(--safe-b) - 14px)); border-radius: var(--r-p); border: 0; padding: 4px; background: rgba(255,255,255,.92); /* ближче до низу (Давид 01.12.2026) */
+    left: 12px; right: 12px; bottom: var(--nav-b); border-radius: var(--r-p); border: 0; padding: 4px; background: rgba(255,255,255,.92); /* ближче до низу (Давид 01.12.2026) */
     box-shadow: 0 4px 18px rgba(0,0,0,.08); max-width: 536px;
   }
   .bnav button {
@@ -161,10 +163,10 @@
   }
   .bnav button.on { font-weight: 700; background: var(--blue-soft); color: var(--hdr); } /* Давид 01.12.2026: колір шапки, світла плашка */
   .bnav button.on svg { stroke: var(--hdr); }
-  .body.withnav { padding-bottom: calc(72px + max(6px, calc(var(--safe-b) - 14px))); }
+  .body.withnav { padding-bottom: calc(72px + var(--nav-b)); }
   /* «+» — додати захід: кругла кнопка в правому нижньому куті, над нижньою панеллю */
   .fab {
-    position: fixed; z-index: 7; right: max(16px, calc((100vw - 560px) / 2 + 16px)); bottom: calc(max(6px, calc(var(--safe-b) - 14px)) + 68px);
+    position: fixed; z-index: 7; right: max(16px, calc((100vw - 560px) / 2 + 16px)); bottom: calc(var(--nav-b) + 68px);
     width: 56px; height: 56px; border-radius: var(--r-p); border: 0; background: var(--hdr); color: #fff; display: flex; align-items: center;
     justify-content: center; box-shadow: 0 4px 14px rgba(31, 61, 99, .35); transition: transform .12s ease-out;
   }
@@ -188,7 +190,7 @@
   }
   html.kb .kb-hide { display: inline-flex; }
   .fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-  .body.withnav:has(~ .fab) { padding-bottom: calc(140px + max(6px, calc(var(--safe-b) - 14px))); } /* остання картка не ховається під «+» */
+  .body.withnav:has(~ .fab) { padding-bottom: calc(140px + var(--nav-b)); } /* остання картка не ховається під «+» */
   .card.ev { padding: 12px 14px 14px; gap: 6px; }
   .badge.gold { background: var(--blue); color: #fff; }
   .card.ev.next .badge.gold { color: #fff; background: var(--blue); }
@@ -996,6 +998,8 @@ function mondayIso(iso) {
 /* Адреса Apps Script, що віддає дані з таблиці (той самий веб-застосунок, POST). */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxnUoJ3qTiL1imXOr27nUTY8DEFWyiuOP-sBkphwRT2Gvm4dBDZamYNe-oL59Uc2LyZ/exec';
 var TG = (window.Telegram && window.Telegram.WebApp) || null;
+/* Поза Telegram (браузер; демо тестової копії) — інший нижній відступ панелі (html.web, Давид 24.12.2026) */
+if (!TG || !TG.initData || TG.platform === 'unknown' || TG.platform === 'demo') document.documentElement.classList.add('web');
 /* Запасний варіант: сторінка відкрита всередині Google Apps Script (стара адреса кнопки). */
 var GAS = !!(window.google && google.script && google.script.run);
 
