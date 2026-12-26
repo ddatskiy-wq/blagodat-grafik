@@ -596,10 +596,10 @@
   /* Шапка */
   .top { display: flex; align-items: center; gap: 8px; padding: calc(8px + var(--safe-t)) 16px 0; }
   .sbar { position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); z-index: 6; background: var(--bg); } /* під «чубчиком» текст не просвічує */
-  .brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .15em; line-height: 1.3; text-transform: uppercase; color: var(--hdr); }
-  .brand .mark { width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--hdr); border-radius: 50%; display: grid; place-items: center; }
+  .brand { flex: 1; min-width: 0; font-family: var(--serif); font-size: 19px; line-height: 1.2; letter-spacing: -.01em; color: var(--hdr); }
+  .brand i { margin: 0 6px; font-style: normal; font-weight: 700; color: var(--gold); }
+  .tdy { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); font-size: 15px; font-weight: 600; color: var(--hdr); }
   .li { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-  .brand .li { width: 20px; height: 20px; }
   .ib { width: 44px; height: 44px; flex-shrink: 0; padding: 0; display: grid; place-items: center; background: transparent; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); }
   .ib:active:not(:disabled) { background: var(--blue-soft); }
   .ib:disabled { opacity: .35; cursor: default; }
@@ -607,19 +607,14 @@
   .mh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .mh h1 { margin: 0; min-width: 0; font-family: var(--serif); font-size: clamp(34px, 9vw, 42px); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; color: var(--hdr); }
   .mh .yr { display: block; margin-top: 2px; font-family: var(--sans); font-size: 17px; line-height: 1.3; letter-spacing: 0; color: var(--muted); }
-  .mh.home h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: clamp(30px, 8.4vw, 38px); } .mh.home .yr { margin: 0; font-size: 20px; }
+  .mh.home { min-height: 44px; } .mh.home h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: clamp(30px, 8.4vw, 38px); } .mh.home .yr { margin: 0; font-size: 20px; }
   .arrows { display: flex; gap: 8px; flex-shrink: 0; }
-  .switch + .lst { margin-top: -2px; }
-  .switch { display: flex; gap: 20px; margin-top: -12px; border-bottom: 1px solid var(--line); }
-  .switch button { position: relative; min-height: 44px; padding: 12px 0 11px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--muted); }
-  .switch button.on { color: var(--hdr); font-weight: 700; }
-  .switch button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--hdr); }
-  .switch .tdy { margin-left: auto; font-size: 14px; color: var(--hdr); }
   .fl { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .fl::-webkit-scrollbar { display: none; }
   .fl.eq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 4px; overflow: visible; background: var(--fill); border-radius: 12px; }
   .fl button { flex-shrink: 0; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 15px; line-height: 1.2; color: var(--hdr); white-space: nowrap; }
   .fl.eq button { padding: 4px; border-color: transparent; background: transparent; font-size: 14px; font-weight: 600; white-space: normal; }
+  .fl.vw { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: -8px; } .fl.vw button { font-size: 15px; }
   .fl button.on { background: var(--hdr); border-color: var(--hdr); color: #fff; }
   /* Сітка місяця і стрічка тижня */
   .strip, .ag { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
@@ -727,24 +722,14 @@
   .dt .btn.full { margin-top: 18px; min-height: 48px; }
   .ag-wrap.ag-next { --dx: 14px; animation: agIn .2s ease-out; } .ag-wrap.ag-prev { --dx: -14px; animation: agIn .2s ease-out; }
   @keyframes agIn {from { opacity: .2; transform: translateX(var(--dx)); } to { opacity: 1; transform: none; }}
-  /* Меню вигляду Головної (день, тиждень, місяць, список) */
-  .vw-shade { position: fixed; inset: 0; z-index: 40; }
-  .vw-menu { position: fixed; z-index: 41; min-width: 210px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(25, 63, 54, .16); display: flex; flex-direction: column; transform-origin: top right; animation: vwIn .16s ease-out; }
-  @keyframes vwIn {from { opacity: 0; transform: scale(.96) translateY(-4px); } to { opacity: 1; transform: none; }}
-  .vw-menu button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px 0 6px; border: 0; border-radius: 8px; background: none; font-size: 17px; font-weight: 500; color: var(--ink); text-align: left; }
-  .vw-menu button.on { font-weight: 700; color: var(--hdr); }
-  .vw-menu button:active { background: var(--blue-soft); }
-  .vw-menu button:focus-visible { outline-offset: -2px; }
-  .vw-menu svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--hdr); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-  .vw-menu .vk { width: 22px; flex-shrink: 0; display: flex; }
-  @media (prefers-reduced-motion: reduce) { .vw-menu, #dtUi.open { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #dtUi.open { animation: none; } }
   @media (max-width: 360px) {
-    .brand { font-size: 10px; letter-spacing: .1em; }
-    .switch { gap: 16px; }
+    .brand { font-size: 17px; }
+    .fl.vw button { font-size: 14px; }
     .ar { gap: 10px; } .ar.tr-row { grid-template-columns: 78px minmax(0, 1fr); } .tr-row .acts { margin-left: -88px; }
     .fl.eq button { font-size: 13px; }
     .dt h2 { font-size: 29px; }
-    html.big .mh h1 { font-size: 28px; } html.big .switch { gap: 12px; }
+    html.big .mh h1 { font-size: 28px; } html.big .fl.vw button { font-size: 13px; }
   }
   .body.a-fade { animation: aFade .16s ease-out; }
   .body.a-next { animation: aNext .24s cubic-bezier(.2, .8, .2, 1); }
@@ -1986,16 +1971,19 @@ function arrowsHtml(prev, next) {
   return '<div class="arrows">' + b(prev, 'left', 'Попередній місяць') + b(next, 'right', 'Наступний місяць') + '</div>';
 }
 function topHtml() {
-  return '<div class="sbar"></div><header class="top"><div class="brand"><span class="mark">' + li('cross') + '</span><span>Церковний графік</span></div>' +
-    (S.tab === 'home' ? vwBtn() : '') + '<button class="ib help-btn" aria-label="Як користуватися" onclick="openHelp()">' + li('help') + '</button></header>';
+  return '<div class="sbar"></div><header class="top"><div class="brand">Благодать<i>·</i>графік</div>' +
+    (S.tab === 'home' && selOf('home') !== S.data.today ? '<button class="tdy" onclick="goToday()">Сьогодні</button>' : '') +
+    '<button class="ib help-btn" aria-label="Як користуватися" onclick="openHelp()">' + li('help') + '</button></header>';
 }
 /** Головна: місяць і рік великим заголовком, стрілки, «Календар / Список / Сьогодні». */
 function homeHead() {
-  var iso = selOf('home'), k = iso.slice(0, 7), list = hv() === 'list';
-  var tab = function (v, t, on) { return '<button aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '" onclick="setView(\'' + v + '\')">' + t + '</button>'; };
-  return '<div class="mh home"><h1>' + MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span></h1>' +
-    arrowsHtml(monthIdx(moveMk(k, -1)) >= 0 ? 'shiftMonth(-1)' : '', monthIdx(moveMk(k, 1)) >= 0 ? 'shiftMonth(1)' : '') + '</div>' +
-    '<div class="switch">' + tab(list ? S.calView || 'month' : hv(), 'Календар', !list) + tab('list', 'Список', list) + (iso === S.data.today ? '' : '<button class="tdy" onclick="goToday()">Сьогодні</button>') + '</div>';
+  var iso = selOf('home'), k = iso.slice(0, 7), v = hv();
+  /* у «Тижні» й «Дні» свої стрілки біля дат, тож біля місяця їх немає — щоб не плутати */
+  var arr = v === 'month' || v === 'list' ? arrowsHtml(monthIdx(moveMk(k, -1)) >= 0 ? 'shiftMonth(-1)' : '', monthIdx(moveMk(k, 1)) >= 0 ? 'shiftMonth(1)' : '') : '';
+  return '<div class="mh home"><h1>' + MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span></h1>' + arr + '</div>' +
+    '<div class="fl eq vw" role="group" aria-label="Як показувати графік">' + VIEWS.map(function (x) {
+      return '<button aria-pressed="' + (x[0] === v) + '" class="' + (x[0] === v ? 'on' : '') + '" onclick="setView(\'' + x[0] + '\')">' + x[1] + '</button>';
+    }).join('') + '</div>';
 }
 var PAGE = { preach: 'Проповідь', choir: 'Хори', events: 'Заходи' };
 /** Той самий заголовок, що й на Головній: назва, під нею місяць, стрілки справа. */
@@ -2329,61 +2317,22 @@ function nextHtml(iso) {
   }
   return h ? '<section><div class="ag-head"><h2>Далі за графіком</h2></div><div class="ag">' + h + '</div></section>' : '';
 }
-/* ───── Головна: чотири вигляди (Давид 23.12.2026) ─────
- * «Календар» — місяць сіткою (за замовчуванням, як у прототипі V2); «День» і «Тиждень» — у меню вигляду; «Список» — від сьогодні вперед.
- * Вибір запам'ятовується (localStorage ma_view). */
-var VIEWS = [
-  ['month', 'Місяць', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/>'],
-  ['week', 'Тиждень', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/>'],
-  ['day', 'День', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],
-  ['list', 'Список', '<path d="M10 6h10M10 12h10M10 18h10M5 6h.01M5 12h.01M5 18h.01"/>']
-];
-function vwOf(k) { for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i][0] === k) return VIEWS[i]; return VIEWS[0]; }
+/* ───── Головна: чотири вигляди (Давид 23 і 26.12.2026) — словами в один рядок, за замовчуванням «Тиждень».
+ * Тиждень — 7 днів, від сьогодні; День — один день; Місяць — сітка й вибраний день; Список — від сьогодні до кінця наступного місяця, лише дні з подіями.
+ * Вибір запам'ятовується (localStorage ma_view2: новий ключ, щоб нове замовчування побачили всі). */
+var VIEWS = [['week', 'Тиждень'], ['month', 'Місяць'], ['day', 'День'], ['list', 'Список']];
 function hv() {
-  if (!S.view) { try { S.view = window.localStorage.getItem('ma_view'); } catch (e) {} if (vwOf(S.view)[0] !== S.view) S.view = 'month'; }
-  if (S.view !== 'list') S.calView = S.view;
+  if (!S.view) { try { S.view = window.localStorage.getItem('ma_view2'); } catch (e) {} if (!VIEWS.some(function (v) { return v[0] === S.view; })) S.view = 'week'; }
   return S.view;
 }
 function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-function vwIco(k) { return '<svg class="li" viewBox="0 0 24 24" aria-hidden="true">' + vwOf(k)[2] + '</svg>'; }
-function vwBtn() {
-  var v = vwOf(hv());
-  return '<button class="ib vw-btn" aria-label="Вигляд: ' + v[1] + '" aria-haspopup="menu" aria-expanded="false" onclick="openViews(this)">' + vwIco(v[0]) + '</button>';
-}
-function openViews(btn) {
-  var old = document.getElementById('vwMenu');
-  if (old) { closeViews(); return; }
-  var r = btn.getBoundingClientRect(), cur = hv(), h = '<div class="vw-shade" onclick="closeViews()"></div>' +
-    '<div class="vw-menu" role="menu" aria-label="Вигляд Головної" style="top: ' + Math.round(r.bottom + 8) + 'px; right: ' + Math.round(document.documentElement.clientWidth - r.right) + 'px">';
-  VIEWS.forEach(function (v) {
-    var on = v[0] === cur;
-    h += '<button role="menuitemradio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" onclick="setView(\'' + v[0] + '\')">' +
-      '<span class="vk" aria-hidden="true">' + (on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span>' + vwIco(v[0]) + '<span>' + v[1] + '</span></button>';
-  });
-  var m = document.createElement('div');
-  m.id = 'vwMenu'; m.innerHTML = h + '</div>';
-  document.body.appendChild(m);
-  btn.setAttribute('aria-expanded', 'true');
-  var f = m.querySelector('button.on') || m.querySelector('[role=menuitemradio]');
-  if (f) f.focus({ preventScroll: true });
-}
-function closeViews() {
-  var m = document.getElementById('vwMenu');
-  if (m) m.remove();
-  var b = document.querySelector('#app .vw-btn');
-  if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
-}
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('vwMenu')) closeViews(); });
-window.addEventListener('scroll', function () { if (document.getElementById('vwMenu')) closeViews(); }, { passive: true });
 function setView(k) {
-  var m = document.getElementById('vwMenu');
-  if (m) m.remove();
   if (k !== hv()) {
     S.view = k;
-    try { window.localStorage.setItem('ma_view', k); } catch (e) {}
+    try { window.localStorage.setItem('ma_view2', k); } catch (e) {}
     S.anim = 'a-fade'; render(); window.scrollTo(0, 0);
   }
-  var b = document.querySelector(m ? '#app .vw-btn' : '#app .switch .on');
+  var b = document.querySelector('#app .vw .on');
   if (b) b.focus({ preventScroll: true });
 }
 function homeScreen() {
@@ -2412,16 +2361,18 @@ function listScreen() {
 }
 /** Тиждень: стрічка (липне вгорі) і всі 7 днів; дотик до дня — прокрутка до нього. */
 function weekScreen() {
-  var iso = selOf('home'), wk = weekOf(iso), h = stripHtml(iso, true) + '<div class="lst wk">', shown = false, seen = {};
+  var iso = selOf('home'), today = S.data.today, wk = weekOf(iso), h = '', past = '', nPast = 0, shown = false, seen = {}, cur = wk.indexOf(today) > 0;
   wk.forEach(function (d) {
-    var di = dayItems('home', d);
-    h += '<section class="ls-day" id="wd-' + d + '">' + secHead(d);
-    if (di.state === 'loading' || di.state === 'fail') { if (!shown) h += moState(di, d.slice(0, 7)); shown = true; }
-    else if (di.state === 'none') h += '<div class="xd">' + NO_PLAN + '</div>';
-    else h += itemsHtml(di.items, d, seen) || '<div class="xd">' + (di.items.length ? 'Інших подій немає' : 'Нічого немає') + '</div>';
-    h += '</section>';
+    var di = dayItems('home', d), b = '<section class="ls-day" id="wd-' + d + '">' + secHead(d);
+    if (cur && d === today) seen = {}; /* акція — знову видима біля сьогоднішнього дня, а не лише в згорнутих */
+    if (di.state === 'loading' || di.state === 'fail') { if (!shown) b += moState(di, d.slice(0, 7)); shown = true; }
+    else if (di.state === 'none') b += '<div class="xd">' + NO_PLAN + '</div>';
+    else b += itemsHtml(di.items, d, seen) || '<div class="xd">' + (di.items.length ? 'Інших подій немає' : 'Зібрань немає') + '</div>';
+    b += '</section>';
+    if (cur && d < today) { past += b; nPast++; } else h += b;
   });
-  return h + '</div>';
+  return stripHtml(iso, true) + (nPast ? '<details class="past-box"' + (S.wkOpen || iso < today ? ' open' : '') + ' ontoggle="S.wkOpen = this.open"><summary>Минулі дні тижня (' + nPast + ')</summary><div class="lst wk">' + past + '</div></details>' : '') +
+    '<div class="lst wk">' + h + '</div>';
 }
 /** Інший місяць на Головній: цей місяць — сьогодні, інший — перше число. */
 function shiftMonth(dir) {
@@ -3162,7 +3113,7 @@ function hIco(k) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill=
 function helpTopics() {
   return [
     { ic: hIco('cal'), t: 'Ваші дати', s: 'Пісочним кольором', demo: demoMine, steps: [
-      'У «Календарі» ваші дні — у пісочному кружечку. У «Проповіді» вгорі — ваша наступна дата, а «Усі» показує всі дати місяця.',
+      'У календарі ваші дні — у пісочному кружечку. У «Проповіді» вгорі — ваша наступна дата, а «Усі» показує всі дати місяця.',
       'Минулі дати — сірим, з позначкою ✓.',
       'Якщо їдете в село, тут видно, хто вас приймає. Натисніть на номер — і телефон набере його.',
       'Якщо приймаєте у своєму селі — видно, хто до вас приїде, і його номер.'] },
@@ -3176,7 +3127,7 @@ function helpTopics() {
       'Для кожної неділі — села й брат, який туди їде.'] },
     { ic: hIco('months'), t: 'Інші місяці', s: 'Стрілки біля назви місяця', steps: [
       'Стрілки ‹ і › біля назви місяця відкривають попередній і наступний місяць.',
-      'На Головній можна вибрати «Календар» або «Список». Кнопка вгорі поруч із «?» показує ще тиждень і один день.',
+      'На Головній угорі виберіть, як показувати графік: «Тиждень», «Місяць», «День» або «Список» — усе підряд, від сьогодні.',
       'Натисніть на подію, щоб побачити подробиці.',
       'Графік зберігається на телефоні, тож відкривається одразу. Поки внизу написано «Оновлюю…», підтягуються свіжі зміни з таблиці.'] },
     { ic: hIco('swap'), t: 'Як помінятися', s: 'Якщо не можете у свою дату', key: true, demo: demoSwapRow, video: 'swap', steps: [
