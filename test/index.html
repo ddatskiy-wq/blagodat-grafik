@@ -44,7 +44,7 @@
   button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   a { color: var(--navy); }
   .wrap { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; min-height: var(--vh); }
-  .body { padding: 26px 22px 28px; display: flex; flex-direction: column; gap: 16px; }
+  .body { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px; }
   .mine-card {
     padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--gold-fill); border: 0;
     border-radius: var(--r-m);
@@ -54,7 +54,7 @@
   .mine-item .sub { display: block; font-size: 15px; font-weight: 500; color: var(--muted); }
   .mine-item.past { color: var(--muted); font-weight: 500; }
   .mine-none { font-size: 15px; color: var(--gold-ink); }
-  .mine-strip { display: flex; flex-direction: column; background: var(--gold-fill); border: 1px solid #e5d8be; border-radius: var(--r-m); }
+  .mine-strip { display: flex; flex-direction: column; background: var(--gold-fill); border-radius: 12px; }
   .mine-open {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 14px 12px 16px; border: 0; background: none;
     text-align: left; color: var(--ink); border-radius: var(--r-m); min-height: 44px;
@@ -117,8 +117,9 @@
   }
   .bnav {
     position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; display: grid;
-    padding: 7px 9px max(10px, var(--safe-b)); background: var(--bg); border-top: 1px solid var(--line);
+    padding: 7px 9px max(10px, var(--safe-b)); background: rgba(250, 248, 243, .95); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); border-top: 1px solid var(--line);
   }
+  @media (prefers-reduced-transparency: reduce) { .bnav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   .bnav button {
     position: relative; min-width: 0; min-height: 55px; padding: 7px 2px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 5px;
     font-size: 13px; font-weight: 600; color: var(--muted);
@@ -350,14 +351,14 @@
   .one-min { font-size: 13px; font-weight: 600; color: var(--muted); }
   .ev-n.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .more { align-self: flex-start; border: 0; background: none; padding: 0 12px 0 0; min-width: 44px; text-align: left; min-height: 44px; margin-bottom: -6px; font: inherit; font-size: 15px; font-weight: 700; color: var(--hdr); }
-  .past-box { margin: 0 0 12px; }
+  .past-box { margin: 0; }
   .past-box > summary {
     list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: var(--r-m);
     background: var(--fill); font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer;
   }
   .past-box > summary::-webkit-details-marker { display: none; }
   .past-box > summary::after { content: '›'; font-size: 22px; transform: rotate(90deg); }
-  .past-box[open] > summary { margin-bottom: 10px; }
+  .past-box[open] > summary { margin-bottom: 24px; }
   .past-box[open] > summary::after { transform: rotate(-90deg); }
   /* «Незабаром» — світло-лавандова смужка на всю ширину над карткою, напис по центру (Давид 02.12.2026); олівець опускається під неї */
   .soon-bar {
@@ -591,10 +592,10 @@
   /* ───── Forest & Sand (дизайн V2, 26.12.2026): редакційний вигляд за прототипом CHURCH_CALENDAR_DESIGN_V2 ─────
      Плоскі поверхні, тонкі лінії замість карток, великі заголовки із засічками. Категорія — завжди підписом, а не лише кольором. */
   .k-svc { --k: #193f36; } .k-pray { --k: #758663; } .k-trip { --k: #193f36; } .k-choir { --k: #647d73; } .k-ev { --k: #967040; }
-  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--k); flex-shrink: 0; }
+  .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--k); flex-shrink: 0; }
   .dot.k-trip { background: transparent; box-shadow: inset 0 0 0 1.5px var(--k); } /* поїздки — кільце: відрізняється формою */
   /* Шапка */
-  .top { display: flex; align-items: center; gap: 8px; padding: calc(16px + var(--safe-t)) 22px 0; }
+  .top { display: flex; align-items: center; gap: 8px; padding: calc(12px + var(--safe-t)) 16px 0; }
   .sbar { position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); z-index: 6; background: var(--bg); } /* під «чубчиком» текст не просвічує */
   .brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .15em; line-height: 1.3; text-transform: uppercase; color: var(--hdr); }
   .brand .mark { width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--hdr); border-radius: 50%; display: grid; place-items: center; }
@@ -604,120 +605,117 @@
   .ib:active:not(:disabled) { background: var(--blue-soft); }
   .ib:disabled { opacity: .35; cursor: default; }
   .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; color: var(--muted); }
-  .mh { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .mh h1, .pt { margin: 0; font-family: var(--serif); font-weight: 400; color: var(--hdr); letter-spacing: -.045em; }
-  .mh h1 { font-size: clamp(36px, 9.4vw, 46px); line-height: 1; min-width: 0; }
-  .mh .yr { display: block; margin-top: 8px; font-family: var(--sans); font-size: 21px; letter-spacing: -.03em; color: var(--muted); }
-  .pt { font-size: 40px; line-height: 1.05; }
-  .intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
-  .arrows { display: flex; gap: 7px; flex-shrink: 0; }
-  .secm { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 700; color: var(--hdr); }
+  .mh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mh h1 { margin: 0; min-width: 0; font-family: var(--serif); font-size: clamp(34px, 9vw, 42px); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; color: var(--hdr); }
+  .mh .yr { display: block; margin-top: 4px; font-family: var(--sans); font-size: 17px; line-height: 1.3; letter-spacing: 0; color: var(--muted); }
+  .arrows { display: flex; gap: 8px; flex-shrink: 0; }
   .switch { display: flex; gap: 20px; border-bottom: 1px solid var(--line); }
   .switch button { position: relative; min-height: 44px; padding: 12px 0 11px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--muted); }
   .switch button.on { color: var(--hdr); font-weight: 700; }
   .switch button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--hdr); }
   .switch .tdy { margin-left: auto; font-size: 14px; color: var(--hdr); }
-  .fl { display: flex; flex-wrap: wrap; gap: 8px; }
-  .fl.eq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .fl button { max-width: 100%; min-height: 44px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-size: 14px; line-height: 1.2; color: var(--hdr); overflow-wrap: anywhere; }
-  .fl.eq button { padding: 6px 4px; overflow-wrap: normal; }
+  .fl { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .fl::-webkit-scrollbar { display: none; }
+  .fl.eq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 4px; overflow: visible; background: var(--fill); border-radius: 12px; }
+  .fl button { flex-shrink: 0; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 15px; line-height: 1.2; color: var(--hdr); white-space: nowrap; }
+  .fl.eq button { padding: 4px; border-color: transparent; background: transparent; font-size: 14px; font-weight: 600; white-space: normal; }
   .fl button.on { background: var(--hdr); border-color: var(--hdr); color: #fff; }
   /* Сітка місяця і стрічка тижня */
-  .strip { touch-action: pan-y; margin: 0 -6px; }
+  .strip, .ag { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .strip { touch-action: pan-y; padding: 8px 8px 12px; }
   .st-top { display: flex; align-items: center; justify-content: space-between; }
   .st-lbl { font-size: 15px; font-weight: 600; color: var(--muted); }
   .st-nav { width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; color: var(--hdr); }
   .st-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .st-nav:active { background: var(--blue-soft); }
-  .st-days, .mg-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px 1px; text-align: center; }
+  .st-days, .mg-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 0; text-align: center; }
   .mg-dow { padding: 4px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .mg-dow .red { color: var(--hdr); font-weight: 700; }
-  .sd { position: relative; min-width: 0; min-height: 50px; padding: 5px 0 4px; border: 0; border-radius: 12px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink); }
+  .sd { position: relative; min-width: 0; min-height: 48px; padding: 2px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; color: var(--ink); }
   .sd small { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .sd b { position: relative; font-size: 18px; font-weight: 400; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
+  .sd b { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; font-weight: 400; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
   .sd.red b, .sd.red small { color: var(--hdr); font-weight: 700; }
   .sd.off b { color: var(--muted); }
   .sd .dots { display: flex; justify-content: center; gap: 3px; height: 6px; }
-  .sd .mk { display: none; }
-  .sd.mine { background: var(--gold-fill); } /* ваша дата — пісочна клітинка з рискою (форма, а не лише колір) */
-  .sd.mine .mk { display: block; position: absolute; left: 50%; bottom: 1px; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px; background: #967040; }
-  .sd.today { box-shadow: inset 0 0 0 1.5px var(--hdr); }
-  .sd.on { background: var(--hdr); box-shadow: none; }
-  .sd.on b, .sd.on small { color: #fff; }
-  .sd.on .dot { --k: #f3e6cc; } .sd.on.mine .mk { background: var(--gold); }
-  .strip.sticky { position: sticky; top: var(--safe-t); z-index: 3; margin: 0 -22px; padding: 0 16px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--muted); }
+  .sd.mine b { background: var(--gold-fill); font-weight: 700; } /* ваша дата — пісочний кружечок і жирне число */
+  .sd.today b { box-shadow: inset 0 0 0 1.5px var(--hdr); }
+  .sd.on b { background: var(--hdr); color: #fff; font-weight: 700; box-shadow: none; }
+  .sd:active { transform: none; } .sd:active:not(.on) b { background: var(--blue-soft); }
+  .strip.sticky { position: sticky; top: calc(var(--safe-t) + 4px); z-index: 3; box-shadow: 0 0 0 5px var(--bg); }
+  .legend { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px 12px; margin: 10px 8px 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend .own { width: 14px; height: 14px; border-radius: 4px; background: var(--gold-fill); border-bottom: 2px solid #967040; }
+  .legend .own { width: 12px; height: 12px; border-radius: 50%; background: var(--gold-fill); box-shadow: inset 0 0 0 1px var(--gold); }
   /* Заголовок дня і рядки подій */
-  .ag-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; padding-top: 20px; border-top: 1px solid var(--line); }
-  .ag-head h2 { margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 400; line-height: 1.15; letter-spacing: -.025em; color: var(--hdr); }
+  .ag-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; min-height: 28px; margin: 8px 0 10px; }
+  .ag-head h2 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: -.01em; color: var(--hdr); }
   .ag-head .cnt { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .ag-head.sm { padding: 0 0 8px; border-top: 0; border-bottom: 1px solid var(--line); }
-  .ag-head.sm h2 { font-size: 22px; }
+  .ag-head.sm { margin-top: 0; }
+  .ag-head.sm h2 { font-size: 20px; }
   .b-today { font-size: 13px; font-weight: 700; color: var(--hdr); background: var(--blue-soft); border-radius: 5px; padding: 3px 8px; }
   .ag-hol { flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--gold-ink); }
-  .ar { position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr) 16px; gap: 10px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .ag > .ar:last-child { border-bottom: 0; }
-  .at { padding-top: 1px; font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+  .ar { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px; }
+  .ar + .ar::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--line); }
+  .ag { overflow: hidden; }
+  .at { font-size: 17px; font-weight: 700; line-height: 22px; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
   .at small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
-  .ac { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .cat { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .07em; line-height: 1.35; text-transform: uppercase; color: var(--hdr); overflow-wrap: anywhere; }
-  .ac h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+  .ac { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cat { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+  .ac h3 { margin: 0; padding-right: 22px; font-size: 17px; font-weight: 700; line-height: 22px; letter-spacing: -.01em; }
   .op { display: inline; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; }
   .op::after { content: ''; position: absolute; inset: 0; } /* увесь рядок відкриває деталі */
   .op:active:not(:disabled) { transform: none; } .ar:has(> .ac .op:active) { background: var(--blue-soft); }
   .op:focus-visible { outline: none; } .op:focus-visible::after { outline: 2px solid var(--hdr); outline-offset: 2px; border-radius: 6px; }
-  .ar a, .ar button:not(.op), .ongoing .ed-mini { position: relative; z-index: 1; }
-  .ar > .chev { width: 16px; height: 16px; margin-top: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .ar.has-ed { grid-template-columns: 58px minmax(0, 1fr) 32px; }
-  .ar.has-ed > .ed-mini { position: relative; margin: -4px -6px 0 -6px; color: var(--hdr); }
+  .ar a, .ar button:not(.op):not(.ed-mini) { position: relative; z-index: 1; } .ed-mini { z-index: 1; }
+  .ar > .chev { position: absolute; top: 17px; right: 12px; width: 16px; height: 16px; fill: none; stroke: #8d958f; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ar.has-ed .ac h3 { padding-right: 34px; }
+  .ar.has-ed > .ed-mini { position: absolute; top: 3px; right: 0; color: var(--hdr); }
   .hx { font-size: 14px; font-weight: 700; color: var(--gold-ink); }
-  .ln { min-width: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+  .ln { min-width: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
   .ln.sub, .ln.res, .ln.empty { font-size: 15px; color: var(--muted); }
   .lk { margin-right: 6px; font-size: 15px; font-weight: 600; color: var(--muted); }
   .ln.me, .nm.me { background: var(--gold-fill); border-radius: 5px; box-shadow: inset 3px 0 0 var(--gold); }
   .ln.me { padding: 6px 10px 6px 12px; } .nm.me { padding: 0 6px 0 9px; }
-  .pl { display: flex; flex-direction: column; gap: 2px; }
-  .pl .row { min-height: 32px; padding: 3px 0; gap: 8px; border-radius: 5px; }
+  .pl { display: flex; flex-direction: column; gap: 0; }
+  .pl .row { min-height: 28px; padding: 2px 0; gap: 8px; border-radius: 6px; }
   .pl .row.me { padding: 5px 8px; box-shadow: inset 3px 0 0 var(--gold) !important; }
-  .pl .num { width: 24px; height: 24px; font-size: 14px; background: var(--blue-soft); color: var(--hdr); }
+  .pl .num { width: 14px; height: auto; font-size: 15px; font-weight: 600; background: none; color: var(--muted); justify-content: flex-start; }
   .pl .name { font-size: 16px; }
-  .pl .row.has-swap { --lead: 24px; }
-  .ar.tr-row { grid-template-columns: 92px minmax(0, 1fr); padding: 12px 0; align-items: baseline; }
+  .pl .row.has-swap { --lead: 14px; }
+  .ar.tr-row { grid-template-columns: 84px minmax(0, 1fr); padding: 11px 14px; align-items: baseline; }
   .vil { font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   .acts .call { margin-top: 0; padding: 0 11px; } .acts .swap { padding: 0 9px; }
+  .tr-row .acts { margin-left: -96px; } .tr-row .acts > * { flex: 1; justify-content: center; font-size: 15px; } /* дві кнопки поруч на всю ширину картки */
   .ar .call .ph { display: none; } /* номер — у деталях; кнопка однаково дзвонить */
-  .xd + .xd { margin-top: -26px; }
-  .xd { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; color: var(--muted); }
+  .xd + .xd { margin-top: -18px; }
+  .xd { font-size: 15px; line-height: 1.4; color: var(--muted); }
   .past .ar { color: var(--muted); }
-  .emp { padding: 22px 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+  .emp { padding: 6px 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
   .emp .spin { display: inline-block; vertical-align: -5px; margin-right: 10px; }
   .emp .btn.retry { margin-top: 12px; }
-  .lst { display: flex; flex-direction: column; gap: 26px; }
+  .lst { display: flex; flex-direction: column; gap: 24px; }
   .ls-day { scroll-margin-top: calc(var(--safe-t) + 16px); }
   .wk .ls-day { scroll-margin-top: calc(var(--safe-t) + 136px); }
-  .ls-mon { margin: 10px 0 -10px; font-family: var(--serif); font-size: 30px; font-weight: 400; letter-spacing: -.04em; color: var(--hdr); }
+  .ls-mon { margin: 8px 0 -8px; font-family: var(--serif); font-size: 28px; font-weight: 400; letter-spacing: -.02em; color: var(--hdr); }
   .ls-end { padding: 4px 0; font-size: 15px; color: var(--muted); }
-  .nx-h { margin: 8px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 25px; font-weight: 400; letter-spacing: -.025em; color: var(--hdr); }
   /* Багатоденна подія — один блок з діапазоном дат */
-  .ongoing { position: relative; margin: 12px 0; padding: 15px 14px; background: var(--gold-fill); border: 1px solid #e5d8be; border-radius: 10px; }
-  .ongoing .eyebrow { font-size: 12px; letter-spacing: .08em; color: var(--gold-ink); margin-bottom: 6px; }
-  .ongoing h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .ongoing { position: relative; padding: 14px; background: var(--gold-fill); border-radius: 12px; }
+  .ag + .ongoing, .ongoing + .ongoing { margin-top: 8px; }
+  .ongoing .eyebrow { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gold-ink); }
+  .ongoing h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; line-height: 1.3; }
   .ongoing .ln { color: #635b4b; font-size: 15px; }
   .ongoing.has-ed { padding-right: 48px; } .ongoing .ed-mini { position: absolute; top: 4px; right: 4px; }
   .ongoing.past { background: transparent; border-color: var(--line); }
-  .past-box > summary { background: transparent; border: 1px solid var(--line); border-radius: 6px; font-weight: 600; color: var(--hdr); }
+  .past-box > summary { min-height: 48px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--hdr); }
   /* Деталі — на весь екран */
   #dtUi { position: fixed; inset: 0; z-index: 19; display: none; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #dtUi.open { display: block; animation: dtIn .18s ease-out; }
   @keyframes dtIn {from { opacity: .4; transform: translateY(20px); } to { opacity: 1; transform: none; }}
-  .dt { max-width: 480px; margin: 0 auto; padding: calc(16px + var(--safe-t)) 22px calc(28px + var(--safe-b)); outline: none; }
-  .dt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 26px; }
+  .dt { max-width: 480px; margin: 0 auto; padding: calc(12px + var(--safe-t)) 16px calc(28px + var(--safe-b)); outline: none; }
+  .dt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
   .chip-c { padding: 6px 10px; border-radius: 5px; background: var(--blue-soft); color: var(--hdr); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-  .dt h2 { margin: 14px 0 24px; font-family: var(--serif); font-size: 36px; font-weight: 400; line-height: 1.12; letter-spacing: -.03em; color: var(--hdr); overflow-wrap: break-word; }
-  .dt .eyebrow { font-size: 13px; letter-spacing: .1em; }
+  .dt h2 { margin: 6px 0 20px; font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1.15; letter-spacing: -.015em; color: var(--hdr); overflow-wrap: break-word; }
+  .dt .eyebrow { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .dt-r { display: flex; gap: 13px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.55; }
   .dt-r > .li { margin-top: 1px; color: var(--hdr); }
   .dt-r > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -740,18 +738,12 @@
   .vw-menu .vk { width: 22px; flex-shrink: 0; display: flex; }
   @media (prefers-reduced-motion: reduce) { .vw-menu, #dtUi.open { animation: none; } }
   @media (max-width: 360px) {
-    .top { padding-left: 15px; padding-right: 15px; }
-    .body { padding-left: 15px; padding-right: 15px; }
-    .dt { padding-left: 15px; padding-right: 15px; }
-    .strip.sticky { margin: 0 -15px; padding: 0 9px 8px; }
     .brand { font-size: 10px; letter-spacing: .1em; }
     .switch { gap: 16px; }
-    .ar { grid-template-columns: 52px minmax(0, 1fr) 14px; gap: 8px; }
-    .ar.has-ed { grid-template-columns: 52px minmax(0, 1fr) 30px; }
-    .ar.tr-row { grid-template-columns: 78px minmax(0, 1fr); }
+    .ar { gap: 10px; } .ar.tr-row { grid-template-columns: 78px minmax(0, 1fr); } .tr-row .acts { margin-left: -88px; }
     .fl.eq button { font-size: 13px; }
-    .pt { font-size: 36px; } .dt h2 { font-size: 31px; }
-    html.big .mh h1 { font-size: 30px; } html.big .switch { gap: 12px; }
+    .dt h2 { font-size: 29px; }
+    html.big .mh h1 { font-size: 28px; } html.big .switch { gap: 12px; }
   }
   .body.a-fade { animation: aFade .16s ease-out; }
   .body.a-next { animation: aNext .24s cubic-bezier(.2, .8, .2, 1); }
@@ -1443,8 +1435,7 @@ function render() {
   }
   /* «показано збережений графік» — лише коли справді показано збережений (break-ui №7) */
   var foot = S.failed && mo.loaded ? 'Не вдалося оновити — показано збережений графік' : (S.refreshing || (mo.loaded && mo.stale) ? 'Оновлюю…' : S.at ? 'Оновлено о ' + S.at : 'Оновлено щойно');
-  h += '<div class="foot">' + esc(foot) + '</div>' +
-    '<button class="help-link" onclick="openHelp()">Як користуватися графіком</button></div>';
+  h += '<div class="foot">' + esc(foot) + '</div></div>';
   /* поза .body: у нього анімація з transform, а fixed усередині такого блоку з'їжджає */
   /* «+» для адміна (Давид 01.12.2026): Заходи — новий захід; Неділя і свята / Хори — завантажити графік (фото або Word) */
   var fab = !d.admin || !mo.loaded ? null : S.tab === 'events' ? ['Додати захід', 'openEv(-1)']
@@ -1453,6 +1444,8 @@ function render() {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   document.getElementById('app').innerHTML = h;
   centerWeek();
+  var fl = document.querySelector('#app .fl:not(.eq)'), fo = fl && fl.querySelector('.on');
+  if (fo) fl.scrollLeft = fo.offsetLeft - fl.offsetLeft - 16;
   edLive(); /* форма заходу відкрита — підвантажений місяць одразу видно в календарі */
   if (S.scrollDay) { var sd = document.getElementById('wd-' + S.scrollDay); S.scrollDay = ''; if (sd) sd.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
@@ -1986,15 +1979,15 @@ function topHtml() {
 function homeHead() {
   var iso = selOf('home'), k = iso.slice(0, 7), list = hv() === 'list';
   var tab = function (v, t, on) { return '<button aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '" onclick="setView(\'' + v + '\')">' + t + '</button>'; };
-  return '<p class="eyebrow">Розклад служінь</p><div class="mh"><h1>' + MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span></h1>' +
+  return '<div class="mh"><h1>' + MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span></h1>' +
     arrowsHtml(monthIdx(moveMk(k, -1)) >= 0 ? 'shiftMonth(-1)' : '', monthIdx(moveMk(k, 1)) >= 0 ? 'shiftMonth(1)' : '') + '</div>' +
     '<div class="switch">' + tab(list ? S.calView || 'month' : hv(), 'Календар', !list) + tab('list', 'Список', list) + '<button class="tdy" onclick="goToday()">Сьогодні</button></div>';
 }
-var PAGE = { preach: ['Проповідь', 'Графік служіння Словом.'], choir: ['Хори', 'Музичне служіння та графік хорів.'], events: ['Заходи', 'Зустрічі, спільнота та благодійність.'] };
+var PAGE = { preach: 'Проповідь', choir: 'Хори', events: 'Заходи' };
+/** Той самий заголовок, що й на Головній: назва, під нею місяць, стрілки справа. */
 function pageHead(mo) {
-  var p = PAGE[isPreach(S.tab) ? 'preach' : S.tab];
-  return '<div><p class="eyebrow" style="margin-bottom: 9px">Церковний графік</p><h1 class="pt">' + p[0] + '</h1></div><p class="intro">' + p[1] + '</p>' +
-    '<div class="secm"><span>' + esc(mo.title) + '</span>' + arrowsHtml(S.m > 0 ? 'pickMonth(' + (S.m - 1) + ')' : '', S.m < S.data.months.length - 1 ? 'pickMonth(' + (S.m + 1) + ')' : '') + '</div>';
+  return '<div class="mh"><h1>' + PAGE[isPreach(S.tab) ? 'preach' : S.tab] + '<span class="yr">' + esc(mo.title) + '</span></h1>' +
+    arrowsHtml(S.m > 0 ? 'pickMonth(' + (S.m - 1) + ')' : '', S.m < S.data.months.length - 1 ? 'pickMonth(' + (S.m + 1) + ')' : '') + '</div>';
 }
 function moveMk(k, dir) { var d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1 + dir, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
 function goToday() {
@@ -2234,9 +2227,9 @@ function evItems(iso) {
 function reg(it, iso) { return S.reg.push({ it: it, iso: iso }) - 1; }
 function agRow(it, iso) {
   var hol = holidayOf(iso), x = (it.extras || []).filter(function (t) { return t && key(t) !== key(it.title) && key(t) !== key(hol); });
-  return '<div class="ar' + (it.head ? ' has-ed' : '') + '"><div class="at">' + esc(it.time || '') + (it.end ? '<small>' + esc(it.end) + '</small>' : '') + '</div>' +
-    '<div class="ac"><div class="cat"><i class="dot k-' + it.k + '"></i>' + esc(it.cat || CAT[it.k]) + '</div>' +
-    '<h3><button class="op" onclick="openDt(' + reg(it, iso) + ')">' + esc(it.title) + '</button></h3>' + (x.length ? '<div class="hx">' + x.map(esc).join(', ') + '</div>' : '') + it.body + '</div>' +
+  return '<div class="ar' + (it.head ? ' has-ed' : '') + '"><div class="at">' + esc(it.time || '') + (it.day ? '<small>' + it.day[0] + '<br>' + it.day[1] + '</small>' : it.end ? '<small>' + esc(it.end) + '</small>' : '') + '</div>' +
+    '<div class="ac"><h3><button class="op" onclick="openDt(' + reg(it, iso) + ')">' + esc(it.title) + '</button></h3>' + (x.length ? '<div class="hx">' + x.map(esc).join(', ') + '</div>' : '') + it.body +
+    (S.tab === 'home' || it.cat ? '<div class="cat"><i class="dot k-' + it.k + '"></i>' + esc(it.cat || CAT[it.k]) + '</div>' : '') + '</div>' + /* вид події — тихим підписом; у «Проповіді» й «Хорах» він зайвий */
     (it.head || '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">' + LI.right + '</svg>') + '</div>';
 }
 /** Багатоденна подія — один блок з діапазоном. «Триває» — лише поки справді триває. */
@@ -2279,7 +2272,7 @@ function dayCell(d, iso, cls) {
   return '<button aria-pressed="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (cls ? ' ' + cls : '') + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
     (red(d) ? ' red' : '') + (off ? ' off' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
     (cls ? '' : '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small>') + '<b aria-hidden="true">' + +d.slice(8) + '</b><span class="dots" aria-hidden="true">' +
-    ks.map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('') + '</span><i class="mk" aria-hidden="true"></i></button>';
+    ks.map(function (k) { return '<i class="dot k-' + k + '"></i>'; }).join('') + '</span></button>';
 }
 function legendHtml() {
   return '<div class="legend">' + ['svc', 'pray', 'trip', 'choir', 'ev'].map(function (k) { return '<span><i class="dot k-' + k + '"></i>' + CAT[k] + '</span>'; }).join('') +
@@ -2293,7 +2286,7 @@ function stripHtml(iso, sticky) {
     '<span class="st-lbl">' + esc(weekLabel(wk)) + '</span>' +
     '<button class="st-nav" aria-label="Наступний тиждень" onclick="shiftWeek(1)">' + CHEV_R + '</button></div><div class="st-days" role="group" aria-label="Дні тижня">';
   wk.forEach(function (d) { h += dayCell(d, iso); });
-  return h + '</div></div>';
+  return h + '</div>' + (sticky ? '' : legendHtml()) + '</div>';
 }
 /** Місяць ще не завантажено або не вдалося. */
 function moState(di, mk) {
@@ -2320,9 +2313,9 @@ function nextHtml(iso) {
     var it = di.items.filter(function (x) { return !(x.e && x.e.end); }).slice(0, left);
     if (!it.length) continue;
     left -= it.length;
-    h += '<section>' + secHead(d) + itemsHtml(it, d) + '</section>';
+    h += it.map(function (x) { x.day = [DOW[dateOf(d).getDay()], dm(d)]; return agRow(x, d); }).join('');
   }
-  return h ? '<div><h2 class="nx-h">Далі за графіком</h2><div class="lst">' + h + '</div></div>' : '';
+  return h ? '<section><div class="ag-head"><h2>Далі за графіком</h2></div><div class="ag">' + h + '</div></section>' : '';
 }
 /* ───── Головна: чотири вигляди (Давид 23.12.2026) ─────
  * «Календар» — місяць сіткою (за замовчуванням, як у прототипі V2); «День» і «Тиждень» — у меню вигляду; «Список» — від сьогодні вперед.
@@ -2384,7 +2377,7 @@ function setView(k) {
 function homeScreen() {
   var v = hv(), iso = selOf('home');
   return homeHead() + (v === 'list' ? listScreen() : v === 'week' ? weekScreen() : v === 'month' ? monthScreen()
-    : stripHtml(iso) + legendHtml() + dayBlock(iso) + nextHtml(iso));
+    : stripHtml(iso) + dayBlock(iso) + nextHtml(iso));
 }
 function lastOfMonth(mk) { var d = new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0); return mk + '-' + ('0' + d.getDate()).slice(-2); }
 /** Список: цей місяць — від сьогодні до кінця наступного; інший вибраний місяць — увесь. Лише дні, де щось є. */
@@ -2407,7 +2400,7 @@ function listScreen() {
 }
 /** Тиждень: стрічка (липне вгорі) і всі 7 днів; дотик до дня — прокрутка до нього. */
 function weekScreen() {
-  var iso = selOf('home'), wk = weekOf(iso), h = stripHtml(iso, true) + legendHtml() + '<div class="lst wk">', shown = false, seen = {};
+  var iso = selOf('home'), wk = weekOf(iso), h = stripHtml(iso, true) + '<div class="lst wk">', shown = false, seen = {};
   wk.forEach(function (d) {
     var di = dayItems('home', d);
     h += '<section class="ls-day" id="wd-' + d + '">' + secHead(d);
@@ -2433,7 +2426,7 @@ function monthScreen() {
     '<div class="st-days" role="group" aria-label="Дні місяця">';
   for (var i = 0; i < lead; i++) h += '<span></span>';
   for (var d = first; d <= last; d = isoAdd(d, 1)) h += dayCell(d, iso, 'mc');
-  return h + '</div></div>' + legendHtml() + dayBlock(iso) + nextHtml(iso);
+  return h + '</div>' + legendHtml() + '</div>' + dayBlock(iso) + nextHtml(iso);
 }
 /* ───── Проповідь, Хори, Заходи: увесь місяць за датами; минулі дні цього місяця — згорнуті ───── */
 function tripRows(s) {
@@ -3157,7 +3150,7 @@ function hIco(k) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill=
 function helpTopics() {
   return [
     { ic: hIco('cal'), t: 'Ваші дати', s: 'Пісочним кольором', demo: demoMine, steps: [
-      'У «Календарі» ваші дні — на пісочному тлі з рискою. У «Проповіді» вгорі — ваша наступна дата, а «Усі» показує всі дати місяця.',
+      'У «Календарі» ваші дні — у пісочному кружечку. У «Проповіді» вгорі — ваша наступна дата, а «Усі» показує всі дати місяця.',
       'Минулі дати — сірим, з позначкою ✓.',
       'Якщо їдете в село, тут видно, хто вас приймає. Натисніть на номер — і телефон набере його.',
       'Якщо приймаєте у своєму селі — видно, хто до вас приїде, і його номер.'] },

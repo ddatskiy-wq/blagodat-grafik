@@ -468,8 +468,9 @@ function demoStart() {
 function demoPanel() {
   var css = document.createElement('style');
   css.textContent =
-    '#dmBtn { position: fixed; right: 8px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 40; border: 2px solid #fff; border-radius: 50%;' +
-    ' width: 44px; height: 44px; padding: 0; font-size: 20px; line-height: 1; background: #b4235a; opacity: .9; box-shadow: 0 3px 10px rgba(0,0,0,.25); }' +
+    '#app .body.withnav { padding-bottom: calc(160px + max(10px, env(safe-area-inset-bottom))); }' +
+    '#dmBtn { position: relative; z-index: 1; display: block; margin: calc(-150px - max(10px, env(safe-area-inset-bottom))) auto calc(106px + max(10px, env(safe-area-inset-bottom)));' +
+    ' min-height: 44px; padding: 0 16px; border: 1px dashed #b9b3a4; border-radius: 10px; background: none; color: #626b64; font: 600 15px system-ui, sans-serif; }' +
     'body:has(#swapUi.open) #dmBtn, body:has(#edUi.open) #dmBtn, body:has(#helpUi.open) #dmBtn, body:has(#dtUi.open) #dmBtn { display: none; }' +
     '#dmUi { position: fixed; inset: 0; z-index: 50; display: none; }' +
     '#dmUi.open { display: block; }' +
@@ -486,10 +487,9 @@ function demoPanel() {
     '#dmUi .go { background: #1f3d63; color: #fff; } #dmUi .rs { background: #eef2f7; color: #1f3d63; }';
   document.head.appendChild(css);
   var b = document.createElement('button');
-  b.id = 'dmBtn'; b.textContent = '🧪'; b.setAttribute('aria-label', 'Сценарії тестової копії');
+  b.id = 'dmBtn'; b.textContent = '🧪 Тестові сценарії'; b.setAttribute('aria-label', 'Сценарії тестової копії');
   b.onclick = function () { document.getElementById('dmUi').className = 'open'; };
   document.body.appendChild(b);
-  demoDataBar();
   var LBL = { who: 'Хто я', day: 'Сьогодні', state: 'Стан', sw: 'Кнопка «Помінятись»', data: 'Дані' };
   var h = '<div class="sh" onclick="document.getElementById(\'dmUi\').className=\'\'"></div><div class="pn" role="dialog" aria-label="Сценарії">' +
     '<h3>Тестова копія</h3><p class="hint">Дані й імена вигадані, сервер не викликається. Зміни заходів живуть до перезавантаження.</p>';
