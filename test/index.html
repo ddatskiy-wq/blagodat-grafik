@@ -2300,7 +2300,7 @@ function agRow(it, iso) {
   var hol = holidayOf(iso), x = (it.extras || []).filter(function (t) { return t && key(t) !== key(it.title) && key(t) !== key(hol); });
   return '<div class="ar' + (it.head ? ' has-ed' : '') + '"><div class="at">' + esc(it.time || '') + (it.day ? '<small' + (it.red ? ' style="color: var(--sun)"' : '') + '>' + it.day[0] + '<br>' + it.day[1] + '</small>' : it.end ? '<small>' + esc(it.end) + '</small>' : '') + '</div>' +
     '<div class="ac"><h3><button class="op" onclick="openDt(' + reg(it, iso) + ')">' + esc(it.title) + '</button></h3>' + (x.length ? '<div class="hx">' + x.map(esc).join(', ') + '</div>' : '') + it.body +
-    (S.tab === 'home' || it.cat ? '<div class="cat">' + esc(it.cat || CAT[it.k]) + '</div>' : '') + '</div>' + /* вид події — тихим підписом; у «Проповіді» й «Хорах» він зайвий */
+    (it.cat ? '<div class="cat">' + esc(it.cat) + '</div>' : '') + '</div>' + /* підпис — лише служіння заходу; «Слово», «Молитва», «Поїздки» повторювали назву (Давид 26.12.2026) */
     (it.head || '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">' + LI.right + '</svg>') + '</div>';
 }
 /** Багатоденна подія — один блок з діапазоном. «Триває» — лише поки справді триває. */
