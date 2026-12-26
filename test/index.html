@@ -18,6 +18,7 @@
     /* верх: «чубчик» / Dynamic Island, коли сторінка на весь екран (Давид 01.12.2026, iPhone 15 Pro Max) */
     --safe-t: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
     --safe-b: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+    --nav-b: max(6px, calc(var(--safe-b) - 16px)); /* під панеллю: лише стільки, щоб підписи не торкались смужки iPhone (Давид 26.12.2026: «зависоко») */
     /* Forest & Sand (дизайн V2, 26.12.2026). Старі назви змінних лишилися, щоб форми й шторки перефарбувались разом. */
     --bg: #faf8f3; --card: #fffdf9; --ink: #202b27; --muted: #626b64; --line: #e3dfd5; --hair: #ece8df; --fill: #f1eee6;
     --hdr: #193f36; --blue: #193f36; --navy: #193f36; --navy-3: #e7eee7; --blue-soft: #e7eee7; --sun: #b3202f; --wkd: #202b27;
@@ -118,20 +119,20 @@
   }
   .bnav {
     position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; display: grid;
-    padding: 7px 9px max(10px, var(--safe-b)); background: rgba(250, 248, 243, .95); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); border-top: 1px solid var(--line);
+    padding: 4px 9px var(--nav-b); background: rgba(250, 248, 243, .95); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); border-top: 1px solid var(--line);
   }
   @media (prefers-reduced-transparency: reduce) { .bnav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   .bnav button {
-    position: relative; min-width: 0; min-height: 55px; padding: 7px 2px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    position: relative; min-width: 0; min-height: 48px; padding: 4px 2px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     font-size: 13px; font-weight: 600; color: var(--muted);
   }
   .bnav button.on { color: var(--hdr); font-weight: 700; }
-  .bnav button.on::before { content: ''; position: absolute; top: -8px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--hdr); }
+  .bnav button.on::before { content: ''; position: absolute; top: -5px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--hdr); }
   .bnav button.on svg { stroke-width: 2.1; }
-  .body.withnav { padding-bottom: calc(100px + max(10px, var(--safe-b))); }
+  .body.withnav { padding-bottom: calc(90px + var(--nav-b)); }
   /* «+» — додати захід: кругла кнопка в правому нижньому куті, над нижньою панеллю */
   .fab {
-    position: fixed; z-index: 7; right: max(16px, calc((100vw - 560px) / 2 + 16px)); bottom: calc(max(10px, var(--safe-b)) + 82px);
+    position: fixed; z-index: 7; right: max(16px, calc((100vw - 560px) / 2 + 16px)); bottom: calc(var(--nav-b) + 69px);
     width: 56px; height: 56px; border-radius: var(--r-p); border: 0; background: var(--hdr); color: #fff; display: flex; align-items: center;
     justify-content: center; box-shadow: 0 4px 14px rgba(25, 63, 54, .35); transition: transform .12s ease-out;
   }
@@ -156,7 +157,7 @@
   }
   html.kb .kb-hide { display: inline-flex; }
   .fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-  .body.withnav:has(~ .fab) { padding-bottom: calc(166px + max(10px, var(--safe-b))); } /* остання картка не ховається під «+» */
+  .body.withnav:has(~ .fab) { padding-bottom: calc(153px + var(--nav-b)); } /* остання картка не ховається під «+» */
   .card.ev { padding: 12px 14px 14px; gap: 6px; }
   .badge.gold { background: var(--blue); color: #fff; }
   .card.ev.next .badge.gold { color: #fff; background: var(--blue); }
