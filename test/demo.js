@@ -195,7 +195,7 @@ function buildDb() {
       { date: '2026-11-28', time: '10:00', title: 'Прибирання території', place: 'Молитовний дім', who: 'Усі охочі', note: 'Візьміть рукавиці.' }
     ] });
   db['2026-12'] = genMonth({ y: 2026, m: 12, seed: 0,
-    noMz: [24, 25, 26, 31], holidays: { '2026-12-25': 'Різдво Христове' },
+    noMz: [24, 25, 26, 31], holidays: { '2026-12-25': 'Різдво Христове', '2026-12-26': 'Різдво Христове' },
     fri: [DM.presbyters[0], ME.presbyter, DM.presbyters[2]],
     trips: ['2026-12-20', '2026-12-27'],
     put: {
@@ -469,9 +469,10 @@ function demoStart() {
 function demoPanel() {
   var css = document.createElement('style');
   css.textContent =
-    '#dmBtn { position: fixed; right: 8px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 40; border: 2px solid #fff; border-radius: 50%;' +
-    ' width: 44px; height: 44px; padding: 0; font-size: 20px; line-height: 1; background: #b4235a; opacity: .9; box-shadow: 0 3px 10px rgba(0,0,0,.25); }' +
-    'body:has(#swapUi.open) #dmBtn, body:has(#edUi.open) #dmBtn, body:has(#helpUi.open) #dmBtn { display: none; }' +
+    '#app .body.withnav { padding-bottom: calc(160px + max(10px, env(safe-area-inset-bottom))); }' +
+    '#dmBtn { position: relative; z-index: 1; display: block; margin: calc(-150px - max(10px, env(safe-area-inset-bottom))) 0 calc(106px + max(10px, env(safe-area-inset-bottom))) max(16px, calc((100vw - 480px) / 2 + 16px));' +
+    ' min-height: 44px; padding: 0 16px; border: 1px dashed #b9b3a4; border-radius: 10px; background: none; color: #626b64; font: 600 15px system-ui, sans-serif; }' +
+    'body:has(#swapUi.open) #dmBtn, body:has(#edUi.open) #dmBtn, body:has(#helpUi.open) #dmBtn, body:has(#dtUi.open) #dmBtn { display: none; }' +
     '#dmUi { position: fixed; inset: 0; z-index: 50; display: none; }' +
     '#dmUi.open { display: block; }' +
     '#dmUi .sh { position: absolute; inset: 0; background: rgba(10,20,35,.45); }' +
@@ -487,10 +488,9 @@ function demoPanel() {
     '#dmUi .go { background: #1f3d63; color: #fff; } #dmUi .rs { background: #eef2f7; color: #1f3d63; }';
   document.head.appendChild(css);
   var b = document.createElement('button');
-  b.id = 'dmBtn'; b.textContent = '🧪'; b.setAttribute('aria-label', 'Сценарії тестової копії');
+  b.id = 'dmBtn'; b.textContent = '🧪 Тестові сценарії'; b.setAttribute('aria-label', 'Сценарії тестової копії');
   b.onclick = function () { document.getElementById('dmUi').className = 'open'; };
   document.body.appendChild(b);
-  demoDataBar();
   var LBL = { who: 'Хто я', day: 'Сьогодні', state: 'Стан', sw: 'Кнопка «Помінятись»', data: 'Дані' };
   var h = '<div class="sh" onclick="document.getElementById(\'dmUi\').className=\'\'"></div><div class="pn" role="dialog" aria-label="Сценарії">' +
     '<h3>Тестова копія</h3><p class="hint">Дані й імена вигадані, сервер не викликається. Зміни заходів живуть до перезавантаження.</p>';
@@ -516,7 +516,7 @@ function demoDataBar() {
     ' border-radius: 10px; background: #d9dce3; font: 600 12px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.15); }' +
     '#dmBar button { border: 0; border-radius: 7px; padding: 6px 9px; background: none; color: #3b4252; font: inherit; }' +
     '#dmBar button.on { background: #fff; color: #1c2230; box-shadow: 0 1px 2px rgba(0,0,0,.15); }' +
-    'body:has(#swapUi.open) #dmBar, body:has(#edUi.open) #dmBar, body:has(#helpUi.open) #dmBar, body:has(#dmUi.open) #dmBar { display: none; }';
+    'body:has(#swapUi.open) #dmBar, body:has(#edUi.open) #dmBar, body:has(#helpUi.open) #dmBar, body:has(#dtUi.open) #dmBar, body:has(#dmUi.open) #dmBar { display: none; }';
   document.head.appendChild(css);
   var bar = document.createElement('div');
   bar.id = 'dmBar'; bar.setAttribute('role', 'radiogroup'); bar.setAttribute('aria-label', 'Дані тестової копії');
