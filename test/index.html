@@ -653,7 +653,7 @@
   .ag-head.sm { margin-top: 0; }
   .ag-head.sm h2 { font-size: 20px; }
   .b-today { margin-right: auto; font-size: 15px; font-weight: 600; color: var(--muted); }
-  .ag-hol { flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--gold-ink); }
+  .ag-hol { font-size: 15px; font-weight: 700; color: var(--sun); }
   .ar { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px; }
   .ar + .ar::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--line); }
   .ag { overflow: hidden; }
@@ -1376,7 +1376,16 @@ function holidayOf(iso) {
   return h;
 }
 /** Неділя і свята — червоним, будні — одним кольором (рішення Давида 30.11.2026). */
-function red(iso) { return dateOf(iso).getDay() === 0 || !!holidayOf(iso); }
+function red(iso) { var h = holidayOf(iso); return isSun(iso) || (!!h && !/перед/i.test(h)); } /* «Вечір перед Різдвом», «Передноворічне…» — ще не свято */
+function isSun(iso) { return dateOf(iso).getDay() === 0; }
+/** Назва свята для показу. Різдво й Пасха кілька днів поспіль (у таблиці — однакова назва) — «Перший / Другий / Третій день Різдва» (Давид 26.12.2026). */
+function holidayName(iso) {
+  var h = holidayOf(iso), n = 0, d, w = /^різдво/i.test(h) ? 'Різдва' : /^(пасха|великдень)/i.test(h) ? 'Пасхи' : '';
+  if (!w) return h;
+  for (d = isoAdd(iso, -1); holidayOf(d) === h; d = isoAdd(d, -1)) n++;
+  if (!n && holidayOf(isoAdd(iso, 1)) !== h) return h; /* лише один день — як у таблиці */
+  return (['Перший', 'Другий', 'Третій', 'Четвертий'][n] || (n + 1) + '-й') + ' день ' + w;
+}
 function dayB(iso) { return '<b' + (red(iso) ? ' class="red"' : '') + '>'; }
 /** Число й день тижня зліва (як у віджеті календаря); повна дата — для читача екрана. */
 function dnum(iso) {
@@ -2254,10 +2263,11 @@ function itemsHtml(items, iso, seen) {
   });
   return (rows.length ? '<div class="ag' + (iso < S.data.today ? ' past' : '') + '">' + rows.map(function (it) { return agRow(it, iso); }).join('') + '</div>' : '') + camps.map(campHtml).join('');
 }
+/** Неділя — увесь рядок червоним; свято в будень — дата звичайна, а справа червоним назва свята (Давид 26.12.2026). */
 function dayHead(iso, n) {
-  var hol = holidayOf(iso);
-  return '<div class="ag-head' + (red(iso) ? ' red' : '') + '"><h2>' + esc(dLongFull(iso)) + '</h2>' + (iso === S.data.today ? '<span class="b-today">сьогодні</span>' : n ? '<span class="cnt">' + plural(n, 'подія', 'події', 'подій') + '</span>' : '') +
-    (hol ? '<span class="ag-hol">' + esc(hol) + '</span>' : '') + '</div>';
+  var hol = holidayName(iso);
+  return '<div class="ag-head' + (isSun(iso) ? ' red' : '') + '"><h2>' + esc(dLongFull(iso)) + '</h2>' + (iso === S.data.today ? '<span class="b-today">сьогодні</span>' : '') +
+    (hol ? '<span class="ag-hol">' + esc(hol) + '</span>' : n && iso !== S.data.today ? '<span class="cnt">' + plural(n, 'подія', 'події', 'подій') + '</span>' : '') + '</div>';
 }
 function secHead(iso) { return dayHead(iso).replace('class="ag-head', 'class="ag-head sm'); }
 /** Цілий місяць без даних у вкладці — як і раніше: «Очікуйте графік…». */
@@ -2273,7 +2283,7 @@ function dayCell(d, iso, cls) {
   if (ks.indexOf('choir') < 0 && di.items.some(function (it) { return it.ch; })) ks.push('choir');
   if (my) S.anyMine = true;
   var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
-  var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (hol ? ', ' + hol : '') + (my ? ', ваша дата' : '') + (off ? ', нічого немає' : ks.length ? ': ' + ks.map(function (k) { return CAT[k].toLowerCase(); }).join(', ') : '');
+  var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (hol ? ', ' + holidayName(d) : '') + (my ? ', ваша дата' : '') + (off ? ', нічого немає' : ks.length ? ': ' + ks.map(function (k) { return CAT[k].toLowerCase(); }).join(', ') : '');
   return '<button aria-pressed="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (cls ? ' ' + cls : '') + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
     (red(d) ? ' red' : '') + (off ? ' off' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
     (cls ? '' : '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small>') + '<b aria-hidden="true">' + +d.slice(8) + '</b></button>';
@@ -2456,7 +2466,7 @@ function tabScreen(mo) {
       var di = dayItems(tab, d);
       b = di.items.length ? itemsHtml(di.items, d) : '';
       if (!b && di.x) { /* пропущений день — одним рядком, з причиною */
-        b = '<div class="xd">' + esc(dLongFull(d)) + ' — молитовного немає' + (holidayOf(d) ? ' (' + esc(holidayOf(d)) + ')' : '') + '</div>';
+        b = '<div class="xd">' + esc(dLongFull(d)) + ' — молитовного немає' + (holidayOf(d) ? ' <span class="ag-hol">' + esc(holidayName(d)) + '</span>' : '') + '</div>';
         if (d < today) past += b; else h += b;
         continue;
       }
@@ -2479,7 +2489,7 @@ function openDt(i) {
   var row = function (ic, cap, html) { return '<div class="dt-r">' + (ic ? li(ic) : '') + '<div>' + (cap ? '<span class="cap">' + cap + '</span>' : '') + html + '</div></div>'; };
   document.getElementById('dtUi').innerHTML = '<div class="dt" tabindex="-1"><div class="dt-top"><span class="chip-c">' + esc(it.cat || CAT[it.k]) + '</span>' +
     '<button class="ib" aria-label="Закрити" onclick="closeDt()">' + li('close') + '</button></div>' +
-    '<p class="eyebrow' + (!multi && red(iso) ? ' red' : '') + '">' + esc(multi ? rangeText(e.date, e.end) : dLongFull(iso)) + (hol && !multi ? ' · ' + esc(hol) : '') + '</p><h2 id="dtTitle">' + esc(it.title) + '</h2>' +
+    '<p class="eyebrow' + (!multi && isSun(iso) ? ' red' : '') + '">' + esc(multi ? rangeText(e.date, e.end) : dLongFull(iso)) + (hol && !multi ? ' <span class="ag-hol">· ' + esc(holidayName(iso)) + '</span>' : '') + '</p><h2 id="dtTitle">' + esc(it.title) + '</h2>' +
     (x.length ? row('info', '', '<b>' + x.map(esc).join(', ') + '</b>') : '') + (time ? row('clock', '', esc(time)) : '') +
     it.dt.map(function (q) { return row(q[0], q[1], q[2]); }).join('') + (it.act || '') + '<button class="btn full" onclick="closeDt()">Закрити</button></div>';
   var ui = document.getElementById('dtUi');
