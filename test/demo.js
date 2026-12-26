@@ -14,6 +14,7 @@ var DEMO_OPTS = {
     ['host', 'Приймаючий у селі (Ткачук Олег, Любахи)'],
     ['choir', 'Хористка (Бондар Марія, Молодіжний хор)'],
     ['admin', 'Адмін (Левчук Давид) — кнопки заходів і файлів'],
+    ['resp', 'Відповідальна за служіння (Гордійчук Оксана) — додає заходи'],
     ['none', 'Брат без жодних дат (Новак Степан)']
   ],
   day: [
@@ -87,7 +88,7 @@ var DEMO = (function () {
 var DM = {
   me: {
     brother: 'Коваленко Андрій', presbyter: 'Мельничук Ігор', deacon: 'Савчук Петро',
-    host: 'Ткачук Олег', choir: 'Бондар Марія', admin: 'Левчук Давид', none: 'Новак Степан'
+    host: 'Ткачук Олег', choir: 'Бондар Марія', admin: 'Левчук Давид', resp: 'Гордійчук Оксана', none: 'Новак Степан'
   },
   preachers: ['Шевчук Василь', 'Бойчук Роман', 'Мороз Олександр', 'Литвин Сергій', 'Кравчук Микола', 'Олійник Павло', 'Марчук Віталій',
     'Гнатюк Іван', 'Павлюк Тарас', 'Ковальчук Юрій', 'Мельник Богдан', 'Захарчук Денис', 'Поліщук Анатолій', 'Ткаченко Віктор', 'Руденко Максим'],
@@ -217,7 +218,7 @@ function buildDb() {
         note: 'Приносьте продукти й речі для самотніх людей. Пакування — у суботу 19.12 о 10:00.' },
       { date: '2026-12-18', time: '12:00', title: 'БА «Серце в долонях»', place: 'ДЦ, 2 поверх', who: 'Для людей з особливими потребами', min: 'Соціальне',
         resp: 'Левчук Давид', note: 'Захід у рамках благодійної акції (БА) «Серце в долонях». Спів, гостина і подарунки.' },
-      { date: '2026-12-19', time: '17:00–19:30', title: 'Вечір молоді', place: 'ДЦ, 2 поверх', who: 'Молодь', resp: 'Гордійчук Назар', min: 'Молодіжне' },
+      { date: '2026-12-19', time: '17:00–19:30', title: 'Вечір молоді', place: 'ДЦ, 2 поверх', who: 'Молодь', resp: 'Гордійчук Оксана', min: 'Молодіжне' },
       { date: '2026-12-20', time: '10:00–12:00', title: 'Різдвяний урок', place: 'ДЦ, 1 поверх', who: 'Діти церкви', resp: 'Шевчук Василь', min: 'Освіта' },
       { date: '2026-12-31', time: '22:00–00:30', title: 'Новорічне зібрання', place: 'Молитовний дім', who: 'Уся церква' }
     ] });
@@ -350,7 +351,7 @@ function demoIndex() {
   return Object.keys(DB).sort().map(function (k) { return { key: k, title: DB[k].title }; });
 }
 function demoReply(month) {
-  return { ok: true, me: ME[DEMO.who], admin: DEMO.who === 'admin', people: DEMO.who === 'admin' ? demoPeople() : undefined,
+  return { ok: true, me: ME[DEMO.who], admin: DEMO.who === 'admin', evAdmin: DEMO.who === 'admin' || DEMO.who === 'resp', people: DEMO.who === 'admin' || DEMO.who === 'resp' ? demoPeople() : undefined,
     today: DM.today, bot: 'https://t.me/blagodat_grafik_bot',
     current: DM.today.slice(0, 7), index: demoIndex(), months: month && DB[month] ? [demoLinks(personalize(DB[month], DEMO.who))] : [] };
 }
