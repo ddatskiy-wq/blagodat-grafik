@@ -1271,7 +1271,7 @@ function onData(res, opts) {
   });
   if (!months.length) return showState('empty');
   S.data = { me: res.me, bot: res.bot, today: res.today || localToday(), months: months,
-    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin), people: res.people || (S.data && S.data.people) || [] };
+    admin: res.admin != null ? !!res.admin : !!(S.data && S.data.admin), evAdmin: res.evAdmin != null ? !!res.evAdmin : !!(S.data && S.data.evAdmin), people: res.people || (S.data && S.data.people) || [] };
   S.refreshing = !!opts.stale;
   S.failed = false;
   if (!opts.stale) { writeStore(); var nw = new Date(); S.at = ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2); }
@@ -1470,6 +1470,9 @@ function hdrB(time, title, extras) {
 function svcExtras(iso, svc, holiday) { return [isZap(iso, svc) ? 'Заповідь' : '', holiday || '']; }
 /** Рядок без номера проповіді (у таблиці «–» або порожньо) — це примітка до служіння, напр. «Різдвяне дитяче служіння». */
 function isNote(p) { return !/^\d+$/.test(p.n) && p.n !== 'Р'; }
+/** Хто додає й змінює заходи: адмін (усі) і відповідальні за служіння (лише свої) — Давид 26.12.2026. */
+function canAddEv() { return !!(S.data && (S.data.admin || S.data.evAdmin)); }
+function canEditEv(e) { return !!(e && e.row && (S.data.admin || (S.data.evAdmin && isMe(e.resp)))); }
 function isMe(n) { return !!n && key(n) === key(S.data.me); }
 function myMzSoon(mo) { return mo.mz.some(function (d) { return d.date >= S.data.today && d.people.some(isMe); }); }
 function myTripSoon(mo) { return mo.trips.some(function (s) { return s.date >= S.data.today && s.rows.some(function (r) { return r.mine; }); }); }
@@ -1510,7 +1513,7 @@ function render() {
     '<button class="help-link" onclick="openHelp()">Як користуватися графіком</button></div>';
   /* поза .body: у нього анімація з transform, а fixed усередині такого блоку з'їжджає */
   /* «+» для адміна (Давид 01.12.2026): Заходи — новий захід; Неділя і свята / Хори — завантажити графік (фото або Word) */
-  var fab = !d.admin || !mo.loaded ? null : S.tab === 'events' ? ['Додати захід', 'openEv(-1)']
+  var fab = !mo.loaded ? null : S.tab === 'events' ? (canAddEv() ? ['Додати захід', 'openEv(-1)'] : null) : !d.admin ? null
     : S.tab === 'sun' ? ['Завантажити графік проповідей', 'pickSchedule(\'sermon\')'] : S.tab === 'choir' ? ['Завантажити графік хорів', 'pickSchedule(\'choir\')'] : null;
   if (fab) h += '<button class="fab" aria-label="' + fab[0] + '" onclick="' + fab[1] + '"' + (CF.state === 'busy' && S.tab !== 'events' ? ' disabled' : '') + '>' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
@@ -2232,7 +2235,7 @@ function evItem(e, edIdx) {
 function evItems(iso) {
   var list = S.evList = allEvents().filter(function (e) { return e.date <= iso && iso <= (e.end || e.date) && !/^\s*розбір\s+слова/i.test(e.title); });
   var tk = function (t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '99:99'; };
-  return list.map(function (e, i) { return evItem(e, S.data.admin && e.row ? i : null); }).map(function (it, i) { it.i = i; return it; })
+  return list.map(function (e, i) { return evItem(e, canEditEv(e) ? i : null); }).map(function (it, i) { it.i = i; return it; })
     .sort(function (a, b) { var x = a.allDay ? '00:00' : tk(a.time), y = b.allDay ? '00:00' : tk(b.time); return x < y ? -1 : x > y ? 1 : a.i - b.i; });
 }
 function agRow(it, hol) {
@@ -2257,7 +2260,7 @@ function emptyDay(tab, iso) {
 function noMonth(tab) {
   var t = { sun: 'Очікуйте графік проповідей.' + fabHint('графік проповідей'), choir: 'Очікуйте графік хорів.' + fabHint('графік хорів'),
     mz: 'Графіка молитовних зібрань за цей місяць у таблиці немає.',
-    events: 'Очікуйте графік заходів.' + (S.data.admin ? '<span class="fab-hint">Натисніть «+» унизу справа, щоб додати захід.</span>' : '') }[tab];
+    events: 'Очікуйте графік заходів.' + (canAddEv() ? '<span class="fab-hint">Натисніть «+» унизу справа, щоб додати захід.</span>' : '') }[tab];
   return '<div class="empty-box">' + t + toHome() + '</div>';
 }
 /** Крапки, «ваша дата», бліді й закреслені дні — для стрічки тижня й сітки місяця. */
@@ -2611,7 +2614,7 @@ function hhmm(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 
 /** i — номер заходу в S.evList (−1 — новий); src — захід, з якого зробити копію (№8: усе, крім дати). */
 function openEv(i, src) {
   var mo = S.data.months[S.m], ev0 = i >= 0 ? (S.evList || [])[i] : null;
-  var e = ev0 || src || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01', place: lsGet('ma_ev_place', '') }; /* №9: останнє місце */
+  var e = ev0 || src || { date: S.data.today.slice(0, 7) === mo.key ? S.data.today : mo.key + '-01', place: lsGet('ma_ev_place', ''), resp: S.data.admin ? '' : S.data.me }; /* №9: останнє місце */
   var known = PLACES.filter(function (p) { return placeKey(p) === placeKey(e.place); })[0];
   var date = src ? '' : e.date, tm = String(e.time || '').match(/^(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/) || [];
   var pad = function (t) { return t && t.length === 4 ? '0' + t : (t || ''); };
@@ -2961,7 +2964,7 @@ function sendEv(op, force) {
     }
     if (!res || !res.ok) {
       ED.msg = { gone: 'Захід у таблиці вже змінився. Закрийте вікно й відкрийте ще раз.', busy: 'Бот саме робить розсилку. Спробуйте за хвилину.',
-        not_admin: 'Це може робити лише адміністратор.', bad_date: 'Вкажіть дату.', no_title: 'Вкажіть назву заходу.' }[res && res.reason] || 'Не вдалося зберегти. Спробуйте ще раз.';
+        not_admin: 'Немає права змінювати цей захід. Зверніться до адміністратора.', bad_date: 'Вкажіть дату.', no_title: 'Вкажіть назву заходу.' }[res && res.reason] || 'Не вдалося зберегти. Спробуйте ще раз.';
       ED.confirmDel = false;
       return renderEvAct();
     }
@@ -3100,6 +3103,7 @@ var H_ICO = {
   car: '<path d="M3 16V10l2-5h14l2 5v6M3 16h18M3 16v2M21 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
   months: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 13.5l-2 2 2 2M14 13.5l2 2-2 2"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/>',
+  add: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'
 };
 function hIco(k) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + H_ICO[k] + '</svg>'; }
@@ -3131,11 +3135,20 @@ function helpTopics() {
         'Помінятися можна не пізніше ніж за добу до служіння.',
         'Не більше одного обміну на тиждень.',
         'Якщо обміну без порушення графіка немає, бот сам повідомить адміністратора.'] },
+    canAddEv() ? { ic: hIco('add'), t: 'Додати захід', s: 'Для відповідальних за служіння', steps: [
+      'Унизу екрана натисніть «Заходи», а потім кнопку з плюсом унизу справа.',
+      'Впишіть назву, виберіть місце, дату, час початку й тривалість. Якщо захід на кілька днів, увімкніть «Кілька днів».',
+      'Виберіть служіння. Відповідальною особою вже вказано вас.',
+      'Натисніть «Зберегти». Захід одразу з\'явиться в графіку для всіх.',
+      'Щоб змінити або видалити свій захід, натисніть олівець біля нього.'],
+      rules: [
+        'Змінювати можна лише свої заходи. Чужі змінює тільки адміністратор.',
+        'Якщо в цьому місці на цей час уже є захід, застосунок попередить.'] } : null,
     { ic: hIco('chat'), t: 'Чат з ботом', s: 'Нагадування, «Мої дати», обмін', video: 'elder', steps: [
       'Усе, що було в чаті з ботом, лишається: нагадування, кнопка «📅 Мої дати» і обмін.',
       'Новий графік — додаткова зручність, щоб бачити весь місяць наочно.',
       'Кнопка «Графік» — біля поля для повідомлення в чаті з ботом.'] }
-  ];
+  ].filter(Boolean);
 }
 
 function openHelp() {
