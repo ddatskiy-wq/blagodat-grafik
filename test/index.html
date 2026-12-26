@@ -739,6 +739,7 @@
   /* Рух при перемиканні (Давид 26.12.2026): плашка чи риска переїжджає до натиснутого, вміст заїжджає з того ж боку.
      a- — інша вкладка (уся сторінка); v- — інший вигляд, гілка, місяць чи тиждень (заголовок і перемикач стоять); f — фільтр. */
   .body.a-fade, .body.f-fade > :not(.mh):not(.fl) { animation: aFade .16s ease-out; }
+  #app { overflow-x: clip; } /* вміст заїжджає збоку — сторінка не ширшає, нижня панель не смикається */
   .a-next, .v-next { --dx: 18px; } .a-prev, .v-prev { --dx: -18px; }
   .body.a-next, .body.a-prev, .body.v-next > :not(.mh):not(.fl.eq), .body.v-prev > :not(.mh):not(.fl.eq) { animation: aIn .24s cubic-bezier(.2, .8, .2, 1); }
   @keyframes aFade {from { opacity: .2; } to { opacity: 1; }}
