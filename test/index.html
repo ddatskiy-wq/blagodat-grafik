@@ -643,6 +643,7 @@
   .sd.red b, .sd.red small { color: var(--sun); font-weight: 700; }
   .sd.off b { color: var(--muted); }
   .sd.mine b { background: var(--gold-fill); font-weight: 700; } /* ваша дата — пісочний кружечок і жирне число */
+  .sd.mine.gone:not(.on) b { background: none; box-shadow: inset 0 0 0 1.5px var(--gold); font-weight: 400; } /* минула — лише коло (Давид 27.12.2026) */
   .sd.today b { box-shadow: inset 0 0 0 1.5px var(--hdr); }
   .sd.on b { background: var(--hdr); color: #fff; font-weight: 700; box-shadow: none; }
   .sd.red.on b { background: var(--sun); color: #fff; } .sd.red.today:not(.on) b { box-shadow: inset 0 0 0 1.5px var(--sun); }
@@ -2349,11 +2350,11 @@ function dayCell(d, iso, cls) {
   var off = (di.state === 'ok' && !di.items.length) || di.state === 'none';
   var lbl = dLongFull(d) + (d === today ? ', сьогодні' : '') + (hol ? ', ' + holidayName(d) : '') + (my ? ', ваша дата' : '') + (off ? ', нічого немає' : ks.length ? ': ' + ks.map(function (k) { return CAT[k].toLowerCase(); }).join(', ') : '');
   return '<button aria-pressed="' + (d === iso) + '" aria-label="' + esc(lbl) + '" class="sd' + (cls ? ' ' + cls : '') + (d === iso ? ' on' : '') + (d === today ? ' today' : '') +
-    (red(d) ? ' red' : '') + (off ? ' off' : '') + (my ? ' mine' : '') + '" onclick="selDay(\'' + d + '\')">' +
+    (red(d) ? ' red' : '') + (off ? ' off' : '') + (my ? ' mine' + (d < today ? ' gone' : '') : '') + '" onclick="selDay(\'' + d + '\')">' +
     (cls ? '' : '<small aria-hidden="true">' + DOW[dateOf(d).getDay()] + '</small>') + '<b aria-hidden="true">' + +d.slice(8) + '</b></button>';
 }
 /** Під сіткою місяця — лише пояснення пісочного кружечка (крапки категорій прибрано: Давид 26.12.2026, «їх не видно»). */
-function legendHtml() { var t = todayBtn(); return S.anyMine || t ? '<div class="legend">' + (S.anyMine ? '<i class="own"></i>Ваша дата' : '') + t + '</div>' : ''; }
+function legendHtml(week) { var t = week ? '' : todayBtn(); /* у тижні «Сьогодні» — вгорі, біля дат */ return S.anyMine || t ? '<div class="legend">' + (S.anyMine ? '<i class="own"></i>Ваша дата' : '') + t + '</div>' : ''; }
 function stripHtml(iso, sticky) {
   var wk = weekOf(iso), h = '';
   S.anyMine = false;
@@ -2362,7 +2363,7 @@ function stripHtml(iso, sticky) {
     '<span class="st-lbl">' + esc(weekLabel(wk)) + '</span>' + todayBtn() +
     '<button class="st-nav" aria-label="Наступний тиждень" onclick="shiftWeek(1)">' + CHEV_R + '</button></div><div class="st-days" role="group" aria-label="Дні тижня">';
   wk.forEach(function (d) { h += dayCell(d, iso); });
-  return h + '</div></div>';
+  return h + '</div>' + legendHtml(true) + '</div>';
 }
 /** Місяць ще не завантажено або не вдалося. */
 function moState(di, mk) {
