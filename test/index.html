@@ -624,6 +624,15 @@
   .fl.eq button { padding: 4px; border-color: transparent; background: transparent; font-size: 14px; font-weight: 600; white-space: normal; }
   .mbtn { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 10px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; } .mbtn .li { align-self: center; width: 24px; height: 24px; stroke-width: 2; }
   .fl.mch { margin: 10px -8px 0; padding: 0 8px 2px; } .fl.mch .my { align-self: center; flex-shrink: 0; padding: 0 2px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); } .fl.mch button { border-radius: 22px; }
+  .fl.mch.top { margin: -6px -8px 4px; } .fl.mch.top.in { animation: aFade .16s ease-out; }
+  /* Сусідній місяць поруч із назвою (Давид 29.12.2026): плашка 36 px, зона дотику 44 */
+  .mh.nx { gap: 8px; } .mh.nx h1 { flex: 1; } .mh.nx .mbtn { position: relative; width: max-content; flex-wrap: nowrap; white-space: nowrap; }
+  .nbm { position: relative; z-index: 0; flex-shrink: 0; min-height: 44px; padding: 0 12px; border: 0; background: none; display: flex; align-items: center; gap: 4px; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--hdr); }
+  .nbm::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 18px; background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--hdr); }
+  .nbm:active::before { background: var(--tab-on); } .nbm .li { width: 16px; height: 16px; stroke-width: 2.2; margin: 0 -3px; }
+  .mh.nx.t1 .yr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mh.nx.t2 { gap: 6px; } .mh.nx.t2 .mbtn { gap: 0 4px; } .mh.nx.t2 .nbm { padding: 0 10px; } .mh.nx.t2 .nbm .li { display: none; }
+  .mh.home.nx.t3 h1 { font-size: 23px; } .mh.nx.t3 .mbtn .li { width: 20px; height: 20px; } .mh.nx.t3 .nbm { padding: 0 8px; font-size: 14px; }
   .fl.vw { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -8px; } .fl.vw button { font-size: 15px; }
   .fl button.on { background: var(--hdr); border-color: var(--hdr); color: #fff; }
   /* Сітка місяця і стрічка тижня */
@@ -1320,6 +1329,7 @@ function isPreach(t) { return t === 'sun' || t === 'mz' || t === 'trips'; }
 /* Місяць спільний: перейшли з Головної — вкладка відкривається на тому ж місяці. mi — номер місяця (з «Поїздок» на Головній). */
 function pickTab(t, mi) {
   var was = S.tab, i = mi != null ? mi : was === 'home' ? monthIdx(selOf('home').slice(0, 7)) : -1;
+  S.mpick = false;
   S.tab = t === 'preach' ? 'sun' : t; /* «Проповідь» завжди відкриває «Неділя і свята» (рішення Давида 30.11.2026) */
   if (S.tab !== 'home' && i >= 0) { S.m = i; if (!S.data.months[i].loaded) loadMonth(S.data.months[i].key); }
   if (was !== S.tab) {
@@ -1503,6 +1513,7 @@ function render() {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + (S.tab === 'events' ? '<span>Додати захід</span>' : '') + '</button>';
   var pills = pillsAt();
   document.getElementById('app').innerHTML = h;
+  fitHead();
   movePills(pills);
   centerWeek();
   document.querySelectorAll('#app .fl:not(.eq)').forEach(function (fl) { var fo = fl.querySelector('.on'); if (fo) fl.scrollLeft = fo.offsetLeft - fl.offsetLeft - 16; });
@@ -2036,31 +2047,68 @@ function topHtml() { return '<div class="sbar"></div>'; }
 function helpBtn() { return '<button class="ib help-btn" aria-label="Як користуватися" onclick="openHelp()">' + li('help') + '</button>'; }
 /** «Сьогодні» — лише коли вибрано інший день: у тижні біля дат тижня, у місяці під сіткою, у розкладі — над іншим місяцем. */
 function todayBtn() { return selOf('home') !== S.data.today ? '<button class="tdy" onclick="goToday()">Сьогодні</button>' : ''; }
-/** Головна: місяць і рік великим заголовком, стрілки, «Календар / Список / Сьогодні». */
+/** Сусідній місяць для кнопки в заголовку: наступний, що є в таблиці. З іншого місяця, коли далі нічого немає, — повернутися до попереднього. */
+function sideMonth(k) {
+  var ms = S.data.months, prev = null;
+  for (var i = 0; i < ms.length; i++) {
+    if (ms[i].key > k) return { key: ms[i].key, next: true };
+    if (ms[i].key < k) prev = { key: ms[i].key, next: false };
+  }
+  return k === S.data.today.slice(0, 7) ? null : prev;
+}
+/**
+ * Головна: місяць і рік великим заголовком, поруч — сусідній місяць однією кнопкою, «Тиждень / Місяць / Розклад».
+ * Дотик до місяця міняє лише місяць, а вигляд — лише сам перемикач: плашка не рухається (Давид 29.12.2026).
+ * Дотик до назви місяця відкриває рядок з усіма місяцями таблиці.
+ */
 function homeHead() {
-  var k = selOf('home').slice(0, 7), v = hv(), open = v === 'month', h = '<div class="mh home"><h1><button class="mbtn' + (S.flip ? ' flip' : '') + '" aria-expanded="' + open + '" onclick="setView(\'' + (open ? 'list' : 'month') + '\')">' + MON_NOM[+k.slice(5) - 1] +
-    '<span class="yr">' + k.slice(0, 4) + '</span><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg><span class="sr">' + (open ? ', згорнути календар' : ', відкрити календар') + '</span></button></h1>' + helpBtn() + '</div>' +
+  var k = selOf('home').slice(0, 7), v = hv(), many = S.data.months.length > 1, open = many && !!S.mpick, sm = sideMonth(k);
+  var name = MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span>';
+  var h = '<div class="mh home nx"><h1>' + (many ? '<button class="mbtn' + (S.flip ? ' flip' : '') + '" aria-expanded="' + open + '" onclick="toggleMonths()">' + name +
+    '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg><span class="sr">, усі місяці</span></button>' : '<span class="mbtn">' + name + '</span>') + '</h1>' +
+    (sm ? '<button class="nbm" aria-label="' + (sm.next ? 'Наступний' : 'Попередній') + ' місяць: ' + MON_NOM[+sm.key.slice(5) - 1].toLowerCase() + ' ' + sm.key.slice(0, 4) + '" onclick="goMonth(\'' + sm.key + '\')">' +
+      (sm.next ? '' : li('left')) + MON_NOM[+sm.key.slice(5) - 1] + (sm.next ? li('right') : '') + '</button>' : '') + helpBtn() + '</div>' +
+    (open ? monthChips(k, 'top' + (S.flip ? ' in' : '')) : '') +
     '<div class="fl eq vw" role="group" aria-label="Як показувати графік">' + pillHtml('vw', 3, idxOf(VIEWS, v)) + VIEWS.map(function (x) {
       return '<button aria-pressed="' + (x[0] === v) + '" class="' + (x[0] === v ? 'on' : '') + '" onclick="setView(\'' + x[0] + '\')">' + x[1] + '</button>';
     }).join('') + '</div>';
   S.flip = false;
   return h;
 }
-/** Місяці під сіткою — кнопками; рік — підписом перед першим місяцем нового року. Лише ті, що є в таблиці. */
-function monthChips(mk) {
+function toggleMonths() {
+  S.mpick = !S.mpick; S.flip = true; render();
+  var b = document.querySelector('#app .mbtn');
+  if (b) b.focus({ preventScroll: true });
+}
+/** Заголовок Головної — завжди один рядок: якщо тісно, спершу ховаємо рік, далі стрілку кнопки, далі зменшуємо назву. */
+function fitHead() {
+  var mh = document.querySelector('#app .mh.nx'), b = mh && mh.querySelector('.mbtn'), n = mh && mh.querySelector('.nbm');
+  if (!b || !n) return;
+  mh.classList.remove('t1', 't2', 't3');
+  for (var i = 1; i < 4 && b.getBoundingClientRect().right + 6 > n.getBoundingClientRect().left; i++) mh.classList.add('t' + i);
+}
+window.addEventListener('resize', fitHead);
+/** Місяці кнопками (під сіткою або під заголовком); рік — підписом перед першим місяцем нового року. Лише ті, що є в таблиці. */
+function monthChips(mk, cls) {
   var y = '';
-  return '<div class="fl mch" role="group" aria-label="Місяці">' + S.data.months.map(function (m, i) {
+  return '<div class="fl mch' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Місяці">' + S.data.months.map(function (m, i) {
     var yy = m.key.slice(0, 4), h = i && yy !== y ? '<span class="my">' + yy + '</span>' : '';
     y = yy;
     return h + '<button aria-pressed="' + (m.key === mk) + '" class="' + (m.key === mk ? 'on' : '') + '" onclick="goMonth(\'' + m.key + '\')">' + MON_NOM[+m.key.slice(5) - 1] + '</button>';
   }).join('') + '</div>';
 }
-/** Інший місяць: цей — на сьогодні, інший — на перше число. */
+/**
+ * Інший місяць у тому самому вигляді: цей — на сьогодні, інший — на перше число.
+ * У «Тижні», якщо перше число вже на екрані (28 груд. – 3 січ.), — наступний тиждень, інакше дотик нічого не змінив би.
+ */
 function goMonth(k) {
-  var cur = selOf('home').slice(0, 7);
-  if (k === cur || monthIdx(k) < 0) return;
+  var old = selOf('home'), cur = old.slice(0, 7), to = S.data.today.slice(0, 7) === k ? S.data.today : k + '-01';
+  if (monthIdx(k) < 0) return;
+  var was = S.mpick; S.mpick = false;
+  if (k === cur) { if (was) { S.flip = true; render(); } return; }
+  if (hv() === 'week' && k > cur && to !== S.data.today && weekOf(old).indexOf(to) >= 0) to = isoAdd(mondayIso(to), 7);
   S.anim = k > cur ? 'v-next' : 'v-prev';
-  selDay(S.data.today.slice(0, 7) === k ? S.data.today : k + '-01');
+  selDay(to);
 }
 var PAGE = { preach: 'Проповідь', choir: 'Хори', events: 'Заходи' };
 /** Угорі лише місяць і рік: назву вкладки видно внизу на плашці (Давид 26.12.2026). Для екранного диктора назва лишається. */
@@ -2374,7 +2422,7 @@ function moState(di, mk) {
 var NO_PLAN = 'Графік ще не сформований.';
 /* ───── Головна: три вигляди (Давид 26.12.2026), за замовчуванням «Тиждень» ─────
  * Тиждень — що цього тижня; Місяць — знайти дату: сітка, місяці кнопками, під ними — розклад від вибраного дня (за прикладом Google Календаря);
- * Розклад — усе підряд від сьогодні. Дотик до назви місяця відкриває або згортає календар.
+ * Розклад — усе підряд від сьогодні. Дотик до назви місяця відкриває рядок місяців, вигляд не міняє (Давид 29.12.2026).
  * Вибір запам'ятовується (localStorage ma_view2). */
 var VIEWS = [['week', 'Тиждень'], ['month', 'Місяць'], ['list', 'Розклад']];
 function hv() {
@@ -2384,7 +2432,7 @@ function hv() {
 function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 function setView(k) {
   if (k !== hv()) {
-    S.anim = idxOf(VIEWS, k) > idxOf(VIEWS, hv()) ? 'v-next' : 'v-prev'; S.flip = k === 'month' || hv() === 'month';
+    S.anim = idxOf(VIEWS, k) > idxOf(VIEWS, hv()) ? 'v-next' : 'v-prev'; S.mpick = false;
     S.view = k;
     try { window.localStorage.setItem('ma_view2', k); } catch (e) {}
     render(); window.scrollTo(0, 0);
@@ -2440,7 +2488,7 @@ function monthScreen() {
     '<div class="st-days" role="group" aria-label="Дні місяця">';
   for (var i = 0; i < lead; i++) h += '<span></span>';
   for (var d = first; d <= last; d = isoAdd(d, 1)) h += dayCell(d, iso, 'mc');
-  h += '</div>' + legendHtml() + '</div>' + monthChips(mk) + '<div class="lst ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">';
+  h += '</div>' + legendHtml() + '</div>' + (S.mpick ? '' : monthChips(mk)) + '<div class="lst ag-wrap' + (S.dayAnim ? ' ' + S.dayAnim : '') + '">';
   S.dayAnim = '';
   var seen = {}, di = dayItems('home', iso);
   if (di.state !== 'ok') return h + (di.state === 'none' ? '<div class="emp">' + NO_PLAN + '</div>' : moState(di, mk)) + '</div>';
@@ -3189,9 +3237,9 @@ function helpTopics() {
       'Унизу екрана натисніть «Проповідь», а вгорі — «Поїздки у села».',
       'Для кожної неділі — села й брат, який туди їде.'] },
     { ic: hIco('months'), t: 'Пошук дати', s: 'Знайти потрібну дату', steps: [
-      'Місяці перемикаються кнопками під календарем, а в «Проповіді», «Хорах» і «Заходах» — стрілками ‹ і › біля назви.',
+      'На Головній сусідній місяць — кнопкою поруч із назвою, усі місяці — дотиком до самої назви. У «Проповіді», «Хорах» і «Заходах» місяці перемикаються стрілками ‹ і › біля назви.',
       'На Головній: «Тиждень» — що цього тижня; «Місяць» — знайти потрібне число; «Розклад» — усе підряд від сьогодні.',
-      'Натисніть на назву місяця, щоб відкрити календар. Виберіть число — під ним буде розклад із цього дня.',
+      'У вигляді «Місяць» виберіть число — під календарем буде розклад із цього дня.',
       'Натисніть на подію, щоб побачити подробиці.',
       'Графік зберігається на телефоні, тож відкривається одразу. Поки внизу написано «Оновлюю…», підтягуються свіжі зміни з таблиці.'] },
     { ic: hIco('swap'), t: 'Як помінятися', s: 'Якщо не можете у свою дату', key: true, demo: demoSwapRow, video: 'swap', steps: [
