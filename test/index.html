@@ -694,6 +694,9 @@
   .ac .hx { display: inline-block; color: var(--sun); } /* «Ранкове служіння, Заповідь» — одним рядком, червоним, як до редизайну (Давид 29.12.2026) */
   .ln { min-width: 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
   .ln.sub, .ln.res, .ln.empty { font-size: 15px; color: var(--muted); }
+  /* значок навпроти проповідників, ведучого й хору — як до 20.12.2026 (Давид 29.12.2026: «цей візуал файно працював») */
+  .ln.ic { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 8px; align-items: start; } .ln.ic + .ln.ic { margin-top: 2px; }
+  .ln.ic > svg { width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: #6d7871; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .ln.ic.me > svg { stroke: var(--gold-ink); }
   .lk { margin-right: 2px; font-size: 15px; font-weight: 600; color: var(--muted); }
   .ln.me, .nm.me { background: var(--gold-fill); border-radius: 5px; box-shadow: inset 3px 0 0 var(--gold); }
   .ln.me { padding: 6px 10px 6px 12px; } .nm.me { padding: 0 6px 0 9px; }
@@ -2233,7 +2236,10 @@ function dayItems(tab, iso) {
   return r;
 }
 function lnHtml(label, html, cls) { return '<div class="ln' + (cls ? ' ' + cls : '') + '">' + (label ? '<span class="lk">' + label + '</span> ' : '') + html + '</div>'; }
-function choirLn(it) { return lnHtml('Співає:', it.mine ? '<b>' + esc(it.choir) + '</b><span class="sr"> (ваш хор)</span>' : esc(it.choir), it.mine ? 'me' : ''); }
+/** Рядок зі значком: pr — проповідують, ld — веде, ch — співає, sv — примітка. Слово значка чує екранний диктор. */
+function icLn(k, html, cls) { return '<div class="ln ic' + (cls ? ' ' + cls : '') + '"><svg viewBox="0 0 24 24" role="img" aria-label="' + G_LABEL[k] + '">' + G_ICON[k] + '</svg><div>' + html + '</div></div>'; }
+function leadLn(n) { return icLn('ld', nm(n) + ' <span class="ld-note">веде</span>'); }
+function choirLn(it) { return icLn('ch', it.mine ? '<b>' + esc(it.choir) + '</b><span class="sr"> (ваш хор)</span>' : esc(it.choir), it.mine ? 'me' : ''); }
 function zapOf(iso, t) { return zapDay(iso) && /^(ранок|ранкове|день|денне)/i.test(t || '') ? 'Заповідь' : ''; }
 /** Люди з номером черговості. swap — функція, що дає кнопку «Помінятись» для рядка i. */
 function numRows(list, swap) {
@@ -2285,17 +2291,16 @@ function homeItems(iso, mo) {
   var out = gatheringsOf(iso, true).map(function (g) {
     var ch = g.choirs || [], chMe = ch.some(function (it) { return it.mine; }), chHtml = ch.map(choirLn).join('');
     if (g.kind === 'mz') return { k: 'pray', time: g.time, title: g.title, me: g.day.people.some(isMe) || chMe, ch: ch.length,
-      body: (g.day.people.length ? lnHtml('', namesHtml(g.day.people)) : lnHtml('', 'Ще нікого не поставлено', 'empty')) + chHtml,
+      body: (g.day.people.length ? icLn('pr', namesHtml(g.day.people)) : lnHtml('', 'Ще нікого не поставлено', 'empty')) + chHtml,
       dt: [['person', 'За чергою', mzRows(g.day)]].concat(choirDt(ch)) };
     if (g.kind === 'svc') {
       var b = '', me = g.people.some(isMe) || chMe;
-      var led = false;
       if (key(g.title) === key('Розбір Слова') && !g.people.some(function (n) { return key(n) === key(WED_LEAD); })) {
         if (isMe(WED_LEAD)) me = true;
-        led = true; b += lnHtml('Веде:', namesHtml([WED_LEAD]));
+        b += leadLn(WED_LEAD);
       }
-      (g.notes || []).forEach(function (n) { b += lnHtml('', esc(n)); });
-      if (g.people.length) b += lnHtml(!led ? '' : g.people.length > 1 ? 'Проповідують:' : 'Проповідує:', namesHtml(g.people));
+      (g.notes || []).forEach(function (n) { b += icLn('sv', esc(n)); });
+      if (g.people.length) b += icLn('pr', namesHtml(g.people));
       return { k: g.people.length || (g.notes || []).length || !ch.length ? 'svc' : 'choir', ch: ch.length, time: g.time, title: g.title,
         extras: [zapOf(iso, g.svc || g.title), g.holiday], body: b + chHtml, me: me, dt: svcDt(iso, g.title, ch) };
     }
@@ -2325,9 +2330,9 @@ function sunItems(iso, mo) {
   (mo.sermons || []).filter(function (d) { return d.date === iso; }).forEach(function (d) {
     d.items.forEach(function (it) {
       var r = svcRoles(iso, it), b = '';
-      if (r.lead) b += lnHtml('Веде:', nm(r.lead));
-      r.notes.forEach(function (n) { b += lnHtml('', esc(n)); });
-      if (r.people.length) b += r.lead && r.people.length === 1 ? lnHtml('Проповідує:', nm(r.people[0].name)) : numRows(r.people);
+      if (r.lead) b += leadLn(r.lead);
+      r.notes.forEach(function (n) { b += icLn('sv', esc(n)); });
+      if (r.people.length) b += r.lead && r.people.length === 1 ? icLn('pr', nm(r.people[0].name)) : numRows(r.people);
       r.res.forEach(function (p) { b += lnHtml('Резерв:', nm(p.name), 'res'); });
       if (!it.people.length) b += lnHtml('', 'Ще нікого не поставлено', 'empty');
       out.push({ k: 'svc', time: svcTime(iso, it), title: svcName(it.svc), extras: svcExtras(iso, it.svc, d.holiday), body: b, dt: svcDt(iso, svcTitle(it.svc, dn)) });
@@ -2347,7 +2352,7 @@ function choirItems(iso, mo) {
       if (f && it.choir !== f) return;
       var t = svcTitle(it.svc, dn);
       out.push({ k: 'choir', time: svcTime(iso, it), title: t, extras: svcExtras(iso, it.svc, holidayOf(iso)),
-        body: lnHtml('', it.mine ? '<b>' + esc(it.choir) + '</b><span class="sr"> (ваш хор)</span>' : esc(it.choir), it.mine ? 'me' : ''), dt: svcDt(iso, t) });
+        body: choirLn(it), dt: svcDt(iso, t) });
     });
   });
   return out;
@@ -2361,7 +2366,7 @@ function evItem(e) {
   if (e.who) dt.push(['info', 'Для кого', esc(e.who)]);
   if (e.note && !lead) dt.push(['', 'Про подію', esc(e.note)]);
   return { k: 'ev', cat: e.min, e: e, time: e.time ? (tm ? tm[1] : e.time) : '', end: tm ? 'до ' + tm[2] : '', title: e.title, dt: dt,
-    body: (lead ? lnHtml('Веде:', nm(lead[1])) : '') + (e.place || e.who ? lnHtml('', esc([e.place, e.who].filter(Boolean).join(' · ')), 'sub') : ''),
+    body: (lead ? leadLn(lead[1]) : '') + (e.place || e.who ? lnHtml('', esc([e.place, e.who].filter(Boolean).join(' · ')), 'sub') : ''),
     head: S.tab === 'events' && canEditEv(e) && i >= 0 ? '<button class="ed-mini" aria-label="Змінити захід" onclick="openEv(' + i + ')">' + PEN_ICO + '</button>' : '' };
 }
 function evFilter(e) { var f = S.flt.events; return !f || (S.fOpts || []).indexOf(f) < 0 || e.min === f; }
