@@ -613,7 +613,7 @@
   .mh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .mh h1 { margin: 0; min-width: 0; font-family: var(--serif); font-size: clamp(34px, 9vw, 42px); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; color: var(--hdr); }
   .mh .yr { display: block; margin-top: 2px; font-family: var(--sans); font-size: 17px; line-height: 1.3; letter-spacing: 0; color: var(--muted); }
-  .mh.home h1 { font-size: clamp(30px, 8.4vw, 38px); } .mh.home .yr { margin: 0; font-size: 20px; }
+  .mh h1.on { font-size: clamp(26px, 7.6vw, 36px); } .mh.home .yr { margin: 0; font-size: 18px; }
   .arrows { display: flex; gap: 8px; flex-shrink: 0; }
   .mh.home.pg h1 { flex: 1; display: flex; align-items: baseline; gap: 0 8px; white-space: nowrap; font-size: clamp(24px, 7.4vw, 34px); } .mh.home.pg .yr { font-size: 18px; }
   html.big .mh.pg { gap: 6px; } html.big .mh.pg .arrows { gap: 2px; } html.big .mh.home.pg h1 { font-size: 24px; gap: 0 6px; } html.big .mh.home.pg .yr { font-size: 15px; }
@@ -622,8 +622,16 @@
   .fl.eq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 4px; overflow: visible; background: var(--fill); border-radius: 12px; }
   .fl button { flex-shrink: 0; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 15px; line-height: 1.2; color: var(--hdr); white-space: nowrap; }
   .fl.eq button { padding: 4px; border-color: transparent; background: transparent; font-size: 14px; font-weight: 600; white-space: normal; }
-  .mbtn { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 10px; min-height: 44px; }
-  .fl.mch { margin: -6px -16px -4px; padding: 0 16px 2px; } .fl.mch .my { align-self: center; flex-shrink: 0; padding: 0 2px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); } .fl.mch button { border-radius: 22px; }
+  /* рядок місяців = заголовок Головної; край праворуч м'яко згасає — далі є ще */
+  .mch { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .mch.more { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+  .mch::-webkit-scrollbar { display: none; }
+  .mch h1 { flex-shrink: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .mch button { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); font-size: 16px; font-weight: 500; color: var(--hdr); white-space: nowrap; }
+  .mch button:active { background: var(--blue-soft); }
+  .mh .mch.t1 h1 { gap: 6px; font-size: 24px; } .mh .mch.t1 h1 .yr { font-size: 15px; } .mch.t1 button { padding: 0 10px; font-size: 14px; }
+  .mch.t2 { gap: 6px; } .mh .mch.t2 h1 { gap: 4px; font-size: 18px; } .mh .mch.t2 h1 .yr { font-size: 13px; } .mch.t2 button { padding: 0 8px; font-size: 13px; }
+  .mch .tail { flex: 0 0 auto; height: 1px; margin-left: -10px; }
   .fl.vw { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -8px; } .fl.vw button { font-size: 15px; }
   .fl button.on { background: var(--hdr); border-color: var(--hdr); color: #fff; }
   /* Сітка місяця і стрічка тижня */
@@ -740,14 +748,15 @@
     .dt h2 { font-size: 29px; }
     .st-top .tdy { padding: 0 8px; font-size: 13px; }
     .mh.pg { gap: 6px; } .mh.pg .arrows { gap: 2px; } .mh.home.pg h1 { font-size: 22px; gap: 0 5px; } .mh.home.pg .yr { font-size: 14px; } .bnav button { font-size: 12px; } .bnav .ind { padding: 0 1px; }
-    html.big .mh h1 { font-size: 28px; } html.big .mh.home.pg h1 { font-size: 18px; } html.big .mh.home.pg .yr { font-size: 12px; } html.big .mh.pg .ib { width: 40px; } html.big .fl.vw button { font-size: 13px; }
+    .mh.home { gap: 8px; } .mch { gap: 8px; }
+    html.big .mh h1:not(.on) { font-size: 28px; } html.big .mh.home.pg h1 { font-size: 18px; } html.big .mh.home.pg .yr { font-size: 12px; } html.big .mh.pg .ib { width: 40px; } html.big .fl.vw button { font-size: 13px; }
   }
   /* Рух при перемиканні (Давид 26.12.2026): плашка чи риска переїжджає до натиснутого, вміст заїжджає з того ж боку.
      a- — інша вкладка (уся сторінка); v- — інший вигляд, гілка, місяць чи тиждень (заголовок і перемикач стоять); f — фільтр. */
   .body.a-fade, .body.f-fade > :not(.mh):not(.fl) { animation: aFade .16s ease-out; }
   #app { overflow-x: clip; } /* вміст заїжджає збоку — сторінка не ширшає, нижня панель не смикається */
   .a-next, .v-next { --dx: 18px; } .a-prev, .v-prev { --dx: -18px; }
-  .body.a-next, .body.a-prev, .body.v-next > :not(.mh):not(.fl.eq):not(.mch), .body.v-prev > :not(.mh):not(.fl.eq):not(.mch) { animation: aIn .24s cubic-bezier(.2, .8, .2, 1); }
+  .body.a-next, .body.a-prev, .body.v-next > :not(.mh):not(.fl.eq), .body.v-prev > :not(.mh):not(.fl.eq) { animation: aIn .24s cubic-bezier(.2, .8, .2, 1); }
   @keyframes aFade {from { opacity: .2; } to { opacity: 1; }}
   @keyframes aIn {from { opacity: .1; transform: translateX(var(--dx)); } to { opacity: 1; transform: none; }}
   .fl.eq { position: relative; } .fl.eq button { position: relative; z-index: 1; } .fl.eq button.on { background: transparent; border-color: transparent; }
@@ -775,7 +784,7 @@
   @keyframes helpOut {to { transform: translateX(100%); }}
   .foot .ok { color: var(--ok); font-weight: 700; }
   @media (prefers-reduced-motion: reduce) {
-    .body.a-next, .body.a-prev, .body.v-next > :not(.mh):not(.fl.eq):not(.mch), .body.v-prev > :not(.mh):not(.fl.eq):not(.mch) { animation: aFade .16s ease-out; }
+    .body.a-next, .body.a-prev, .body.v-next > :not(.mh):not(.fl.eq), .body.v-prev > :not(.mh):not(.fl.eq) { animation: aFade .16s ease-out; }
     .fl.eq .pill, .bnav .ind, .past-box > summary::after { transition: none; } .body.pk .sd.on b { animation: none; }
     #dtUi.open { animation: aFade .16s ease-out; } #dtUi.open.closing { animation: shFadeOut .15s ease-out forwards; }
     .ag-wrap.ag-next, .ag-wrap.ag-prev { animation: aFade .16s ease-out; }
@@ -1505,7 +1514,7 @@ function render() {
   movePills(pills);
   placeMonths(mchX);
   centerWeek();
-  document.querySelectorAll('#app .fl:not(.eq):not(.mch)').forEach(function (fl) { var fo = fl.querySelector('.on'); if (fo) fl.scrollLeft = fo.offsetLeft - fl.offsetLeft - 16; });
+  document.querySelectorAll('#app .fl:not(.eq)').forEach(function (fl) { var fo = fl.querySelector('.on'); if (fo) fl.scrollLeft = fo.offsetLeft - fl.offsetLeft - 16; });
   edLive(); /* форма заходу відкрита — підвантажений місяць одразу видно в календарі */
   if (S.scrollDay) { var sd = document.getElementById('wd-' + S.scrollDay); S.scrollDay = ''; if (sd) sd.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
 }
@@ -2037,31 +2046,41 @@ function helpBtn() { return '<button class="ib help-btn" aria-label="Як кор
 /** «Сьогодні» — лише коли вибрано інший день: у тижні біля дат тижня, у місяці під сіткою, у розкладі — над іншим місяцем. */
 function todayBtn() { return selOf('home') !== S.data.today ? '<button class="tdy" onclick="goToday()">Сьогодні</button>' : ''; }
 /**
- * Головна: місяць і рік заголовком, «Розклад / Тиждень / Місяць», а під ними — рядок місяців, однаково в усіх виглядах (Давид 29.12.2026).
+ * Головна: рядок місяців (він же заголовок), під ним «Розклад / Тиждень / Місяць» — однаково в усіх виглядах (Давид 29.12.2026).
  * Дотик до місяця міняє лише місяць, а вигляд — лише сам перемикач: плашка не рухається.
  */
 function homeHead() {
   var k = selOf('home').slice(0, 7), v = hv();
-  return '<div class="mh home"><h1><span class="mbtn">' + MON_NOM[+k.slice(5) - 1] + '<span class="yr">' + k.slice(0, 4) + '</span></span></h1>' + helpBtn() + '</div>' +
+  return '<div class="mh home">' + monthRow(k) + helpBtn() + '</div>' +
     '<div class="fl eq vw" role="group" aria-label="Як показувати графік">' + pillHtml('vw', 3, idxOf(VIEWS, v)) + VIEWS.map(function (x) {
       return '<button aria-pressed="' + (x[0] === v) + '" class="' + (x[0] === v ? 'on' : '') + '" onclick="setView(\'' + x[0] + '\')">' + x[1] + '</button>';
-    }).join('') + '</div>' + monthChips(k);
+    }).join('') + '</div>';
 }
-/** Місяці кнопками; рік — підписом перед першим місяцем нового року. Лише ті, що є в таблиці; якщо місяць один — рядка немає. */
-function monthChips(mk) {
-  var y = '';
-  if (S.data.months.length < 2) return '';
-  return '<div class="fl mch" role="group" aria-label="Місяці">' + S.data.months.map(function (m, i) {
-    var yy = m.key.slice(0, 4), h = i && yy !== y ? '<span class="my">' + yy + '</span>' : '';
-    y = yy;
-    return h + '<button aria-pressed="' + (m.key === mk) + '" class="' + (m.key === mk ? 'on' : '') + '" onclick="goMonth(\'' + m.key + '\')">' + MON_NOM[+m.key.slice(5) - 1] + '</button>';
-  }).join('') + '</div>';
+/**
+ * Рядок місяців — він же заголовок (Давид 29.12.2026: «причесати шапку»): вибраний великим із роком, решта — кнопками поруч.
+ * Місяць і рік написано один раз. Лише ті місяці, що є в таблиці.
+ */
+function monthRow(mk) {
+  return '<div class="mch" role="group" aria-label="Місяці">' + S.data.months.map(function (m) {
+    var n = MON_NOM[+m.key.slice(5) - 1], y = m.key.slice(0, 4);
+    return m.key === mk ? '<h1 class="on">' + n + '<span class="yr">' + y + '</span></h1>'
+      : '<button aria-label="' + n + ' ' + y + '" onclick="goMonth(\'' + m.key + '\')">' + n + '</button>';
+  }).join('') + '<i class="tail"></i></div>';
 }
-/** Рядок місяців: вибраний — ліворуч, попередній трохи визирає, наступний видно повністю. Їде зі свого місця, а не стрибає. */
+/** Вибраний і наступний видно повністю (не вміщаються — рядок дрібнішає: t1, далі t2); попередній — теж, якщо вміщається цілим (не обрізком). Їде зі свого місця, а не стрибає. */
 function placeMonths(from) {
   var fl = document.querySelector('#app .mch'), on = fl && fl.querySelector('.on');
   if (!on) return;
-  var to = Math.max(0, on.offsetLeft - fl.offsetLeft - 56);
+  var tail = fl.querySelector('.tail'), x = function (e) { return e.offsetLeft; }, next = on.nextElementSibling === tail ? on : on.nextElementSibling,
+    st = on, end;
+  fl.classList.remove('t1', 't2');
+  ['t1', 't2'].forEach(function (c) { if (x(next) + next.offsetWidth - x(on) > fl.clientWidth) fl.classList.add(c); });
+  end = x(next) + next.offsetWidth;
+  while (st.previousElementSibling && end - x(st.previousElementSibling) <= fl.clientWidth) st = st.previousElementSibling;
+  var to = x(st);
+  var more = next !== tail.previousElementSibling;
+  fl.classList.toggle('more', more);
+  tail.style.width = Math.max(more ? 30 : 0, fl.clientWidth - (x(tail) - to)) + 'px';
   if (from == null || reduceMotion() || !fl.scrollTo) { fl.scrollLeft = to; return; }
   fl.scrollLeft = from;
   fl.scrollTo({ left: to, behavior: 'smooth' });
@@ -3204,7 +3223,7 @@ function helpTopics() {
       'Унизу екрана натисніть «Проповідь», а вгорі — «Поїздки у села».',
       'Для кожної неділі — села й брат, який туди їде.'] },
     { ic: hIco('months'), t: 'Пошук дати', s: 'Знайти потрібну дату', steps: [
-      'На Головній місяці перемикаються кнопками над календарем. У «Проповіді», «Хорах» і «Заходах» — стрілками ‹ і › біля назви.',
+      'На Головній місяці стоять у рядку вгорі: натисніть на потрібний. Минулі — проведіть по рядку пальцем праворуч. У «Проповіді», «Хорах» і «Заходах» місяць перемикають стрілки ‹ і ›.',
       'На Головній: «Розклад» — усе підряд від сьогодні; «Тиждень» — що цього тижня; «Місяць» — знайти потрібне число.',
       'У вигляді «Місяць» виберіть число — під календарем буде розклад із цього дня.',
       'Натисніть на подію, щоб побачити подробиці.',
