@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ТЕСТ · Вузькі екрани</title>
+<style>body { margin: 0; padding: 12px; display: flex; gap: 16px; background: #d9dce3; font: 600 13px system-ui, sans-serif; } figure { margin: 0; } figcaption { padding: 0 0 6px; } iframe { border: 0; background: #fff; height: 880px; display: block; }</style></head>
+<body><script>
+/* Тестова копія на кількох ширинах телефона поруч: w.html?w=320,375,430&day=edge — решта параметрів ідуть у test/index.html. Лише для перевірки. */
+var q = new URLSearchParams(location.search), ws = (q.get('w') || '320,375,430').split(',').map(Number).filter(Boolean);
+q.delete('w');
+ws.forEach(function (w) {
+  var f = document.createElement('figure'), c = document.createElement('figcaption'), i = document.createElement('iframe');
+  c.textContent = w + ' px'; i.width = w; i.title = w + ' px'; i.src = 'index.html?' + q; f.append(c, i); document.body.append(f);
+});
+</script></body></html>
